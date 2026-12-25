@@ -48,11 +48,11 @@ function uploadImageWebGL1(
   }
   gl.texImage2D(target, 0, glTexture.internalFormat, glTexture.format, glTexture.type, resource);
 }
-var ___ne;
+var glUploadImageResource;
 var initGlUploadImageResource = __esm(() => {
   "use strict";
 
-  ___ne = {
+  glUploadImageResource = {
     id: "image",
     upload(source, glTexture, gl, webGLVersion, targetOverride, forceAllocation = false) {
       let target = targetOverride || glTexture.target;

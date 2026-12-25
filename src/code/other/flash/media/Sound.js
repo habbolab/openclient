@@ -5,7 +5,7 @@ var Sound = class Sound extends EventDispatcher {
   OUTPUT_SAMPLE_RATE = null;
   _decodePromise = null;
   _isBuffering = false;
-  _r598d8e1c0a9666 = null;
+  _loadAbortController = null;
   constructor(source = null) {
     super();
     if (source != null) {
@@ -112,9 +112,9 @@ var Sound = class Sound extends EventDispatcher {
     let url = resolveHttpRequestUrl(request.url ?? "");
     if (url.length === 0) return;
     this._isBuffering = true;
-    this._r598d8e1c0a9666?.abort();
+    this._loadAbortController?.abort();
     let abortController = new AbortController();
-    this._r598d8e1c0a9666 = abortController;
+    this._loadAbortController = abortController;
     this._decodePromise = fetch(url, { signal: abortController.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error(`Sound request failed with status ${response.status}`);
@@ -129,14 +129,14 @@ var Sound = class Sound extends EventDispatcher {
         return null;
       })
       .finally(() => {
-        if (this._r598d8e1c0a9666 === abortController) {
-          this._r598d8e1c0a9666 = null;
+        if (this._loadAbortController === abortController) {
+          this._loadAbortController = null;
         }
       });
   }
   close() {
-    this._r598d8e1c0a9666?.abort();
-    this._r598d8e1c0a9666 = null;
+    this._loadAbortController?.abort();
+    this._loadAbortController = null;
     this._isBuffering = false;
   }
   whenReady() {

@@ -1,7 +1,7 @@
 function createTextContextMenu(inputElement, stage) {
   let ownerDocument = inputElement.ownerDocument;
   let element = ownerDocument.createElement("style");
-  element.textContent = __NGr;
+  element.textContent = textContextMenuCss;
   ownerDocument.head.append(element);
   let menuCounter = 0;
   return (mouseEvent, textField) => {
@@ -51,7 +51,7 @@ function createTextContextMenu(inputElement, stage) {
     );
     let removeSelection = __name(() => {
       if (isCurrent()) {
-        textField._r48648951991421(selectionBeginIndex, selectionEndIndex, "");
+        textField.replaceSelectionRange(selectionBeginIndex, selectionEndIndex, "");
       }
     }, "removeSelection");
     let copySelection = __name(() => clipboard.writeText(text.slice(selectionBeginIndex, selectionEndIndex)), "copy");
@@ -84,7 +84,7 @@ function createTextContextMenu(inputElement, stage) {
     addAction("Paste", canEdit && clipboard != null, async () => {
       let clipboardText = await clipboard.readText();
       if (clipboardText && isCurrent()) {
-        textField._r48648951991421(selectionBeginIndex, selectionEndIndex, clipboardText);
+        textField.replaceSelectionRange(selectionBeginIndex, selectionEndIndex, clipboardText);
       }
     });
     addAction("Delete", canEdit && hasSelection, removeSelection);

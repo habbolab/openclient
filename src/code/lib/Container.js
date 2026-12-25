@@ -432,7 +432,7 @@ var initContainer = __esm(() => {
       return this.localAlpha;
     }
     set tint(value) {
-      let bgrColor = ___a.shared.setValue(value ?? 16777215).toBgrNumber();
+      let bgrColor = ColorClass.shared.setValue(value ?? 16777215).toBgrNumber();
       if (bgrColor !== this.localColor) {
         this.localColor = bgrColor;
         this._updateFlags |= UPDATE_COLOR;

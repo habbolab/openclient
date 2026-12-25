@@ -3,7 +3,7 @@ var UserWalkToFurni = class extends DefaultActionType {
     __name(this, "UserWalkToFurni");
   }
   get code() {
-    return ActionTypeCodes._r7043a92c8ce65a;
+    return ActionTypeCodes.USER_WALK_TO_FURNI;
   }
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;

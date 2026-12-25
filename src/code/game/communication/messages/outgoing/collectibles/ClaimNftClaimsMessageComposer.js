@@ -3,9 +3,9 @@ var ClaimNftClaimsMessageComposer = class {
     __name(this, "ClaimNftClaimsMessageComposer");
   }
   _data = [];
-  constructor(e = "", t = "") {
-    this._data.push(e);
-    this._data.push(t);
+  constructor(unknownArgument = "", unknownArgument2 = "") {
+    this._data.push(unknownArgument);
+    this._data.push(unknownArgument2);
   }
   getMessageArray() {
     return this._data;

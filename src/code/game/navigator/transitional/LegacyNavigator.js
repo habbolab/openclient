@@ -99,8 +99,8 @@ var LegacyNavigator = class {
   get raidProtectionSettingsController() {
     return this._oldNavigator == null ? null : this._oldNavigator.raidProtectionSettingsController;
   }
-  send(messageComposer, t = false) {
-    this.requireOldNavigator().send(messageComposer, t);
+  send(messageComposer, unused = false) {
+    this.requireOldNavigator().send(messageComposer, unused);
   }
   getXmlWindow(name, layer = 1) {
     return this.requireOldNavigator().getXmlWindow(name, layer);
@@ -216,8 +216,8 @@ var LegacyNavigator = class {
   canRateRoom() {
     return this.requireOldNavigator().canRateRoom();
   }
-  queueInterface(e, callback) {
-    return this._newNavigator().queueInterface(e, callback || void 0);
+  queueInterface(interfaceId, callback) {
+    return this._newNavigator().queueInterface(interfaceId, callback || void 0);
   }
   registerUpdateReceiver(receiver, priority) {
     this._newNavigator().registerUpdateReceiver(receiver, priority);
@@ -225,8 +225,8 @@ var LegacyNavigator = class {
   removeUpdateReceiver(receiver) {
     this._newNavigator().removeUpdateReceiver(receiver);
   }
-  release(e) {
-    return this._newNavigator().release(e);
+  release(interfaceId) {
+    return this._newNavigator().release(interfaceId);
   }
   dispose() {
     this._roomSettingsCtrl.dispose();

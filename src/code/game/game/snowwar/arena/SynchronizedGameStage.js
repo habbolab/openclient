@@ -77,7 +77,7 @@ var SynchronizedGameStage = class extends DefaultGameStage {
     }
     return checksum;
   }
-  countActiveObjects(e) {
+  countActiveObjects(unused) {
     let activeCount = 0;
     for (let gameObject of this._gameObjects.getValues())
       if (gameObject.isActive) {

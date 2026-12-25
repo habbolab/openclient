@@ -136,8 +136,10 @@ var CallForHelpManager = class CallForHelpManager {
     this._reportedMessageId = reportedMessageId;
     this._habboHelp?.queryForPendingCallsForHelp(HabboHelp.REPORT_TYPE_MESSAGE);
   }
-  reportSelfie(extraDataId, message, r, a, s) {
-    this._habboHelp?.sendMessage(new CallForHelpFromSelfieMessageComposer(extraDataId, r, a, message, s));
+  reportSelfie(extraDataId, message, topicId, roomId, reportedUserId) {
+    this._habboHelp?.sendMessage(
+      new CallForHelpFromSelfieMessageComposer(extraDataId, topicId, roomId, message, reportedUserId),
+    );
   }
   reportPhoto(extraDataId, topicId, roomId, reportedUserId, roomObjectId) {
     this._habboHelp?.setReportMessage(

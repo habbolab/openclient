@@ -74,21 +74,21 @@ var HabbiconView = class HabbiconView {
   }
   addEventListeners() {
     this.headerButtonClose.addEventListener(WindowMouseEvent.CLICK, this.onCloseOrCancelClick);
-    this._controller.addEventListener(HabbiconControllerEvent.HABBICON_STATUS_CHANGED, this._rdce53354f5b907);
-    this._controller.addEventListener(HabbiconControllerEvent.OWNED_HABBICONS_UPDATED, this._rdce53354f5b907);
-    this._controller.addEventListener(HabbiconControllerEvent.SHOP_DATA_UPDATED, this._rdce53354f5b907);
+    this._controller.addEventListener(HabbiconControllerEvent.HABBICON_STATUS_CHANGED, this.onHabbiconDataChanged);
+    this._controller.addEventListener(HabbiconControllerEvent.OWNED_HABBICONS_UPDATED, this.onHabbiconDataChanged);
+    this._controller.addEventListener(HabbiconControllerEvent.SHOP_DATA_UPDATED, this.onHabbiconDataChanged);
   }
   removeEventListeners() {
     if (this._window != null) {
       this.headerButtonClose.removeEventListener(WindowMouseEvent.CLICK, this.onCloseOrCancelClick);
     }
     if (this._controller != null) {
-      this._controller.removeEventListener(HabbiconControllerEvent.HABBICON_STATUS_CHANGED, this._rdce53354f5b907);
-      this._controller.removeEventListener(HabbiconControllerEvent.OWNED_HABBICONS_UPDATED, this._rdce53354f5b907);
-      this._controller.removeEventListener(HabbiconControllerEvent.SHOP_DATA_UPDATED, this._rdce53354f5b907);
+      this._controller.removeEventListener(HabbiconControllerEvent.HABBICON_STATUS_CHANGED, this.onHabbiconDataChanged);
+      this._controller.removeEventListener(HabbiconControllerEvent.OWNED_HABBICONS_UPDATED, this.onHabbiconDataChanged);
+      this._controller.removeEventListener(HabbiconControllerEvent.SHOP_DATA_UPDATED, this.onHabbiconDataChanged);
     }
   }
-  _rdce53354f5b907 = __name((event) => {
+  onHabbiconDataChanged = __name((event) => {
     if (event.habbiconId > 0) {
       this.refreshChangedHabbicon(event.habbiconId, event.collectionId, this.shouldAnimateProgress());
       return;
@@ -103,7 +103,7 @@ var HabbiconView = class HabbiconView {
         this.refreshProgressFromController(this.shouldAnimateProgress());
       }
     }
-  }, "_rdce53354f5b907");
+  }, "onHabbiconDataChanged");
   rebuildAlbum(keepSelection) {
     let selectedCollectionId = keepSelection && this._selectedSet != null ? this._selectedSet.collectionId : 0;
     this._albumModel = this.buildAlbumFromController();

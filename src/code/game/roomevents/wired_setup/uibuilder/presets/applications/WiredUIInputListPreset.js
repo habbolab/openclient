@@ -2,20 +2,20 @@ var WiredUIInputListPreset = class WiredUIInputListPreset extends WiredUIPreset 
   static {
     __name(this, "WiredUIInputListPreset");
   }
-  static _r664f53a500dbf3 = 10;
-  static _r65ee976de4d2e3 = ["key_left", "key_right", "key_up", "key_down", "key_space", "key_enter"];
+  static MAX_INPUT_COUNT = 10;
+  static KEYBOARD_KEY_ORDER = ["key_left", "key_right", "key_up", "key_down", "key_space", "key_enter"];
   _rows = [];
   _content;
-  _r9ae7b73cff2da1;
+  _addButton;
   _count = 0;
   setupPreset() {
-    for (let i = 0; i < WiredUIInputListPreset._r664f53a500dbf3; i++) {
-      let verticalSplitter = this._presetManager.createVerticalSplitter(() => this._rdde1e741e4df52(i));
+    for (let i = 0; i < WiredUIInputListPreset.MAX_INPUT_COUNT; i++) {
+      let verticalSplitter = this._presetManager.createVerticalSplitter(() => this.removeInput(i));
       this._rows.push(verticalSplitter);
       verticalSplitter.visible = false;
     }
-    this._r9ae7b73cff2da1 = this._presetManager.createButton("${wired.ui.input.add}", () => this._r87acba90fa1247());
-    this._content = this._presetManager.createSimpleListView(true, [...this._rows, this._r9ae7b73cff2da1]);
+    this._addButton = this._presetManager.createButton("${wired.ui.input.add}", () => this.addInput());
+    this._content = this._presetManager.createSimpleListView(true, [...this._rows, this._addButton]);
   }
   initialize(event) {
     this.close();
@@ -23,7 +23,7 @@ var WiredUIInputListPreset = class WiredUIInputListPreset extends WiredUIPreset 
     let values = event.stringParam ? event.stringParam.split("	") : [];
     this._count = Math.max(1, Math.min(this._rows.length, values.length));
     this._rows.forEach((row, index) => row.initialize(options, values[index] ?? ""));
-    this._r232e852804ab17();
+    this._refreshRows();
   }
   buildOptions(paths) {
     let options = [];
@@ -42,8 +42,8 @@ var WiredUIInputListPreset = class WiredUIInputListPreset extends WiredUIPreset 
     options
       .find((option) => option.label === "keyboard")
       ?.children.sort((first, second) => {
-        let firstIndex = WiredUIInputListPreset._r65ee976de4d2e3.indexOf(first.label);
-        let secondIndex = WiredUIInputListPreset._r65ee976de4d2e3.indexOf(second.label);
+        let firstIndex = WiredUIInputListPreset.KEYBOARD_KEY_ORDER.indexOf(first.label);
+        let secondIndex = WiredUIInputListPreset.KEYBOARD_KEY_ORDER.indexOf(second.label);
         return firstIndex >= 0 || secondIndex >= 0
           ? firstIndex - secondIndex
           : first.label < second.label
@@ -54,26 +54,26 @@ var WiredUIInputListPreset = class WiredUIInputListPreset extends WiredUIPreset 
       });
     return options;
   }
-  _r87acba90fa1247() {
+  addInput() {
     if (!(this._count >= this._rows.length)) {
       this._rows[this._count++].select("");
-      this._r232e852804ab17();
+      this._refreshRows();
     }
   }
-  _rdde1e741e4df52(rowIndex) {
+  removeInput(rowIndex) {
     if (!(this._count <= 1)) {
       this.close();
       for (let i = rowIndex; i < this._count - 1; i++) this._rows[i].select(this._rows[i + 1].value);
       this._rows[--this._count].select("");
-      this._r232e852804ab17();
+      this._refreshRows();
     }
   }
-  _r232e852804ab17() {
+  _refreshRows() {
     this._rows.forEach((row, index) => {
       row.visible = index < this._count;
-      row._r70f14ec26f52a7 = this._count > 1;
+      row.removeEnabled = this._count > 1;
     });
-    this._r9ae7b73cff2da1.visible = this._count < this._rows.length;
+    this._addButton.visible = this._count < this._rows.length;
     this._content.resize();
   }
   get stringParam() {

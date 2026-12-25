@@ -5,7 +5,7 @@ var CinematicZoom = class extends DefaultActionType {
   _duration;
   _zoom;
   get code() {
-    return ActionTypeCodes._r380b776b761572;
+    return ActionTypeCodes.CINEMATIC_ZOOM;
   }
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;

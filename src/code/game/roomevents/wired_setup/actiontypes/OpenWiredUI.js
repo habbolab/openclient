@@ -4,7 +4,7 @@ var OpenWiredUI = class extends DefaultActionType {
   }
   _option;
   get code() {
-    return ActionTypeCodes._r914d7b20154eb6;
+    return ActionTypeCodes.OPEN_WIRED_UI;
   }
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;

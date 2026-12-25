@@ -1,5 +1,5 @@
 var GCSystem;
-var ___Ke;
+var gcSystemClass;
 var initGCSystem = __esm(() => {
   "use strict";
 
@@ -233,5 +233,5 @@ var initGCSystem = __esm(() => {
     priority: 0,
   };
   GCSystem.defaultOptions = { gcActive: true, gcMaxUnusedTime: 6e4, gcFrequency: 3e4 };
-  ___Ke = GCSystem;
+  gcSystemClass = GCSystem;
 });

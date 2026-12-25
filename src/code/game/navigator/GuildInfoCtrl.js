@@ -13,7 +13,7 @@ var GuildInfoCtrl = class GuildInfoCtrl {
   get disposed() {
     return this._navigator == null;
   }
-  refresh(parentWindow, guestRoomData, r = false) {
+  refresh(parentWindow, guestRoomData, unused = false) {
     if (this._navigator == null) return;
     let guildInfoWindow = parentWindow.findChildByName(GuildInfoCtrl.GUILD_INFO_NAME);
     if (guildInfoWindow == null) {

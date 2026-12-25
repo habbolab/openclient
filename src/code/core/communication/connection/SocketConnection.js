@@ -1,14 +1,6 @@
-var socketConnectionDefineProperty = Object.defineProperty;
-var socketConnectionSetName = __name(
-  (target, value) => socketConnectionDefineProperty(target, "name", { value, configurable: true }),
-  "__name",
-);
 var SocketConnection = class SocketConnection extends EventDispatcherWrapper {
   static {
     __name(this, "SocketConnection");
-  }
-  static {
-    socketConnectionSetName(this, "SocketConnection");
   }
   static DEFAULT_SOCKET_TIMEOUT = 1e4;
   #socket = null;
@@ -235,13 +227,13 @@ var SocketConnection = class SocketConnection extends EventDispatcherWrapper {
       messageEvent.callback.call(null, messageEvent);
     }
   }
-  #onRead = socketConnectionSetName((event) => {
+  #onRead = __name((event) => {
     if (this.#socket != null) {
       this.#receiveBuffer.position = this.#receiveBuffer.length;
       this.#socket.readBytes(this.#receiveBuffer, this.#receiveBuffer.position);
     }
   }, "#_onRead");
-  onConnect = socketConnectionSetName((event) => {
+  onConnect = __name((event) => {
     this._timeoutTimer?.stop();
     ErrorReportStorage.addDebugData(
       this.getKeyValue(
@@ -264,24 +256,24 @@ var SocketConnection = class SocketConnection extends EventDispatcherWrapper {
     );
     this.dispatchEvent(event.clone());
   }, "onConnect");
-  onClosed = socketConnectionSetName((event) => {
+  onClosed = __name((event) => {
     this._timeoutTimer?.stop();
     this.dispatchEvent(event.clone());
   }, "onClosed");
-  _onComplete = socketConnectionSetName((event) => {
+  _onComplete = __name((event) => {
     this._timeoutTimer?.stop();
     this.dispatchEvent(event.clone());
   }, "_onComplete");
-  onSecurityError = socketConnectionSetName((event) => {
+  onSecurityError = __name((event) => {
     this._timeoutTimer?.stop();
     this.dispatchEvent(new SecurityErrorEvent(event.type, event.bubbles, event.cancelable, event.text));
   }, "onSecurityError");
-  onIOError = socketConnectionSetName((event) => {
+  onIOError = __name((event) => {
     this._timeoutTimer?.stop();
     ErrorReportStorage.addDebugData("ConnectionError", event.text);
     this.dispatchEvent(new IOErrorEvent(event.type, event.bubbles, event.cancelable, event.text));
   }, "onIOError");
-  onTimeOutTimer = socketConnectionSetName(() => {
+  onTimeOutTimer = __name(() => {
     this._timeoutTimer?.stop();
     let ioErrorEvent = new IOErrorEvent(
       IOErrorEvent.IO_ERROR,

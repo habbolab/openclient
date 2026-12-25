@@ -36,9 +36,9 @@ var FurnitureContextMenuWidget = class extends RoomWidgetBase {
   static {
     __name(this, "FurnitureContextMenuWidget");
   }
-  _rf8246d9030ccea = 0;
-  _rdf12e3d96173c1 = 0;
-  _r37bcc5e93a3469 = null;
+  _selectedSignedObjectId = 0;
+  _wiredMenuObjectId = 0;
+  wiredMenuView = null;
   _roomEvents;
   _view = null;
   _selectedObject = null;
@@ -82,8 +82,8 @@ var FurnitureContextMenuWidget = class extends RoomWidgetBase {
       this._purchasableClothingConfirmationView = null;
       this._mysteryBoxToolbarExtension?.dispose();
       this._mysteryBoxToolbarExtension = null;
-      this._r37bcc5e93a3469?.dispose();
-      this._r37bcc5e93a3469 = null;
+      this.wiredMenuView?.dispose();
+      this.wiredMenuView = null;
       this._roomEvents?.removeEventListener?.(RoomEngineObjectEvent.SELECTED, this.showGuildFurnitureContextMenu);
       this._roomEvents?.removeEventListener?.(RoomEngineObjectEvent.DESELECTED, this.showGuildFurnitureContextMenu);
       this._roomEvents?.removeEventListener?.(RoomEngineObjectEvent.REMOVED, this.onRoomObjectRemoved);
@@ -120,13 +120,13 @@ var FurnitureContextMenuWidget = class extends RoomWidgetBase {
   }
   showGuildFurnitureContextMenu = __name((event) => {
     if (event instanceof RoomEngineObjectEvent) {
-      this._rf8246d9030ccea = 0;
+      this._selectedSignedObjectId = 0;
       if (event.type === RoomEngineObjectEvent.SELECTED) {
         if (event.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE) {
-          this._rf8246d9030ccea = event.objectId;
+          this._selectedSignedObjectId = event.objectId;
         }
         if (event.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM) {
-          this._rf8246d9030ccea = -event.objectId;
+          this._selectedSignedObjectId = -event.objectId;
         }
       }
       if (this._view instanceof WiredFurniContextMenuView) {
@@ -134,15 +134,20 @@ var FurnitureContextMenuWidget = class extends RoomWidgetBase {
       }
     }
   }, "showGuildFurnitureContextMenu");
-  _r53d831e96ee6d5(rdf12e3d96173c1, menuItems) {
+  showWiredContextMenu(wiredMenuObjectId, menuItems) {
     let roomSession = this.handler.roomSession;
-    if (this.disposed || roomSession == null || rdf12e3d96173c1 !== this._rf8246d9030ccea || menuItems.length === 0)
+    if (
+      this.disposed ||
+      roomSession == null ||
+      wiredMenuObjectId !== this._selectedSignedObjectId ||
+      menuItems.length === 0
+    )
       return;
-    let isWallItem = rdf12e3d96173c1 < 0;
+    let isWallItem = wiredMenuObjectId < 0;
     let objectCategory = isWallItem
       ? RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM
       : RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE;
-    let roomObject = this.roomEngine?.getRoomObject(roomSession.roomId, Math.abs(rdf12e3d96173c1), objectCategory);
+    let roomObject = this.roomEngine?.getRoomObject(roomSession.roomId, Math.abs(wiredMenuObjectId), objectCategory);
     if (roomObject == null) return;
     let title = roomObject.getType();
     if (isWallItem && title.startsWith("poster")) {
@@ -160,17 +165,17 @@ var FurnitureContextMenuWidget = class extends RoomWidgetBase {
     }
     this.removeView(this._view, false);
     this._selectedObject = roomObject;
-    this._rdf12e3d96173c1 = rdf12e3d96173c1;
-    this._r37bcc5e93a3469 ??= new WiredFurniContextMenuView(this);
-    this._r37bcc5e93a3469.initialize(title, menuItems, (optionId) => {
-      this.handler._r02ed271505e6bb(this._rdf12e3d96173c1, optionId);
+    this._wiredMenuObjectId = wiredMenuObjectId;
+    this.wiredMenuView ??= new WiredFurniContextMenuView(this);
+    this.wiredMenuView.initialize(title, menuItems, (optionId) => {
+      this.handler.selectWiredContextMenuOption(this._wiredMenuObjectId, optionId);
       this.removeView(this._view, false);
     });
-    this._view = this._r37bcc5e93a3469;
+    this._view = this.wiredMenuView;
     FurnitureContextInfoView.setup(this._view, roomObject);
     this._component?.registerUpdateReceiver(this, 10);
   }
-  _r1ddb8d53b0b3e7(selectedObject, guildId, title, guildHomeRoomId, userIsMember, guildHasReadableForum) {
+  showGuildContextMenu(selectedObject, guildId, title, guildHomeRoomId, userIsMember, guildHasReadableForum) {
     if (!(this._view instanceof WiredFurniContextMenuView)) {
       this._selectedObject = selectedObject;
       this._guildFurnitureContextMenuView._guildId = guildId;
@@ -290,7 +295,7 @@ var FurnitureContextMenuWidget = class extends RoomWidgetBase {
   update(elapsedTime) {
     if (this._view != null && this._selectedObject != null) {
       let objectCategory =
-        this._view instanceof WiredFurniContextMenuView && this._rdf12e3d96173c1 < 0
+        this._view instanceof WiredFurniContextMenuView && this._wiredMenuObjectId < 0
           ? RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM
           : RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE;
       let objectRectangle = this.handler.getObjectRectangle(this._selectedObject.getId(), objectCategory);

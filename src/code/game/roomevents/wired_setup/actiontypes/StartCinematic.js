@@ -3,11 +3,11 @@ var StartCinematic = class extends DefaultActionType {
     __name(this, "StartCinematic");
   }
   _permissions;
-  _r3afb096f5dd8e3;
+  _keepRoomSpeechVisible;
   _zoom;
   _duration;
   get code() {
-    return ActionTypeCodes._r274d15a5331ae5;
+    return ActionTypeCodes.START_CINEMATIC;
   }
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;
@@ -21,7 +21,7 @@ var StartCinematic = class extends DefaultActionType {
   buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
     let textParam = new TextParam(TextParam.MODE_MULTILINE);
     textParam.textColor = wiredStyle.softTextColor;
-    this._r3afb096f5dd8e3 = presetManager.createCheckboxOption(
+    this._keepRoomSpeechVisible = presetManager.createCheckboxOption(
       new CheckboxOptionParam(this.l("cinematic.allow_chat")),
       true,
     );
@@ -34,7 +34,7 @@ var StartCinematic = class extends DefaultActionType {
           presetManager.createText(this.l("cinematic.allow_skip.info"), textParam),
         ),
         new CheckboxOptionParam(this.l("cinematic.allow_walking"), 0),
-        new CheckboxOptionParam(this.l("cinematic.keep_room_speech_visible"), 1, null, this._r3afb096f5dd8e3),
+        new CheckboxOptionParam(this.l("cinematic.keep_room_speech_visible"), 1, null, this._keepRoomSpeechVisible),
         new CheckboxOptionParam(this.l("cinematic.allow_zoom"), 2),
         new CheckboxOptionParam(this.l("cinematic.allow_clicking_users"), 5),
         new CheckboxOptionParam(this.l("cinematic.allow_clicking_furni"), 6),
@@ -42,7 +42,7 @@ var StartCinematic = class extends DefaultActionType {
       ],
       (optionId, selected) => {
         if (optionId === 1 && !selected) {
-          this._r3afb096f5dd8e3.selected = false;
+          this._keepRoomSpeechVisible.selected = false;
         }
       },
     );
@@ -65,7 +65,7 @@ var StartCinematic = class extends DefaultActionType {
   onEditStart(event) {
     this._permissions.get(0).selected = event.getBoolean(0);
     this._permissions.get(1).selected = event.getBoolean(7);
-    this._r3afb096f5dd8e3.selected = this._permissions.get(1).selected && event.getBoolean(1);
+    this._keepRoomSpeechVisible.selected = this._permissions.get(1).selected && event.getBoolean(1);
     this._permissions.get(2).selected = event.getBoolean(2);
     this._permissions.get(3).selected = event.getBoolean(5);
     this._permissions.get(4).selected = event.getBoolean(6);
@@ -77,7 +77,7 @@ var StartCinematic = class extends DefaultActionType {
   readIntParamsFromForm() {
     return [
       Number(this._permissions.get(0).selected),
-      Number(this._permissions.get(1).selected && this._r3afb096f5dd8e3.selected),
+      Number(this._permissions.get(1).selected && this._keepRoomSpeechVisible.selected),
       Number(this._permissions.get(2).selected),
       this._zoom.value,
       this._duration.value,

@@ -2,7 +2,10 @@ function createBrowserHttpRequestResolver(options) {
   return (address) => {
     try {
       // patch 074-protocol-relative-addresses
-      let url = new URL(/^\/\//.test(address) && !/^https?:$/.test(new URL(options.baseUrl).protocol) ? `https:${address}` : address, options.baseUrl);
+      let url = new URL(
+        /^\/\//.test(address) && !/^https?:$/.test(new URL(options.baseUrl).protocol) ? `https:${address}` : address,
+        options.baseUrl,
+      );
       // end patch 074-protocol-relative-addresses
       if (options.classicProduction && url.pathname.toLowerCase().endsWith(".swf")) {
         url.pathname = `${url.pathname.slice(0, -4)}.hab`;
@@ -23,7 +26,7 @@ function productionStartupArguments(session, spaWeb = false) {
   // end patch 078-any-server-name
   // patch 079-ticket-later
   if (typeof args.ticket != "string")
-  // end patch 079-ticket-later
+    // end patch 079-ticket-later
     throw new Error("The classic launcher must provide an SSO ticket.");
   if (typeof args.websocketUrl != "string" || new URL(args.websocketUrl).protocol !== "wss:")
     throw new Error("The classic launcher must provide a secure WebSocket endpoint.");
@@ -45,7 +48,10 @@ function productionStartupArguments(session, spaWeb = false) {
     "gamedata.hashes2.url": `${typeof args.gamedataUrl == "string" ? args.gamedataUrl.replace(/\/$/, "") : websiteUrl}/gamedata/hashes2`,
     // end patch 068-gamedata-source
   };
-  return [...Object.entries(startupArguments).flatMap(([key, value]) => [`-${key}`, value]), ...(spaWeb ? ["-spaweb", "1"] : [])];
+  return [
+    ...Object.entries(startupArguments).flatMap(([key, value]) => [`-${key}`, value]),
+    ...(spaWeb ? ["-spaweb", "1"] : []),
+  ];
 }
 __name(productionStartupArguments, "productionStartupArguments");
 function getHabbletPath(habblet) {
@@ -84,7 +90,8 @@ function installDefaultWebNavigation(navigation, getBaseUrl, openPage) {
 __name(installDefaultWebNavigation, "installDefaultWebNavigation");
 function installWebsiteBridge(hostWindow, websiteUrl) {
   let origin = new URL(websiteUrl).origin;
-  if (origin !== hostWindow.location.origin || hostWindow.parent === hostWindow) throw new Error("Invalid classic website host.");
+  if (origin !== hostWindow.location.origin || hostWindow.parent === hostWindow)
+    throw new Error("Invalid classic website host.");
   let postToParent = __name((call, target) => {
     hostWindow.parent.postMessage({ call, target }, origin);
   }, "send");
@@ -167,7 +174,8 @@ function installWebsiteBridge(hostWindow, websiteUrl) {
     { once: true },
   );
   hostWindow.addEventListener("message", (event) => {
-    if (event.origin !== origin || event.source !== hostWindow.parent || !event.data || typeof event.data != "object") return;
+    if (event.origin !== origin || event.source !== hostWindow.parent || !event.data || typeof event.data != "object")
+      return;
     let call = Reflect.get(event.data, "call");
     let target = Reflect.get(event.data, "target");
     if (typeof target != "string" || target.length > 4096 || pendingCalls.length >= 32) return;

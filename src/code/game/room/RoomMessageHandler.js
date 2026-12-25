@@ -1203,10 +1203,10 @@ var RoomMessageHandler = class RoomMessageHandler {
     if (session != null) {
       session.isHanditemControlBlocked = parser.isHanditemControlBlocked;
     }
-    this._roomCreator?.setHanditemControlBlocked(this._currentRoomId, parser._rb0d6635af85979);
+    this._roomCreator?.setHanditemControlBlocked(this._currentRoomId, parser.roomHanditemControlBlocked);
     this._roomCreator?.setChooserDisabled(this._currentRoomId, parser.chooserDisabled);
     this._roomCreator?.setFreeFurniMovementsMode(this._currentRoomId, parser.invisibleFurni);
-    this._roomCreator?.setInvisibleFurni(this._currentRoomId, parser._r66d4e54c93dc5e);
+    this._roomCreator?.setInvisibleFurni(this._currentRoomId, parser.roomInvisibleFurni);
   }
   onGamePlayerNumberValue(messageEvent) {
     if (!(messageEvent instanceof GamePlayerValueMessageEvent)) return;

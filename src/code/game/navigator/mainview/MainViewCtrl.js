@@ -581,7 +581,7 @@ var MainViewCtrl = class MainViewCtrl {
   DEFAULT_VIEW_LOCATION() {
     return new FlashPoint(MainViewCtrl.DEFAULT_WINDOW_LOCATION.x, MainViewCtrl.DEFAULT_WINDOW_LOCATION.y);
   }
-  static refreshScrollbar(viewCtrl, t) {
+  static refreshScrollbar(viewCtrl, unused) {
     if (viewCtrl.content == null || !viewCtrl.content.visible) return;
     let itemList = viewCtrl.content.findChildByName("item_list");
     let scroller = viewCtrl.content.findChildByName("scroller");

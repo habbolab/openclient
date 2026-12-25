@@ -14,7 +14,7 @@ function buildAdaptiveBezier(
     0.99,
     Math.max(0, smoothness ?? GraphicsContextSystemExport.defaultOptions.bezierSmoothness),
   );
-  let distanceToleranceSquared = (__L_r - clampedSmoothness) / 1;
+  let distanceToleranceSquared = (PATH_DISTANCE_EPSILON - clampedSmoothness) / 1;
   distanceToleranceSquared *= distanceToleranceSquared;
   begin(startX, startY, controlX1, controlY1, controlX2, controlY2, endX, endY, points, distanceToleranceSquared);
   return points;
@@ -24,7 +24,7 @@ function begin(startX, startY, controlX1, controlY1, controlX2, controlY2, endX,
   points.push(endX, endY);
 }
 function recursive(x1, y1, x2, y2, x3, y3, x4, y4, points, distanceTolerance, level) {
-  if (level > __P_r) return;
+  if (level > RECURSION_LIMIT) return;
   let pi = Math.PI;
   let x12 = (x1 + x2) / 2;
   let y12 = (y1 + y2) / 2;
@@ -50,7 +50,7 @@ function recursive(x1, y1, x2, y2, x3, y3, x4, y4, points, distanceTolerance, le
         (startCross + endCross) * (startCross + endCross) <=
         distanceTolerance * (deltaX * deltaX + deltaY * deltaY)
       ) {
-        if (angleTolerance < ___He) {
+        if (angleTolerance < curveAngleToleranceEpsilon) {
           points.push(x1234, y1234);
           return;
         }
@@ -80,7 +80,7 @@ function recursive(x1, y1, x2, y2, x3, y3, x4, y4, points, distanceTolerance, le
       }
     } else if (startCross > fltEpsilon) {
       if (startCross * startCross <= distanceTolerance * (deltaX * deltaX + deltaY * deltaY)) {
-        if (angleTolerance < ___He) {
+        if (angleTolerance < curveAngleToleranceEpsilon) {
           points.push(x1234, y1234);
           return;
         }
@@ -100,7 +100,7 @@ function recursive(x1, y1, x2, y2, x3, y3, x4, y4, points, distanceTolerance, le
       }
     } else if (endCross > fltEpsilon) {
       if (endCross * endCross <= distanceTolerance * (deltaX * deltaX + deltaY * deltaY)) {
-        if (angleTolerance < ___He) {
+        if (angleTolerance < curveAngleToleranceEpsilon) {
           points.push(x1234, y1234);
           return;
         }
@@ -130,20 +130,20 @@ function recursive(x1, y1, x2, y2, x3, y3, x4, y4, points, distanceTolerance, le
   recursive(x1, y1, x12, y12, x123, y123, x1234, y1234, points, distanceTolerance, level + 1);
   recursive(x1234, y1234, x234, y234, x34, y34, x4, y4, points, distanceTolerance, level + 1);
 }
-var __P_r;
+var RECURSION_LIMIT;
 var fltEpsilon;
-var __L_r;
-var ___He;
+var PATH_DISTANCE_EPSILON;
+var curveAngleToleranceEpsilon;
 var angleTolerance;
 var cuspLimit;
 var initBuildAdaptiveBezier = __esm(() => {
   "use strict";
 
   initGraphicsContextSystem();
-  __P_r = 8;
+  RECURSION_LIMIT = 8;
   fltEpsilon = 11920929e-14;
-  __L_r = 1;
-  ___He = 0.01;
+  PATH_DISTANCE_EPSILON = 1;
+  curveAngleToleranceEpsilon = 0.01;
   angleTolerance = 0;
   cuspLimit = 0;
   __name(buildAdaptiveBezier, "buildAdaptiveBezier");

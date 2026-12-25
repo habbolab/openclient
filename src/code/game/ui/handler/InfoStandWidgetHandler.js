@@ -111,7 +111,7 @@ var InfoStandWidgetHandler = class InfoStandWidgetHandler {
       RoomWidgetRoomObjectMessage.GET_OBJECT_INFO,
       RoomWidgetRoomObjectMessage.GET_OBJECT_NAME,
       RoomWidgetUserActionMessage.SEND_FRIEND_REQUEST,
-      RoomWidgetUserActionMessage._r97897820fef649,
+      RoomWidgetUserActionMessage.INVITE_TO_GROUP,
       RoomWidgetUserActionMessage.RESPECT_USER,
       RoomWidgetUserActionMessage.REPLENISH_RESPECT,
       RoomWidgetUserActionMessage.WIRED_INSPECT,
@@ -268,7 +268,7 @@ var InfoStandWidgetHandler = class InfoStandWidgetHandler {
       case RoomWidgetUserActionMessage.WIRED_INSPECT_PET:
         this.getContainerRoomEngine()?.context.createLinkEvent(`wiredmenu/open/inspection/1/${userData.roomObjectId}`);
         break;
-      case RoomWidgetUserActionMessage._r97897820fef649:
+      case RoomWidgetUserActionMessage.INVITE_TO_GROUP:
         this.getContainerRoomEngine()?.context.createLinkEvent("groups/invite-room/" + userId);
         break;
       case RoomWidgetUserActionMessage.OPEN_PROFILE:

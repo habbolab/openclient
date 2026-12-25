@@ -13,7 +13,7 @@ function compileHighShaderGlProgram({ bits, name }) {
   return new GlProgramExport({
     name,
     ...compileHighShaderGl({
-      template: { vertex: vertexGlTemplate, fragment: ___Ye },
+      template: { vertex: vertexGlTemplate, fragment: fragmentGlTemplate },
       bits: [globalUniformsBitGl, ...bits],
     }),
   });

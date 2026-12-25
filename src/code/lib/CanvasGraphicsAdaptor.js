@@ -127,7 +127,7 @@ function getCanvasStyle(style, color, textureMatrix, parentTransform) {
   }
   let texture = style.texture;
   if (texture && texture !== Texture.WHITE) {
-    if (!texture.source.resource) return __I_r;
+    if (!texture.source.resource) return missingTextureFillColor;
     let tintedPattern = canvasUtils.getTintedPattern(texture, color);
     let matrix = style.matrix;
     if (textureMatrix) {
@@ -137,7 +137,9 @@ function getCanvasStyle(style, color, textureMatrix, parentTransform) {
         let { uvs, orig } = texture;
         matrix
           .prepend(
-            __E_r.set(uvs.x1 - uvs.x0, uvs.y1 - uvs.y0, uvs.x3 - uvs.x0, uvs.y3 - uvs.y0, uvs.x0, uvs.y0).invert(),
+            uvTextureMatrix
+              .set(uvs.x1 - uvs.x0, uvs.y1 - uvs.y0, uvs.x3 - uvs.x0, uvs.y3 - uvs.y0, uvs.x0, uvs.y0)
+              .invert(),
           )
           .scale(orig.width * source, orig.height * source);
       } else
@@ -150,12 +152,12 @@ function getCanvasStyle(style, color, textureMatrix, parentTransform) {
   }
   return colorToHex(color);
 }
-var __I_r;
+var missingTextureFillColor;
 var contextTransformMatrix;
-var __x_r;
-var __C_r;
+var fillTextureMatrix;
+var primitiveTransformMatrix;
 var patternMatrix;
-var __E_r;
+var uvTextureMatrix;
 var CanvasGraphicsAdaptor;
 var initCanvasGraphicsAdaptor = __esm(() => {
   "use strict";
@@ -172,12 +174,12 @@ var initCanvasGraphicsAdaptor = __esm(() => {
   initFillPattern();
   initBuildContextBatches();
   initGenerateTextureMatrix();
-  __I_r = "#808080";
+  missingTextureFillColor = "#808080";
   contextTransformMatrix = new Matrix();
-  __x_r = new Matrix();
-  __C_r = new Matrix();
+  fillTextureMatrix = new Matrix();
+  primitiveTransformMatrix = new Matrix();
   patternMatrix = new Matrix();
-  __E_r = new Matrix();
+  uvTextureMatrix = new Matrix();
   __name(fillTriangles, "fillTriangles");
   __name(colorToHex, "colorToHex");
   __name(buildRoundedRectPath, "buildRoundedRectPath");
@@ -297,9 +299,11 @@ var initCanvasGraphicsAdaptor = __esm(() => {
           let hasTexture = style.texture && style.texture !== Texture.WHITE;
           let textureTransform = style.textureSpace === "global" ? transform : null;
           let primitiveTextureMatrix = hasTexture
-            ? generateTextureMatrix(__x_r, style, primitive.shape, textureTransform)
+            ? generateTextureMatrix(fillTextureMatrix, style, primitive.shape, textureTransform)
             : null;
-          let primitiveTransform = hasTransform ? __C_r.copyFrom(groupTransform).append(transform) : groupTransform;
+          let primitiveTransform = hasTransform
+            ? primitiveTransformMatrix.copyFrom(groupTransform).append(transform)
+            : groupTransform;
           let canvasStyle = getCanvasStyle(style, tintedColor, primitiveTextureMatrix, primitiveTransform);
           if (hasTransform) {
             activeContext.save();

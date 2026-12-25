@@ -7,7 +7,7 @@ var FurnitureDataParser = class FurnitureDataParser extends EventDispatcherWrapp
     localization,
     critical = true,
     includeDescriptions = false,
-    rd809b48e72a47f = null,
+    furniNameTranslationSource = null,
   ) {
     super();
     this._floorItems = floorItems;
@@ -17,7 +17,7 @@ var FurnitureDataParser = class FurnitureDataParser extends EventDispatcherWrapp
     this._localization = localization;
     this._critical = critical;
     this._includeDescriptions = includeDescriptions;
-    this._rd809b48e72a47f = rd809b48e72a47f;
+    this._furniNameTranslationSource = furniNameTranslationSource;
   }
   static {
     __name(this, "FurnitureDataParser");
@@ -422,7 +422,7 @@ var FurnitureDataParser = class FurnitureDataParser extends EventDispatcherWrapp
     this.dispatchEvent(new FlashEvent(FurnitureDataParser.READY));
   }
   storeItem(furnitureData) {
-    furnitureData._r3633f48ea79e23(this._rd809b48e72a47f);
+    furnitureData.setFurniNameTranslationSource(this._furniNameTranslationSource);
     let itemIds = null;
     if (furnitureData.type === SessionFurnitureData.TYPE_STUFF) {
       this._floorItems?.add(furnitureData.id, furnitureData);

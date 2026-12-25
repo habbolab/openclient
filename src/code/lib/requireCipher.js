@@ -1,4 +1,4 @@
-var requireCipher = __commonJS((sVi, pbt) => {
+var requireCipher = __commonJS((unused, pbt) => {
   "use strict";
 
   var Ayt = requireMinimalisticAssert();

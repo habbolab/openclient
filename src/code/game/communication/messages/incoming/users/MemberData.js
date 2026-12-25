@@ -7,8 +7,8 @@ var MemberData = class MemberData {
   static TYPE_MEMBER = 2;
   static TYPE_PENDING = 3;
   static TYPE_BLOCKED = 4;
-  static _rf4f989e805306b = 5;
-  _reaf86645649809;
+  static TYPE_INVITED = 5;
+  invitationId;
   _type;
   userId;
   userName;
@@ -20,7 +20,7 @@ var MemberData = class MemberData {
     this.userName = wrapper.readString();
     this.figure = wrapper.readString();
     this.memberSince = wrapper.readString();
-    this._reaf86645649809 = this.invited ? wrapper.readInteger() : 0;
+    this.invitationId = this.invited ? wrapper.readInteger() : 0;
   }
   get admin() {
     return this._type === MemberData.TYPE_ADMIN;
@@ -32,7 +32,7 @@ var MemberData = class MemberData {
     return this.owner || this.admin || this._type === MemberData.TYPE_MEMBER;
   }
   get invited() {
-    return this._type === MemberData._rf4f989e805306b;
+    return this._type === MemberData.TYPE_INVITED;
   }
   get blocked() {
     return this._type === MemberData.TYPE_BLOCKED;

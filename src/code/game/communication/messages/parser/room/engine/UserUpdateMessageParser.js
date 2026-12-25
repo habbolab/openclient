@@ -26,7 +26,7 @@ var UserUpdateMessageParser = class {
       let directionRaw = wrapper.readInteger();
       let jumpingPower = wrapper.readInteger();
       let statusString = wrapper.readString();
-      let u = wrapper.readInteger();
+      let groupRank = wrapper.readInteger();
       let canStandUp = false;
       let headDirection = (headDirectionRaw % 8) * 45;
       let direction = (directionRaw % 8) * 45;
@@ -86,7 +86,7 @@ var UserUpdateMessageParser = class {
           actions,
           skipPositionUpdate,
           jumpingPower,
-          u,
+          groupRank,
         ),
       );
     }

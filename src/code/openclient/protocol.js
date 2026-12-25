@@ -9,7 +9,10 @@ var ocProtocol = (() => {
   }
   function apply(data, from) {
     if (data?.format !== 1) throw new Error(`${from} is not a protocol file`);
-    if (data.subprotocol !== undefined && (typeof data.subprotocol != "string" || !/^[!#-'*+.0-9A-Z^-z|~-]+$/.test(data.subprotocol)))
+    if (
+      data.subprotocol !== undefined &&
+      (typeof data.subprotocol != "string" || !/^[!#-'*+.0-9A-Z^-z|~-]+$/.test(data.subprotocol))
+    )
       throw new Error(`${from}: subprotocol is not a WebSocket protocol name`);
     useKey(data.key, from);
     globalThis.__ocProtocol = Object.freeze(data);

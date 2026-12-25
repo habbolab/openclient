@@ -240,7 +240,7 @@ var MeMenuWidgetHandler = class {
             this._container.soundManager?.traxVolume ?? 1,
             this._container.soundManager?.furniVolume ?? 1,
             this._container.soundManager?.genericVolume ?? 1,
-            this._container.soundManager?._r9d1c425126fae4 ?? 1,
+            this._container.soundManager?.masterVolume ?? 1,
           ),
         );
         break;
@@ -249,7 +249,7 @@ var MeMenuWidgetHandler = class {
         let settingsMessage = roomWidgetMessage;
         if (this._container?.soundManager != null) {
           this._container.soundManager.traxVolume = settingsMessage.traxVolume;
-          this._container.soundManager._r9d1c425126fae4 = settingsMessage._r9d1c425126fae4;
+          this._container.soundManager.masterVolume = settingsMessage.masterVolume;
           this._container.soundManager.furniVolume = settingsMessage.furniVolume;
           this._container.soundManager.genericVolume = settingsMessage.genericVolume;
           this._container.events?.dispatchEvent?.(
@@ -258,7 +258,7 @@ var MeMenuWidgetHandler = class {
               this._container.soundManager.traxVolume,
               this._container.soundManager.furniVolume,
               this._container.soundManager.genericVolume,
-              this._container.soundManager._r9d1c425126fae4,
+              this._container.soundManager.masterVolume,
             ),
           );
         }
@@ -271,7 +271,7 @@ var MeMenuWidgetHandler = class {
           settingsMessage.genericVolume,
           settingsMessage.furniVolume,
           settingsMessage.traxVolume,
-          settingsMessage._r9d1c425126fae4,
+          settingsMessage.masterVolume,
         );
         this._container?.events?.dispatchEvent?.(
           new RoomWidgetSettingsUpdateEvent(
@@ -279,7 +279,7 @@ var MeMenuWidgetHandler = class {
             this._container.soundManager?.traxVolume ?? 1,
             this._container.soundManager?.furniVolume ?? 1,
             this._container.soundManager?.genericVolume ?? 1,
-            this._container.soundManager?._r9d1c425126fae4 ?? 1,
+            this._container.soundManager?.masterVolume ?? 1,
           ),
         );
         break;

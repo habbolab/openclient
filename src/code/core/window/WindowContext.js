@@ -306,7 +306,7 @@ var WindowContext = class WindowContext {
       WindowContext._renderer.addToRenderQueue(windowModel, region, redrawFlag);
     }
   }
-  update(e) {
+  update(unused) {
     this._updating = true;
     if (this._lastError !== null) {
       let lastError = this._lastError;
@@ -317,7 +317,7 @@ var WindowContext = class WindowContext {
     }
     this._updating = false;
   }
-  render(e) {
+  render(unused) {
     this._rendering = true;
     WindowContext._renderer?.render();
     this._rendering = false;

@@ -10,15 +10,15 @@ var ContextMenuConditionPreset = class ContextMenuConditionPreset extends WiredU
   _enabled = false;
   _variables;
   _summary;
-  _r457d860803cab9;
+  _summaryRow;
   _variable;
   _mode;
-  _rdfd71a07bb23ff;
-  _r857c57ee4eb8f1;
+  _operatorDropdown;
+  _referenceSection;
   _chooseVariableSection = null;
   _inputSourceControl = null;
   _frame = null;
-  _r513b316b1902a0 = false;
+  _hasBeenCentered = false;
   constructor(roomEvents, presetManager, presetWiredStyle, claimedSourceId, title, onRemove) {
     super(roomEvents, presetManager, presetWiredStyle);
     this._claimedSourceId = claimedSourceId;
@@ -29,7 +29,7 @@ var ContextMenuConditionPreset = class ContextMenuConditionPreset extends WiredU
       "${wiredfurni.context_menu.conditions.remove}",
       onRemove,
     );
-    this._r457d860803cab9 = presetManager.createSimpleListView(false, [this._summary, assetButtonPreset], true);
+    this._summaryRow = presetManager.createSimpleListView(false, [this._summary, assetButtonPreset], true);
     this._variable = presetManager.createVariablePicker(this.variableFilter.bind(this));
     this._mode = presetManager.createDropdown(
       new DropdownParam(
@@ -42,7 +42,7 @@ var ContextMenuConditionPreset = class ContextMenuConditionPreset extends WiredU
         () => this.onModeChanged(),
       ),
     );
-    this._rdfd71a07bb23ff = presetManager.createDropdown(
+    this._operatorDropdown = presetManager.createDropdown(
       new DropdownParam("", [
         new ExpandableDropdownOption(0, "<"),
         new ExpandableDropdownOption(3, "<="),
@@ -52,7 +52,7 @@ var ContextMenuConditionPreset = class ContextMenuConditionPreset extends WiredU
         new ExpandableDropdownOption(2, ">"),
       ]),
     );
-    this._r857c57ee4eb8f1 = presetManager.createValueOrVariableSection(
+    this._referenceSection = presetManager.createValueOrVariableSection(
       claimedSourceId + 1,
       this._targets,
       "${wiredfurni.predicate.value}",
@@ -69,9 +69,9 @@ var ContextMenuConditionPreset = class ContextMenuConditionPreset extends WiredU
     this._enabled = event.getInt(intOffset) !== 0;
     this._mode.selectedId = event.getInt(intOffset + 1);
     this._target = event.getInt(intOffset + 2);
-    this._rdfd71a07bb23ff.selectedId = event.getInt(intOffset + 3);
+    this._operatorDropdown.selectedId = event.getInt(intOffset + 3);
     this._variable.init(event.wiredContext.roomVariablesList, event.variableIds[this._claimedSourceId], this._target);
-    this._r857c57ee4eb8f1.init(
+    this._referenceSection.init(
       event.wiredContext.roomVariablesList,
       event.variableIds[this._claimedSourceId + 1],
       event.getInt(intOffset + 6),
@@ -79,21 +79,21 @@ var ContextMenuConditionPreset = class ContextMenuConditionPreset extends WiredU
       event.getInt(intOffset + 5),
     );
     this.onModeChanged();
-    this._r7a7ea874c91dd7();
+    this.updateConditionSummary();
   }
   reset() {
     this.close();
     this._enabled = false;
     this._mode.selectedId = 0;
-    this._rdfd71a07bb23ff.selectedId = 1;
+    this._operatorDropdown.selectedId = 1;
     this._target = this._targets.indexOf(1) >= 0 ? 1 : this._targets[0];
     this._variable.init(this._variables, "", this._target);
-    this._r857c57ee4eb8f1.init(this._variables, "", -10, 0, 0);
+    this._referenceSection.init(this._variables, "", -10, 0, 0);
     this.syncClaimedSourceType(this._target);
     this.onModeChanged();
-    this._r7a7ea874c91dd7();
+    this.updateConditionSummary();
   }
-  _r47b8971a9a2a3e(targets) {
+  updateTargets(targets) {
     this._targets = targets.concat();
     if (this._targets.indexOf(this._target) < 0) {
       this._target = this._targets[0];
@@ -103,27 +103,27 @@ var ContextMenuConditionPreset = class ContextMenuConditionPreset extends WiredU
       this._chooseVariableSection.getSourceTypeSelector()?.reinit(this._targets, this._target);
       this._chooseVariableSection.refreshAlignments();
     }
-    this._r857c57ee4eb8f1.reinitTargets(this._targets);
+    this._referenceSection.reinitTargets(this._targets);
   }
   get intParams() {
     return [
       this._enabled ? 1 : 0,
       this._mode.selectedId,
       this._target,
-      this._rdfd71a07bb23ff.selectedId,
-      this._r857c57ee4eb8f1.option,
-      this._r857c57ee4eb8f1.numberValue,
-      this._r857c57ee4eb8f1.target,
+      this._operatorDropdown.selectedId,
+      this._referenceSection.option,
+      this._referenceSection.numberValue,
+      this._referenceSection.target,
     ];
   }
   get variableIds() {
-    return [this._variable.finalizeSelection, this._r857c57ee4eb8f1.finalizeSelection];
+    return [this._variable.finalizeSelection, this._referenceSection.finalizeSelection];
   }
   get target() {
     return this._target;
   }
   get reference() {
-    return this._r857c57ee4eb8f1;
+    return this._referenceSection;
   }
   get enabled() {
     return this._enabled;
@@ -131,17 +131,17 @@ var ContextMenuConditionPreset = class ContextMenuConditionPreset extends WiredU
   set enabled(enabled) {
     this._enabled = enabled;
   }
-  get _rfbb7398be674dc() {
+  get isMatchMode() {
     return this._mode.selectedId === 2;
   }
   get validationError() {
     return this.enabled
       ? this._variable.selected == null ||
         !this.variableFilter(this._variable.selected) ||
-        (this._rfbb7398be674dc && !this._variable.selected.hasValue)
+        (this.isMatchMode && !this._variable.selected.hasValue)
         ? this._roomEvents.localization.getLocalization("wiredfurni.error.context_menu.invalid_predicate")
-        : this._rfbb7398be674dc
-          ? this._r857c57ee4eb8f1.currentValidationError
+        : this.isMatchMode
+          ? this._referenceSection.currentValidationError
           : null
       : null;
   }
@@ -149,14 +149,14 @@ var ContextMenuConditionPreset = class ContextMenuConditionPreset extends WiredU
     return !variable.requiresExecutionContext;
   }
   onModeChanged() {
-    this._rdfd71a07bb23ff.visible = this._rfbb7398be674dc;
-    this._r857c57ee4eb8f1.visible = this._rfbb7398be674dc;
+    this._operatorDropdown.visible = this.isMatchMode;
+    this._referenceSection.visible = this.isMatchMode;
     if (this._frame != null) {
       this._frame.resizeToWidth(ContextMenuConditionPreset.WIDTH);
     }
-    this._r7a7ea874c91dd7();
+    this.updateConditionSummary();
   }
-  _r7a7ea874c91dd7() {
+  updateConditionSummary() {
     if (this._variable.selected == null) {
       this._summary.buttonText = "${wiredfurni.predicate.edit}";
       return;
@@ -165,14 +165,14 @@ var ContextMenuConditionPreset = class ContextMenuConditionPreset extends WiredU
       "wiredfurni.predicate." +
         (this._mode.selectedId === 0 ? "exists" : this._mode.selectedId === 1 ? "absent" : "matches"),
     );
-    if (this._rfbb7398be674dc) {
+    if (this.isMatchMode) {
       let valueText =
-        this._r857c57ee4eb8f1.option === ValueOrVariableSection.OPTION_LITERAL
-          ? String(this._r857c57ee4eb8f1.numberValue)
-          : this._r857c57ee4eb8f1.selected == null
+        this._referenceSection.option === ValueOrVariableSection.OPTION_LITERAL
+          ? String(this._referenceSection.numberValue)
+          : this._referenceSection.selected == null
             ? "?"
-            : this._r857c57ee4eb8f1.selected.variableName;
-      summaryText = (this._rdfd71a07bb23ff.selected?.displayString ?? "") + " " + valueText;
+            : this._referenceSection.selected.variableName;
+      summaryText = (this._operatorDropdown.selected?.displayString ?? "") + " " + valueText;
     }
     this._summary.buttonText = this._variable.selected.variableName + " " + summaryText;
   }
@@ -184,9 +184,9 @@ var ContextMenuConditionPreset = class ContextMenuConditionPreset extends WiredU
       }
       this._frame.resizeToWidth(ContextMenuConditionPreset.WIDTH);
       this._frame.window.visible = true;
-      if (!this._r513b316b1902a0) {
+      if (!this._hasBeenCentered) {
         this._frame.window.center();
-        this._r513b316b1902a0 = true;
+        this._hasBeenCentered = true;
       }
       this._frame.window.activate();
       this._roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.MERGED_SOURCE, this._claimedSourceId);
@@ -198,8 +198,8 @@ var ContextMenuConditionPreset = class ContextMenuConditionPreset extends WiredU
       this._frame.window.visible = false;
     }
     this._variable.hideDetachedWindows();
-    this._r857c57ee4eb8f1.hideDetachedWindows();
-    this._r7a7ea874c91dd7();
+    this._referenceSection.hideDetachedWindows();
+    this.updateConditionSummary();
   }
   set sourceType(sourceType) {
     this._roomEvents.wiredCtrl.setMergedSourceType(this._claimedSourceId, sourceType);
@@ -218,7 +218,7 @@ var ContextMenuConditionPreset = class ContextMenuConditionPreset extends WiredU
         this._variable,
         inputSourceControl,
         this._mode,
-        this._rdfd71a07bb23ff,
+        this._operatorDropdown,
       ]),
       new SectionParam(new SourceTypeSelectorParam(this._targets, this, this._target)),
     );
@@ -232,7 +232,7 @@ var ContextMenuConditionPreset = class ContextMenuConditionPreset extends WiredU
     this._frame = this._presetManager.createFramePreset(
       [
         paddedContainerPreset,
-        this._r857c57ee4eb8f1,
+        this._referenceSection,
         this._presetManager.createButton("${generic.ok}", this.close.bind(this)),
       ],
       this.close.bind(this),
@@ -254,15 +254,15 @@ var ContextMenuConditionPreset = class ContextMenuConditionPreset extends WiredU
     }
   }
   get window() {
-    return this._r457d860803cab9.window;
+    return this._summaryRow.window;
   }
   resizeToWidth(width) {
     super.resizeToWidth(width);
-    this._r457d860803cab9.resizeToWidth(width);
+    this._summaryRow.resizeToWidth(width);
   }
   get childPresets() {
     return this._frame == null
-      ? [this._r457d860803cab9, this._variable, this._mode, this._rdfd71a07bb23ff, this._r857c57ee4eb8f1]
-      : [this._r457d860803cab9, this._frame];
+      ? [this._summaryRow, this._variable, this._mode, this._operatorDropdown, this._referenceSection]
+      : [this._summaryRow, this._frame];
   }
 };

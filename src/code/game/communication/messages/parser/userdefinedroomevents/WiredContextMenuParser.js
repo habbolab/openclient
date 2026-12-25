@@ -2,7 +2,7 @@ var WiredContextMenuParser = class {
   static {
     __name(this, "WiredContextMenuParser");
   }
-  static _r1dc2661cafc9e2(wrapper) {
+  static parseMenuItems(wrapper) {
     let items = [];
     let count = wrapper.readInteger();
     for (let i = 0; i < count; i++)

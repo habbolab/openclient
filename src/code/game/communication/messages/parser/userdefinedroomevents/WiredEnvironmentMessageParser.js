@@ -3,14 +3,14 @@ var WiredEnvironmentMessageParser = class {
     __name(this, "WiredEnvironmentMessageParser");
   }
   _enabledAchievements = null;
-  _rc6e41dd9c81a9d = null;
+  _allowedInputKeys = null;
   _hasClickUserWired = false;
-  _raba0dca219790d = false;
+  _requiresSafetyWarning = false;
   flush() {
     this._hasClickUserWired = false;
     this._enabledAchievements = null;
-    this._rc6e41dd9c81a9d = null;
-    this._raba0dca219790d = false;
+    this._allowedInputKeys = null;
+    this._requiresSafetyWarning = false;
     return true;
   }
   parse(wrapper) {
@@ -20,14 +20,14 @@ var WiredEnvironmentMessageParser = class {
       let count = wrapper.readInteger();
       for (let i = 0; i < count; i += 1) this._enabledAchievements.push(wrapper.readString());
     }
-    this._rc6e41dd9c81a9d = [];
+    this._allowedInputKeys = [];
     let count = wrapper.readInteger();
-    for (let i = 0; i < count; i++) this._rc6e41dd9c81a9d.push(wrapper.readString());
-    this._raba0dca219790d = wrapper.bytesAvailable > 0 && wrapper.readBoolean();
+    for (let i = 0; i < count; i++) this._allowedInputKeys.push(wrapper.readString());
+    this._requiresSafetyWarning = wrapper.bytesAvailable > 0 && wrapper.readBoolean();
     return true;
   }
-  get _ra295a6edfaa362() {
-    return this._raba0dca219790d;
+  get requiresSafetyWarning() {
+    return this._requiresSafetyWarning;
   }
   get enabledAchievements() {
     return this._hasClickUserWired;
@@ -35,7 +35,7 @@ var WiredEnvironmentMessageParser = class {
   get hasClickUserWired() {
     return this._hasClickUserWired;
   }
-  get _rc1d7f530634a86() {
+  get enabledAchievementNames() {
     return this._enabledAchievements;
   }
 };

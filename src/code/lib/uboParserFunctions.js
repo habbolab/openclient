@@ -76,25 +76,25 @@ var uboSingleFunctionsWGSL = {
     data[offset + 9] = value[7];
     data[offset + 10] = value[8];
   }, "mat3x3<f32>"),
-  "mat4x4<f32>": __name((i, data, offset, uniforms, value) => {
+  "mat4x4<f32>": __name((unused, data, offset, uniforms, value) => {
     for (let i = 0; i < 16; i++) data[offset + i] = value[i];
   }, "mat4x4<f32>"),
-  "mat3x2<f32>": __name((i, data, offset, uniforms, value) => {
+  "mat3x2<f32>": __name((unused, data, offset, uniforms, value) => {
     for (let i = 0; i < 6; i++) data[offset + ((i / 3) | 0) * 4 + (i % 3)] = value[i];
   }, "mat3x2<f32>"),
-  "mat4x2<f32>": __name((i, data, offset, uniforms, value) => {
+  "mat4x2<f32>": __name((unused, data, offset, uniforms, value) => {
     for (let i = 0; i < 8; i++) data[offset + ((i / 4) | 0) * 4 + (i % 4)] = value[i];
   }, "mat4x2<f32>"),
-  "mat2x3<f32>": __name((i, data, offset, uniforms, value) => {
+  "mat2x3<f32>": __name((unused, data, offset, uniforms, value) => {
     for (let i = 0; i < 6; i++) data[offset + ((i / 2) | 0) * 4 + (i % 2)] = value[i];
   }, "mat2x3<f32>"),
-  "mat4x3<f32>": __name((i, data, offset, uniforms, value) => {
+  "mat4x3<f32>": __name((unused, data, offset, uniforms, value) => {
     for (let i = 0; i < 12; i++) data[offset + ((i / 4) | 0) * 4 + (i % 4)] = value[i];
   }, "mat4x3<f32>"),
-  "mat2x4<f32>": __name((i, data, offset, uniforms, value) => {
+  "mat2x4<f32>": __name((unused, data, offset, uniforms, value) => {
     for (let i = 0; i < 8; i++) data[offset + ((i / 2) | 0) * 4 + (i % 2)] = value[i];
   }, "mat2x4<f32>"),
-  "mat3x4<f32>": __name((i, data, offset, uniforms, value) => {
+  "mat3x4<f32>": __name((unused, data, offset, uniforms, value) => {
     for (let i = 0; i < 12; i++) data[offset + ((i / 3) | 0) * 4 + (i % 3)] = value[i];
   }, "mat3x4<f32>"),
 };
@@ -137,25 +137,25 @@ var uboSingleFunctionsSTD40 = {
     data[offset + 9] = value[7];
     data[offset + 10] = value[8];
   }, "mat3x3<f32>"),
-  "mat4x4<f32>": __name((i, data, offset, uniforms, value) => {
+  "mat4x4<f32>": __name((unused, data, offset, uniforms, value) => {
     for (let i = 0; i < 16; i++) data[offset + i] = value[i];
   }, "mat4x4<f32>"),
-  "mat3x2<f32>": __name((i, data, offset, uniforms, value) => {
+  "mat3x2<f32>": __name((unused, data, offset, uniforms, value) => {
     for (let i = 0; i < 6; i++) data[offset + ((i / 3) | 0) * 4 + (i % 3)] = value[i];
   }, "mat3x2<f32>"),
-  "mat4x2<f32>": __name((i, data, offset, uniforms, value) => {
+  "mat4x2<f32>": __name((unused, data, offset, uniforms, value) => {
     for (let i = 0; i < 8; i++) data[offset + ((i / 4) | 0) * 4 + (i % 4)] = value[i];
   }, "mat4x2<f32>"),
-  "mat2x3<f32>": __name((i, data, offset, uniforms, value) => {
+  "mat2x3<f32>": __name((unused, data, offset, uniforms, value) => {
     for (let i = 0; i < 6; i++) data[offset + ((i / 2) | 0) * 4 + (i % 2)] = value[i];
   }, "mat2x3<f32>"),
-  "mat4x3<f32>": __name((i, data, offset, uniforms, value) => {
+  "mat4x3<f32>": __name((unused, data, offset, uniforms, value) => {
     for (let i = 0; i < 12; i++) data[offset + ((i / 4) | 0) * 4 + (i % 4)] = value[i];
   }, "mat4x3<f32>"),
-  "mat2x4<f32>": __name((i, data, offset, uniforms, value) => {
+  "mat2x4<f32>": __name((unused, data, offset, uniforms, value) => {
     for (let i = 0; i < 8; i++) data[offset + ((i / 2) | 0) * 4 + (i % 2)] = value[i];
   }, "mat2x4<f32>"),
-  "mat3x4<f32>": __name((i, data, offset, uniforms, value) => {
+  "mat3x4<f32>": __name((unused, data, offset, uniforms, value) => {
     for (let i = 0; i < 12; i++) data[offset + ((i / 3) | 0) * 4 + (i % 3)] = value[i];
   }, "mat3x4<f32>"),
 };

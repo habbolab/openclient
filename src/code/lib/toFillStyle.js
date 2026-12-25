@@ -1,5 +1,5 @@
 function isColorLike(value) {
-  return ___a.isColorLike(value);
+  return ColorClass.isColorLike(value);
 }
 function isFillPattern(value) {
   return value instanceof FillPattern;
@@ -11,7 +11,7 @@ function isTexture(value) {
   return value instanceof Texture;
 }
 function handleColorLike(style, color, defaults) {
-  let colorValue = ___a.shared.setValue(color ?? 0);
+  let colorValue = ColorClass.shared.setValue(color ?? 0);
   style.color = colorValue.toNumber();
   style.alpha = colorValue.alpha === 1 ? defaults.alpha : colorValue.alpha;
   style.texture = Texture.WHITE;
@@ -40,7 +40,7 @@ function handleFillGradient(style, fill, defaults) {
 }
 function handleFillObject(style, defaults) {
   let merged = { ...defaults, ...style };
-  let colorValue = ___a.shared.setValue(merged.color);
+  let colorValue = ColorClass.shared.setValue(merged.color);
   merged.alpha *= colorValue.alpha;
   merged.color = colorValue.toNumber();
   return merged;

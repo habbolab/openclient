@@ -10,9 +10,9 @@ var AvatarAnimation = class AvatarAnimation {
   _overrideFrameDirectionMap = null;
   _hasFrameDirectionData = false;
   _spriteData = null;
-  _ra9d39ebbd8cdb4 = 0;
-  _rb354dea5fb084c = null;
-  _rbd41a463c47afe = [];
+  _effectLayerOffsetY = 0;
+  _avatarSpriteDataContainer = null;
+  _spriteDataContainers = [];
   _avatarData = null;
   _directionData = null;
   _overriddenActions = [];
@@ -26,9 +26,9 @@ var AvatarAnimation = class AvatarAnimation {
     this._resetOnToggle = getXmlBooleanAttribute(xml, "resetOnToggle");
     for (let spriteXml of getXmlChildren(xml, "sprite")) {
       let spriteDataContainer = new SpriteDataContainer(this, spriteXml);
-      this._rbd41a463c47afe.push(spriteDataContainer);
+      this._spriteDataContainers.push(spriteDataContainer);
       if (spriteDataContainer.id === "avatar") {
-        this._rb354dea5fb084c = spriteDataContainer;
+        this._avatarSpriteDataContainer = spriteDataContainer;
       }
     }
     let avatarXml = getXmlChildren(xml, "avatar")[0];
@@ -160,43 +160,43 @@ var AvatarAnimation = class AvatarAnimation {
   get id() {
     return this._id;
   }
-  _rec31441fc2bca5(action, direction, cannotStandUp) {
+  getFaceOffsetY(action, direction, cannotStandUp) {
     if (this._spriteData == null) {
       this._spriteData = new Map();
       this._spriteData.set(
         "",
-        AvatarAnimation._ra6d0ea0145081b(this._frames, AnimationLayerData.TYPE_BODYPART, AvatarBodyPartType.HEAD),
+        AvatarAnimation.getAverageLayerOffsetY(this._frames, AnimationLayerData.TYPE_BODYPART, AvatarBodyPartType.HEAD),
       );
       for (let action of this._overrideFrameMap?.getKeys() ?? []) {
         let value = this._overrideFrameMap.getValue(action);
         this._spriteData.set(
           action,
-          AvatarAnimation._ra6d0ea0145081b(value, AnimationLayerData.TYPE_BODYPART, AvatarBodyPartType.HEAD),
+          AvatarAnimation.getAverageLayerOffsetY(value, AnimationLayerData.TYPE_BODYPART, AvatarBodyPartType.HEAD),
         );
       }
-      if (this._rb354dea5fb084c != null) {
-        this._ra9d39ebbd8cdb4 = AvatarAnimation._ra6d0ea0145081b(
+      if (this._avatarSpriteDataContainer != null) {
+        this._effectLayerOffsetY = AvatarAnimation.getAverageLayerOffsetY(
           this._frames,
           AnimationLayerData.TYPE_FX,
-          this._rb354dea5fb084c.id,
+          this._avatarSpriteDataContainer.id,
         );
       }
     }
     let faceOffset =
       action?.actionType === AvatarAction.EFFECT ? (this._spriteData.get(action.overridingAction || "") ?? 0) : 0;
-    if (cannotStandUp && this._rb354dea5fb084c != null) {
-      faceOffset += this._ra9d39ebbd8cdb4 + this._rb354dea5fb084c.getDirectionOffsetY(direction);
+    if (cannotStandUp && this._avatarSpriteDataContainer != null) {
+      faceOffset += this._effectLayerOffsetY + this._avatarSpriteDataContainer.getDirectionOffsetY(direction);
     }
     return faceOffset;
   }
-  static _ra6d0ea0145081b(frames, layerType, layerId) {
+  static getAverageLayerOffsetY(frames, layerType, layerId) {
     let totalDy = 0;
     for (let layers of frames)
       totalDy += layers.find((layer) => layer.type === layerType && layer.id === layerId)?.dy ?? 0;
     return frames.length === 0 ? 0 : totalDy / frames.length;
   }
   get spriteData() {
-    return this._rbd41a463c47afe;
+    return this._spriteDataContainers;
   }
   get avatarData() {
     return this._avatarData;

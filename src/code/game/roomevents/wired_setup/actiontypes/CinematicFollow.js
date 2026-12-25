@@ -4,7 +4,7 @@ var CinematicFollow = class extends DefaultActionType {
   }
   _targetUsers = false;
   get code() {
-    return ActionTypeCodes._rb019e378015bec;
+    return ActionTypeCodes.CINEMATIC_FOLLOW;
   }
   onEditStart(event) {
     this._targetUsers = event.getBoolean(0);

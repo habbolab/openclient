@@ -8,4 +8,4 @@ function bigIntLowestSetBit(value) {
   return index;
 }
 __name(bigIntLowestSetBit, "bigIntLowestSetBit");
-bigIntSetFunctionName(bigIntLowestSetBit, "bigIntLowestSetBit");
+__name(bigIntLowestSetBit, "bigIntLowestSetBit");

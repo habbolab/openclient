@@ -4,5 +4,5 @@ var UiFlagsEnum = class {
   }
   static FRIEND_BAR_OPEN = 1;
   static ROOM_TOOLS_OPEN = 2;
-  static _r28569598c78557 = 4;
+  static WIRED_UI_WARNING_IGNORED = 4;
 };

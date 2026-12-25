@@ -341,13 +341,13 @@ var TradingView = class TradingView {
   }
   imageFailed(callbackId) {}
   setSelection(selection) {
-    this._r4f62556f9ae668();
+    this.clearTradeSelection();
     if (selection != null) {
       this._selection = selection;
       this._selection.isSelected = true;
     }
   }
-  _r4f62556f9ae668() {
+  clearTradeSelection() {
     if (this._selection != null) {
       this._selection.isSelected = false;
       this._selection = null;

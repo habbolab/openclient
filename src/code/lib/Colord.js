@@ -1,5 +1,5 @@
 var ANGLE_UNITS;
-var ___3;
+var isPresent;
 var colordRound;
 var colordClamp;
 var clampHue;
@@ -31,7 +31,7 @@ var initColord = __esm(() => {
   "use strict";
 
   ANGLE_UNITS = { grad: 0.9, turn: 360, rad: 360 / (2 * Math.PI) };
-  ___3 = __name(function (value) {
+  isPresent = __name(function (value) {
     return typeof value == "string" ? value.length > 0 : typeof value == "number";
   }, "t");
   colordRound = __name(function (value, precision, factor) {
@@ -233,7 +233,7 @@ var initColord = __esm(() => {
           var blue = input.b;
           var alpha = input.a;
           var alphaWithDefault = alpha === void 0 ? 1 : alpha;
-          return ___3(red) && ___3(green) && ___3(blue)
+          return isPresent(red) && isPresent(green) && isPresent(blue)
             ? clampRgba({ r: Number(red), g: Number(green), b: Number(blue), a: Number(alphaWithDefault) })
             : null;
         },
@@ -246,7 +246,7 @@ var initColord = __esm(() => {
           var lightness = input.l;
           var alpha = input.a;
           var alphaWithDefault = alpha === void 0 ? 1 : alpha;
-          if (!___3(hue) || !___3(saturation) || !___3(lightness)) return null;
+          if (!isPresent(hue) || !isPresent(saturation) || !isPresent(lightness)) return null;
           var hsla = clampHsla({
             h: Number(hue),
             s: Number(saturation),
@@ -264,7 +264,7 @@ var initColord = __esm(() => {
           var value = input.v;
           var alpha = input.a;
           var alphaWithDefault = alpha === void 0 ? 1 : alpha;
-          if (!___3(hue) || !___3(saturation) || !___3(value)) return null;
+          if (!isPresent(hue) || !isPresent(saturation) || !isPresent(value)) return null;
           var clampedHsva = (function (hsva) {
             return {
               h: clampHue(hsva.h),

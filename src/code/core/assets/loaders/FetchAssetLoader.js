@@ -78,7 +78,9 @@ var FetchAssetLoader = class extends EventDispatcherWrapper {
         if (context == null) throw new Error("Bitmap loading requires a 2D canvas.");
         context.drawImage(image, 0, 0);
         let imageData = context.getImageData(0, 0, element.width, element.height);
-        this._bytes = ByteArray.fromBytesCopy(encodePng({ width: element.width, height: element.height, data: imageData.data }));
+        this._bytes = ByteArray.fromBytesCopy(
+          encodePng({ width: element.width, height: element.height, data: imageData.data }),
+        );
         this._content = new Bitmap(BitmapData.fromRgbaBytes(element.width, element.height, imageData.data));
         this._bytesLoaded = this._bytes.length;
         this._bytesTotal = this._bytes.length;
@@ -103,7 +105,8 @@ var FetchAssetLoader = class extends EventDispatcherWrapper {
     if (location.protocol === "https:") address = address.replace(/^http:\/\//, "https://");
     // end patch 072-https-images
     // patch 070-group-badges
-    ocBadges.source(address)
+    ocBadges
+      .source(address)
       // patch 075-asset-cache
       .then(async (sourceUrl) => {
         if (sourceUrl !== address) return sourceUrl;
@@ -135,7 +138,9 @@ var FetchAssetLoader = class extends EventDispatcherWrapper {
       let response = await fetch(resolveHttpRequestUrl(this._request.url), { signal });
       let uint8Array = new Uint8Array(await response.arrayBuffer());
       this._errorCode = response.ok ? 0 : response.status;
-      this._mimeType = normalizeMimeType(this._mimeType || response.headers.get("content-type") || "application/octet-stream");
+      this._mimeType = normalizeMimeType(
+        this._mimeType || response.headers.get("content-type") || "application/octet-stream",
+      );
       this._bytes = ByteArray.wrapBytes(uint8Array);
       this._bytesLoaded = uint8Array.length;
       this._bytesTotal = uint8Array.length;

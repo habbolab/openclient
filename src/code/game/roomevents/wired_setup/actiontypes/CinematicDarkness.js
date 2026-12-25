@@ -3,17 +3,17 @@ var CinematicDarkness = class extends DefaultActionType {
     __name(this, "CinematicDarkness");
   }
   _action;
-  _re59073ce91bb5b;
+  _darkness;
   _radius;
   _shape;
-  _r188bec0aedf623;
-  _rb07ae8d0101965;
-  _r7670778e09a8af;
-  _r4426f15bfb7a15;
-  _rab54b59c96501c;
+  _edgeDropdown;
+  _transitionDropdown;
+  _lightSection;
+  _shapeSection;
+  _edgeSection;
   _targetUsers = false;
   get code() {
-    return ActionTypeCodes._r0616d1e3f7fa63;
+    return ActionTypeCodes.CINEMATIC_OPERATION_DARKNESS;
   }
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;
@@ -37,10 +37,10 @@ var CinematicDarkness = class extends DefaultActionType {
             onChange,
           ),
         ),
-      "_i6da53a3a0b56a8",
+      "createDarknessDropdown",
     );
-    this._action = createDarknessDropdown("action", [0, 1], () => this._r6179e969d921b2());
-    this._re59073ce91bb5b = presetManager.createValueOrVariableSection(
+    this._action = createDarknessDropdown("action", [0, 1], () => this._refreshActionState());
+    this._darkness = presetManager.createValueOrVariableSection(
       0,
       this.mergedSourceOptions(0),
       this.l("darkness.amount"),
@@ -54,30 +54,30 @@ var CinematicDarkness = class extends DefaultActionType {
       1,
       25,
     );
-    this._re59073ce91bb5b.splitterVisible = false;
+    this._darkness.splitterVisible = false;
     this._radius.splitterVisible = false;
     this._shape = createDarknessDropdown("shape", [0, 1, 2, 3]);
-    this._r188bec0aedf623 = createDarknessDropdown("edge", [0, 1, 2]);
-    this._rb07ae8d0101965 = createDarknessDropdown("transition", [0, 1]);
-    this._r7670778e09a8af = presetManager.createSection(
+    this._edgeDropdown = createDarknessDropdown("edge", [0, 1, 2]);
+    this._transitionDropdown = createDarknessDropdown("transition", [0, 1]);
+    this._lightSection = presetManager.createSection(
       this.l("darkness.light"),
-      presetManager.createSimpleListView(true, [this._re59073ce91bb5b, this._radius]),
+      presetManager.createSimpleListView(true, [this._darkness, this._radius]),
     );
-    this._r4426f15bfb7a15 = presetManager.createSection(this.l("darkness.shape"), this._shape);
-    this._rab54b59c96501c = presetManager.createSection(this.l("darkness.edge"), this._r188bec0aedf623);
+    this._shapeSection = presetManager.createSection(this.l("darkness.shape"), this._shape);
+    this._edgeSection = presetManager.createSection(this.l("darkness.edge"), this._edgeDropdown);
     wiredUIBuilder.addElements(
       presetManager.createSection(this.l("darkness.action"), this._action),
-      this._r7670778e09a8af,
-      this._r4426f15bfb7a15,
-      this._rab54b59c96501c,
-      presetManager.createSection(this.l("darkness.transition"), this._rb07ae8d0101965),
+      this._lightSection,
+      this._shapeSection,
+      this._edgeSection,
+      presetManager.createSection(this.l("darkness.transition"), this._transitionDropdown),
     );
   }
   onEditStart(event) {
     this._targetUsers = event.getBoolean(10);
     this._action.selectedId = event.getInt(0);
     let roomVariablesList = event.wiredContext.roomVariablesList;
-    this._re59073ce91bb5b.init(
+    this._darkness.init(
       roomVariablesList,
       event.getInt(1) === ValueOrVariableSection.OPTION_LITERAL ? WiredVariable.NO_VARIABLE_ID : event.variableIds[0],
       event.getInt(3),
@@ -92,42 +92,42 @@ var CinematicDarkness = class extends DefaultActionType {
       event.getInt(5),
     );
     this._shape.selectedId = event.getInt(7);
-    this._r188bec0aedf623.selectedId = event.getInt(8);
-    this._rb07ae8d0101965.selectedId = event.getInt(9);
-    this._r6179e969d921b2();
+    this._edgeDropdown.selectedId = event.getInt(8);
+    this._transitionDropdown.selectedId = event.getInt(9);
+    this._refreshActionState();
   }
   onEditInitialized() {
-    this._re59073ce91bb5b.onEditInitialized();
+    this._darkness.onEditInitialized();
     this._radius.onEditInitialized();
   }
-  _r6179e969d921b2() {
+  _refreshActionState() {
     let isHideAction = this._action.selectedId === 1;
-    this._r7670778e09a8af.disabled = isHideAction;
-    this._r4426f15bfb7a15.disabled = isHideAction;
-    this._rab54b59c96501c.disabled = isHideAction;
-    this._re59073ce91bb5b.hideDetachedWindows();
+    this._lightSection.disabled = isHideAction;
+    this._shapeSection.disabled = isHideAction;
+    this._edgeSection.disabled = isHideAction;
+    this._darkness.hideDetachedWindows();
     this._radius.hideDetachedWindows();
-    this._re59073ce91bb5b.refreshClaimedSourceVisibility();
+    this._darkness.refreshClaimedSourceVisibility();
     this._radius.refreshClaimedSourceVisibility();
     this.roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.MERGED_SOURCE, 2);
   }
   readIntParamsFromForm() {
     return [
       this._action.selectedId,
-      this._re59073ce91bb5b.option,
-      this._re59073ce91bb5b.numberValue,
-      this._re59073ce91bb5b.target,
+      this._darkness.option,
+      this._darkness.numberValue,
+      this._darkness.target,
       this._radius.option,
       this._radius.numberValue,
       this._radius.target,
       this._shape.selectedId,
-      this._r188bec0aedf623.selectedId,
-      this._rb07ae8d0101965.selectedId,
+      this._edgeDropdown.selectedId,
+      this._transitionDropdown.selectedId,
       Number(this._targetUsers),
     ];
   }
   readVariableIdsFromForm() {
-    return [this._re59073ce91bb5b.finalizeSelection, this._radius.finalizeSelection];
+    return [this._darkness.finalizeSelection, this._radius.finalizeSelection];
   }
   mergedSelections() {
     return [
@@ -145,7 +145,7 @@ var CinematicDarkness = class extends DefaultActionType {
     if (mergedIndex === 2) {
       this._targetUsers = sourceType === WiredInputSourcePicker.USER_SOURCE;
     } else {
-      (mergedIndex === 0 ? this._re59073ce91bb5b : this._radius).target = sourceType;
+      (mergedIndex === 0 ? this._darkness : this._radius).target = sourceType;
     }
   }
   getMergedType(mergedIndex) {
@@ -153,7 +153,7 @@ var CinematicDarkness = class extends DefaultActionType {
       ? this._targetUsers
         ? WiredInputSourcePicker.USER_SOURCE
         : WiredInputSourcePicker.FURNI_SOURCE
-      : (mergedIndex === 0 ? this._re59073ce91bb5b : this._radius).target;
+      : (mergedIndex === 0 ? this._darkness : this._radius).target;
   }
   getCustomSourcesForMergedType(mergedIndex) {
     return mergedIndex === 2 ? [] : [VariableExtraSourceTypes.GLOBAL_SOURCE, VariableExtraSourceTypes.CONTEXT_SOURCE];
@@ -165,6 +165,6 @@ var CinematicDarkness = class extends DefaultActionType {
     return mergedIndex === 2 && sourceType === WiredInputSourcePicker.MERGED_SOURCE
       ? this._action.selectedId === 1
       : sourceType === WiredInputSourcePicker.MERGED_SOURCE &&
-          (mergedIndex === 0 ? this._re59073ce91bb5b : this._radius).isSourcePickingDisabled();
+          (mergedIndex === 0 ? this._darkness : this._radius).isSourcePickingDisabled();
   }
 };

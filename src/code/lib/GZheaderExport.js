@@ -1,14 +1,14 @@
 var GZheaderExport = GZheader;
 var inflateObjectToString = Object.prototype.toString;
 var {
-  Z_NO_FLUSH: rvt,
-  Z_FINISH: ivt,
-  Z_OK: pre,
-  Z_STREAM_END: IYe,
-  Z_NEED_DICT: xYe,
-  Z_STREAM_ERROR: avt,
-  Z_DATA_ERROR: oft,
-  Z_MEM_ERROR: nvt,
+  Z_NO_FLUSH: PAKO_INFLATE_Z_NO_FLUSH,
+  Z_FINISH: PAKO_INFLATE_Z_FINISH,
+  Z_OK: PAKO_INFLATE_Z_OK,
+  Z_STREAM_END: PAKO_INFLATE_Z_STREAM_END,
+  Z_NEED_DICT: PAKO_INFLATE_Z_NEED_DICT,
+  Z_STREAM_ERROR: PAKO_INFLATE_Z_STREAM_ERROR,
+  Z_DATA_ERROR: PAKO_INFLATE_Z_DATA_ERROR,
+  Z_MEM_ERROR: PAKO_INFLATE_Z_MEM_ERROR,
 } = pakoZlibConstants;
 function PakoInflateStream(userOptions) {
   this.options = pakoCommon.assign({ chunkSize: 1024 * 64, windowBits: 15, to: "" }, userOptions || {});
@@ -32,7 +32,7 @@ function PakoInflateStream(userOptions) {
   this.strm = new zstream();
   this.strm.avail_out = 0;
   let status = inflate_1.inflateInit2(this.strm, options.windowBits);
-  if (status !== pre) throw new Error(messages[status]);
+  if (status !== PAKO_INFLATE_Z_OK) throw new Error(messages[status]);
   this.header = new GZheaderExport();
   inflate_1.inflateGetHeader(this.strm, this.header);
   if (
@@ -41,7 +41,8 @@ function PakoInflateStream(userOptions) {
       ? (options.dictionary = pakoStrings.string2buf(options.dictionary))
       : inflateObjectToString.call(options.dictionary) === "[object ArrayBuffer]" &&
         (options.dictionary = new Uint8Array(options.dictionary)),
-    options.raw && ((status = inflate_1.inflateSetDictionary(this.strm, options.dictionary)), status !== pre))
+    options.raw &&
+      ((status = inflate_1.inflateSetDictionary(this.strm, options.dictionary)), status !== PAKO_INFLATE_Z_OK))
   )
     throw new Error(messages[status]);
 }
@@ -55,7 +56,9 @@ PakoInflateStream.prototype.push = function (data, mode) {
   let availOut;
   if (this.ended) return false;
   for (
-    mode === ~~mode ? (flushMode = mode) : (flushMode = mode === true ? ivt : rvt),
+    mode === ~~mode
+      ? (flushMode = mode)
+      : (flushMode = mode === true ? PAKO_INFLATE_Z_FINISH : PAKO_INFLATE_Z_NO_FLUSH),
       inflateObjectToString.call(data) === "[object ArrayBuffer]"
         ? (strm.input = new Uint8Array(data))
         : (strm.input = data),
@@ -67,26 +70,28 @@ PakoInflateStream.prototype.push = function (data, mode) {
       strm.avail_out === 0 &&
         ((strm.output = new Uint8Array(chunkSize)), (strm.next_out = 0), (strm.avail_out = chunkSize)),
         status = inflate_1.inflate(strm, flushMode),
-        status === xYe &&
+        status === PAKO_INFLATE_Z_NEED_DICT &&
           dictionary &&
           ((status = inflate_1.inflateSetDictionary(strm, dictionary)),
-          status === pre ? (status = inflate_1.inflate(strm, flushMode)) : status === oft && (status = xYe));
-      strm.avail_in > 0 && status === IYe && strm.state.wrap > 0 && data[strm.next_in] !== 0;
+          status === PAKO_INFLATE_Z_OK
+            ? (status = inflate_1.inflate(strm, flushMode))
+            : status === PAKO_INFLATE_Z_DATA_ERROR && (status = PAKO_INFLATE_Z_NEED_DICT));
+      strm.avail_in > 0 && status === PAKO_INFLATE_Z_STREAM_END && strm.state.wrap > 0 && data[strm.next_in] !== 0;
     ) {
       inflate_1.inflateReset(strm);
       status = inflate_1.inflate(strm, flushMode);
     }
     switch (status) {
-      case avt:
-      case oft:
-      case xYe:
-      case nvt:
+      case PAKO_INFLATE_Z_STREAM_ERROR:
+      case PAKO_INFLATE_Z_DATA_ERROR:
+      case PAKO_INFLATE_Z_NEED_DICT:
+      case PAKO_INFLATE_Z_MEM_ERROR:
         this.onEnd(status);
         this.ended = true;
         return false;
     }
     availOut = strm.avail_out;
-    if (strm.next_out && (strm.avail_out === 0 || status === IYe))
+    if (strm.next_out && (strm.avail_out === 0 || status === PAKO_INFLATE_Z_STREAM_END))
       if (this.options.to === "string") {
         let utf8Border = pakoStrings.utf8border(strm.output, strm.next_out);
         let tailLength = strm.next_out - utf8Border;
@@ -98,8 +103,8 @@ PakoInflateStream.prototype.push = function (data, mode) {
         }
         this.onData(text);
       } else this.onData(strm.output.length === strm.next_out ? strm.output : strm.output.subarray(0, strm.next_out));
-    if (!(status === pre && availOut === 0)) {
-      if (status === IYe) {
+    if (!(status === PAKO_INFLATE_Z_OK && availOut === 0)) {
+      if (status === PAKO_INFLATE_Z_STREAM_END) {
         status = inflate_1.inflateEnd(this.strm);
         this.onEnd(status);
         this.ended = true;
@@ -114,7 +119,7 @@ PakoInflateStream.prototype.onData = function (chunk) {
   this.chunks.push(chunk);
 };
 PakoInflateStream.prototype.onEnd = function (err) {
-  if (err === pre) {
+  if (err === PAKO_INFLATE_Z_OK) {
     if (this.options.to === "string") {
       this.result = this.chunks.join("");
     } else {

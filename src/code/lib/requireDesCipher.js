@@ -1,18 +1,18 @@
-var requireDesCipher = __commonJS((fVi, vbt) => {
+var requireDesCipher = __commonJS((unused, vbt) => {
   "use strict";
 
   var mbt = requireMinimalisticAssert();
   var Tyt = requireInherits();
   var desUtils = requireDesUtils();
   var gbt = requireCipher();
-  function Ryt() {
+  function DESState() {
     this.tmp = new Array(2);
     this.keys = null;
   }
-  __name(Ryt, "DESState");
+  __name(DESState, "DESState");
   function DES(options) {
     gbt.call(this, options);
-    var ryt = new Ryt();
+    var ryt = new DESState();
     this._desState = ryt;
     this.deriveKeys(ryt, options.key);
   }

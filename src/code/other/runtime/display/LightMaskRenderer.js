@@ -4,7 +4,7 @@ var LightMaskRenderer = class {
     this.height = height;
     this._mask = createRenderTexture(width, height);
     this.output = createRenderTexture(width, height);
-    this._rf7a6f568d4a9e9 = createLightMaskFilter(this._mask);
+    this._lightMaskFilter = createLightMaskFilter(this._mask);
   }
   static {
     __name(this, "LightMaskRenderer");
@@ -14,7 +14,7 @@ var LightMaskRenderer = class {
   _mask;
   _layers = new Container();
   _colors = new Map();
-  _rf7a6f568d4a9e9;
+  _lightMaskFilter;
   _count = 0;
   add(texture, color, alpha, transform) {
     if (this._count === 0 && color === 0) return;
@@ -72,7 +72,7 @@ var LightMaskRenderer = class {
         clear: true,
         clearColor: [0, 0, 0, 1],
       });
-      pixiContainer.filters = [this._rf7a6f568d4a9e9];
+      pixiContainer.filters = [this._lightMaskFilter];
       applicationRenderer.render({ container: pixiContainer, target: this.output, clear: true });
     } finally {
       pixiContainer.filters = filters?.slice() ?? null;
@@ -87,7 +87,7 @@ var LightMaskRenderer = class {
   dispose() {
     this._layers.destroy({ children: true });
     for (let colorFilter of this._colors.values()) colorFilter.destroy();
-    this._rf7a6f568d4a9e9.destroy();
+    this._lightMaskFilter.destroy();
     this._mask.destroy(true);
     this.output.destroy(true);
   }

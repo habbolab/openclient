@@ -3,7 +3,7 @@ var SessionDataManager = class SessionDataManager extends Component {
     __name(this, "SessionDataManager");
   }
   static SETUP_WITHOUT_COMMUNICATION = 1;
-  static _rc978e7f4efc8c2 = 3;
+  static MAX_CACHED_FURNI_NAME_TRANSLATIONS = 3;
   _id = 0;
   _name = "";
   _figure = "";
@@ -46,10 +46,10 @@ var SessionDataManager = class SessionDataManager extends Component {
   _furnitureReady = false;
   _furniDataListenersNotified = false;
   _newFurniDataHash = null;
-  _r7a7c367183ecf9 = new Map();
-  _ra9a9dd6772375b = null;
-  _r08df004ff3dba8 = null;
-  _re3ec09798c2359 = { current: null };
+  _furniNameTranslationCache = new Map();
+  _pendingFurniNameLoad = null;
+  _externalTextsKey = null;
+  _furniNameTranslationState = { current: null };
   constructor(context, flags = 0, assetLibraryCollection = null) {
     super(context, flags, assetLibraryCollection);
   }
@@ -78,7 +78,7 @@ var SessionDataManager = class SessionDataManager extends Component {
           this._localization = localization;
         },
         true,
-        [{ type: HabboLocalizationEventType.LANGUAGE_CHANGED, callback: this._r39afaf846fce13.bind(this) }],
+        [{ type: HabboLocalizationEventType.LANGUAGE_CHANGED, callback: this.onLanguageChanged.bind(this) }],
       ),
       new ComponentDependency(
         new IIDHabboRoomSessionManager(),
@@ -149,11 +149,11 @@ var SessionDataManager = class SessionDataManager extends Component {
   dispose() {
     if (!this.disposed) {
       this.removeFocusListeners();
-      this._ra9a9dd6772375b?.controller.abort();
-      this._ra9a9dd6772375b = null;
-      this._r7a7c367183ecf9.clear();
-      this._re3ec09798c2359.current = null;
-      this._re3ec09798c2359.language = void 0;
+      this._pendingFurniNameLoad?.controller.abort();
+      this._pendingFurniNameLoad = null;
+      this._furniNameTranslationCache.clear();
+      this._furniNameTranslationState.current = null;
+      this._furniNameTranslationState.language = void 0;
       this._floorItems.dispose();
       this._wallItems.dispose();
       this._floorItemIds.dispose();
@@ -271,13 +271,13 @@ var SessionDataManager = class SessionDataManager extends Component {
   get isRoomCameraFollowDisabled() {
     return this._isRoomCameraFollowDisabled;
   }
-  _r45bfdf35620222 = 0;
+  _keyboardLayout = 0;
   get keyboardLayout() {
-    return this._r45bfdf35620222;
+    return this._keyboardLayout;
   }
-  set keyboardLayout(r45bfdf35620222) {
-    if (r45bfdf35620222 !== this._r45bfdf35620222) {
-      this._r45bfdf35620222 = r45bfdf35620222;
+  set keyboardLayout(keyboardLayout) {
+    if (keyboardLayout !== this._keyboardLayout) {
+      this._keyboardLayout = keyboardLayout;
       this.events.dispatchEvent?.(new SessionDataPreferencesEvent(this._uiFlags));
     }
   }
@@ -300,7 +300,7 @@ var SessionDataManager = class SessionDataManager extends Component {
     this.setUIFlag(UiFlagsEnum.ROOM_TOOLS_OPEN, isOpen);
   }
   setWiredUIWarningIgnored(ignored) {
-    this.setUIFlag(UiFlagsEnum._r28569598c78557, ignored);
+    this.setUIFlag(UiFlagsEnum.WIRED_UI_WARNING_IGNORED, ignored);
   }
   refreshFurniData() {
     this._floorItems = new HabboMap();
@@ -541,7 +541,7 @@ var SessionDataManager = class SessionDataManager extends Component {
       if (this._focusLost) {
         this.send(new ClientFocusLostMessageComposer());
       }
-    }, "_i813461a0b59dc2");
+    }, "onHandshaked");
     events?.addEventListener?.(HabboCommunicationEvent.HANDSHAKED, handshakedListener);
     window.addEventListener("blur", focusLostListener);
     window.addEventListener("focus", focusGainedListener);
@@ -599,7 +599,7 @@ var SessionDataManager = class SessionDataManager extends Component {
       this._localization,
       critical,
       this.getBoolean("furni.descriptions.enabled"),
-      this._re3ec09798c2359,
+      this._furniNameTranslationState,
     );
     this._pendingFurnitureDataParser.addEventListener(FurnitureDataParser.READY, this.furnitureReadyListener);
     let furniDataUrl = this.resolveFurniDataUrl();
@@ -646,107 +646,107 @@ var SessionDataManager = class SessionDataManager extends Component {
     this._furnitureDataParser = this._pendingFurnitureDataParser;
     this._pendingFurnitureDataParser = null;
     this._furnitureReady = true;
-    if (this._re3ec09798c2359.current != null) {
-      this.events.dispatchEvent?.(new SessionDataEvent(SessionDataEvent._rdafd2ce947d42d));
+    if (this._furniNameTranslationState.current != null) {
+      this.events.dispatchEvent?.(new SessionDataEvent(SessionDataEvent.FURNITURE_NAMES_CHANGED));
     }
     if (!this._furniDataListenersNotified) {
       this.notifyFurniDataListeners();
     }
   }
-  _r39afaf846fce13() {
-    let resources = this._localization?._r199f2e8da05a52();
+  onLanguageChanged() {
+    let resources = this._localization?.getActiveGameDataResources();
     let languageCode = this._localization?.getActiveLocalizationDefinition()?.languageCode;
     let externalTextsKey =
       resources == null
         ? null
         : `${languageCode}/${resources.getExternalTextsUrl()}/${resources.getExternalTextsHash()}`;
-    let changed = externalTextsKey !== this._r08df004ff3dba8;
-    this._r08df004ff3dba8 = externalTextsKey;
-    let furniNamesUpdated = this._rdc644d135e5082();
+    let changed = externalTextsKey !== this._externalTextsKey;
+    this._externalTextsKey = externalTextsKey;
+    let furniNamesUpdated = this.updateFurniNameTranslations();
     if (changed && !furniNamesUpdated) {
-      this.events.dispatchEvent?.(new SessionDataEvent(SessionDataEvent._rff375bf51cf176));
+      this.events.dispatchEvent?.(new SessionDataEvent(SessionDataEvent.POSTER_LOCALIZATIONS_LOADED));
     }
   }
-  _rdc644d135e5082() {
+  updateFurniNameTranslations() {
     let localization = this._localization;
-    let resources = localization?._r199f2e8da05a52();
+    let resources = localization?.getActiveGameDataResources();
     let furniDataUrl = resources?.getFurniDataUrl() ?? "";
     let furniDataHash = resources?.getFurniDataHash() ?? "";
     let newFurniDataHash = this._newFurniDataHash ?? localization?.getGameDataResources()?.getFurniDataHash();
     let furniNamesKey =
       furniDataUrl && furniDataHash && furniDataHash !== newFurniDataHash ? `${furniDataUrl}/${furniDataHash}` : null;
-    if (furniNamesKey === this._ra9a9dd6772375b?.url) return false;
-    this._ra9a9dd6772375b?.controller.abort();
-    this._ra9a9dd6772375b = null;
+    if (furniNamesKey === this._pendingFurniNameLoad?.url) return false;
+    this._pendingFurniNameLoad?.controller.abort();
+    this._pendingFurniNameLoad = null;
     if (furniNamesKey == null) {
       let languageCode =
         furniDataHash && furniDataHash === newFurniDataHash
           ? localization?.getActiveLocalizationDefinition()?.languageCode
           : void 0;
-      return this._r08e88f0800219d(null, languageCode);
+      return this.applyFurniNameTranslations(null, languageCode);
     }
-    let cachedTranslations = this._r7a7c367183ecf9.get(furniNamesKey);
+    let cachedTranslations = this._furniNameTranslationCache.get(furniNamesKey);
     if (cachedTranslations != null) {
-      this._r7a7c367183ecf9.delete(furniNamesKey);
-      this._r7a7c367183ecf9.set(furniNamesKey, cachedTranslations);
-      return this._r08e88f0800219d(cachedTranslations);
+      this._furniNameTranslationCache.delete(furniNamesKey);
+      this._furniNameTranslationCache.set(furniNamesKey, cachedTranslations);
+      return this.applyFurniNameTranslations(cachedTranslations);
     }
     let pendingLoad = { url: furniNamesKey, controller: new AbortController() };
-    this._ra9a9dd6772375b = pendingLoad;
+    this._pendingFurniNameLoad = pendingLoad;
     loadFurnitureNameTranslations(furniNamesKey, pendingLoad.controller.signal).then(
       (translations) => {
-        if (this._ra9a9dd6772375b === pendingLoad) {
-          this._ra9a9dd6772375b = null;
-          this._r7a7c367183ecf9.set(furniNamesKey, translations);
-          if (this._r7a7c367183ecf9.size > SessionDataManager._rc978e7f4efc8c2) {
-            let oldest = this._r7a7c367183ecf9.keys().next();
+        if (this._pendingFurniNameLoad === pendingLoad) {
+          this._pendingFurniNameLoad = null;
+          this._furniNameTranslationCache.set(furniNamesKey, translations);
+          if (this._furniNameTranslationCache.size > SessionDataManager.MAX_CACHED_FURNI_NAME_TRANSLATIONS) {
+            let oldest = this._furniNameTranslationCache.keys().next();
             if (!oldest.done) {
-              this._r7a7c367183ecf9.delete(oldest.value);
+              this._furniNameTranslationCache.delete(oldest.value);
             }
           }
-          this._r08e88f0800219d(translations);
+          this.applyFurniNameTranslations(translations);
         }
       },
       () => {
-        if (this._ra9a9dd6772375b === pendingLoad) {
-          this._ra9a9dd6772375b = null;
-          this._r08e88f0800219d(null);
+        if (this._pendingFurniNameLoad === pendingLoad) {
+          this._pendingFurniNameLoad = null;
+          this.applyFurniNameTranslations(null);
         }
       },
     );
     return false;
   }
-  _r08e88f0800219d(
+  applyFurniNameTranslations(
     translations,
     languageCode = translations == null ? void 0 : this._localization?.getActiveLocalizationDefinition()?.languageCode,
   ) {
-    let re3ec09798c2359 = this._re3ec09798c2359;
-    let current = re3ec09798c2359.current;
-    let turkishChanged = (re3ec09798c2359.language === "tr") != (languageCode === "tr");
-    re3ec09798c2359.current = translations;
-    re3ec09798c2359.language = languageCode;
+    let furniNameTranslationState = this._furniNameTranslationState;
+    let current = furniNameTranslationState.current;
+    let turkishChanged = (furniNameTranslationState.language === "tr") != (languageCode === "tr");
+    furniNameTranslationState.current = translations;
+    furniNameTranslationState.language = languageCode;
     let changed = turkishChanged;
     if (current !== translations) {
-      let floorChanged = this._ra75ee4030e2cfc(this._floorItems, "roomItem", current?.floor);
-      let wallChanged = this._ra75ee4030e2cfc(this._wallItems, "wallItem", current?.wall);
+      let floorChanged = this.updateItemLocalizations(this._floorItems, "roomItem", current?.floor);
+      let wallChanged = this.updateItemLocalizations(this._wallItems, "wallItem", current?.wall);
       changed ||= floorChanged || wallChanged;
     }
     if (changed) {
-      this.events.dispatchEvent?.(new SessionDataEvent(SessionDataEvent._rdafd2ce947d42d));
+      this.events.dispatchEvent?.(new SessionDataEvent(SessionDataEvent.FURNITURE_NAMES_CHANGED));
     }
     return changed;
   }
-  _ra75ee4030e2cfc(items, keyPrefix, translations) {
+  updateItemLocalizations(items, keyPrefix, translations) {
     let changed = false;
     for (let item of items.getValues()) {
       let translatedName = translations?.get(item.fullName);
-      let expectedName = translatedName ?? item._r7a595823f57f08;
+      let expectedName = translatedName ?? item.defaultLocalizedName;
       let localizedName = item.localizedName;
       if (localizedName !== expectedName) {
         this._localization?.updateLocalization(`${keyPrefix}.name.${item.id}`, localizedName);
         changed = true;
       }
-      changed ||= (translatedName == null) != (item._r3852e66cb6df46 == null);
+      changed ||= (translatedName == null) != (item.localizedNameTranslation == null);
     }
     return changed;
   }
@@ -866,7 +866,7 @@ var SessionDataManager = class SessionDataManager extends Component {
     let accountPreferencesParser = ClassUtils.getParserAs(accountPreferencesEvent, AccountPreferencesParser);
     if (accountPreferencesParser != null) {
       this._isRoomCameraFollowDisabled = accountPreferencesParser.roomCameraFollowDisabled;
-      this._r45bfdf35620222 = accountPreferencesParser.keyboardLayout;
+      this._keyboardLayout = accountPreferencesParser.keyboardLayout;
       this._uiFlags = accountPreferencesParser.uiFlags;
       this.events.dispatchEvent?.(new SessionDataPreferencesEvent(this._uiFlags));
     }

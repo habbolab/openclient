@@ -14,7 +14,7 @@ function convertV7Tov8Style(style) {
     deprecation(v8_0_0, "strokeThickness is now a part of stroke");
     let stroke = legacyStyle.stroke;
     let strokeStyle = {};
-    if (___a.isColorLike(stroke)) strokeStyle.color = stroke;
+    if (ColorClass.isColorLike(stroke)) strokeStyle.color = stroke;
     else if (stroke instanceof PixiFillGradient || stroke instanceof FillPattern) strokeStyle.fill = stroke;
     else if (Object.hasOwnProperty.call(stroke, "color") || Object.hasOwnProperty.call(stroke, "fill"))
       strokeStyle = stroke;
@@ -30,7 +30,7 @@ function convertV7Tov8Style(style) {
     }
     let pixiFillGradient = new PixiFillGradient({ start: { x: 0, y: 0 }, end: { x: 0, y: 1 }, textureSpace: "local" });
     let stopOffsets = legacyStyle.fillGradientStops.slice();
-    let stopColors = legacyStyle.fill.map((color) => ___a.shared.setValue(color).toNumber());
+    let stopColors = legacyStyle.fill.map((color) => ColorClass.shared.setValue(color).toNumber());
     stopOffsets.forEach((stopOffset, stopIndex) => {
       pixiFillGradient.addColorStop(stopOffset, stopColors[stopIndex]);
     });
@@ -378,7 +378,7 @@ var initTextStyle = __esm(() => {
     _isFillStyle(value) {
       return (
         (value ?? null) !== null &&
-        !(___a.isColorLike(value) || value instanceof PixiFillGradient || value instanceof FillPattern)
+        !(ColorClass.isColorLike(value) || value instanceof PixiFillGradient || value instanceof FillPattern)
       );
     }
   };

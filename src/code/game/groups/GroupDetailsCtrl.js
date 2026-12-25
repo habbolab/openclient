@@ -1,6 +1,6 @@
 var GroupDetailsCtrl = class {
-  constructor(manager, r8a10cc4caabde2) {
-    this._r8a10cc4caabde2 = r8a10cc4caabde2;
+  constructor(manager, useAttachedView) {
+    this._useAttachedView = useAttachedView;
     this._manager = manager;
   }
   static {
@@ -36,7 +36,7 @@ var GroupDetailsCtrl = class {
       this.attachWindow.update(selectedGroup, canDeleteGuild);
       return;
     }
-    this._r5a24c3b71c4b7f(container);
+    this.attachWindowToContainer(container);
     if (this._window == null || this._manager == null) return;
     let groupDecorateIconRegion = this._window.findChildByName("group_decorate_icon_region");
     let groupName = this._window.findChildByName("group_name");
@@ -190,10 +190,10 @@ var GroupDetailsCtrl = class {
   }
   prepareWindow(container) {
     if (this._window == null) {
-      if (this._r8a10cc4caabde2) {
+      if (this._useAttachedView) {
         this.attachWindow = new GroupDetailsView(this._manager, container);
         this._window = this.attachWindow.window;
-        this.setProc("owner_profile_region", this._rc699f64f14b5de);
+        this.setProc("owner_profile_region", this.onOwnerProfileClick);
       } else {
         this._window = this._manager?.getXmlWindow("group");
         this.setProc("buy_furni_link_region", this.onBuyFurni);
@@ -212,7 +212,7 @@ var GroupDetailsCtrl = class {
       }
     }
   }
-  _r5a24c3b71c4b7f(container) {
+  attachWindowToContainer(container) {
     if (this._window != null && container.getChildIndex(this._window) === -1) {
       container.addChild(this._window);
     }
@@ -237,7 +237,7 @@ var GroupDetailsCtrl = class {
     if (!(windowEvent.type !== WindowMouseEvent.CLICK || this._selectedGroup == null || this._manager == null)) {
       this._manager.trackGoogle("groupDetails", "joinGroup");
       if (this.attachWindow) {
-        this.attachWindow._r0ec5396ab851ab(true);
+        this.attachWindow.setJoinButtonsDisabled(true);
       } else {
         this._window?.findChildByName("join_button")?.disable();
       }
@@ -300,16 +300,16 @@ var GroupDetailsCtrl = class {
   }, "onPendingMembers");
   onShowGroups = __name((windowEvent) => {
     if (windowEvent.type === WindowMouseEvent.CLICK && this._selectedGroup) {
-      this._manager?._rffaf8018ec8d7c?._rcaf31cac9864bf(this._selectedGroup.groupId, this._selectedGroup.groupName);
+      this._manager?.groupBrowser?.openInviteFriends(this._selectedGroup.groupId, this._selectedGroup.groupName);
     }
   }, "onShowGroups");
-  _rc699f64f14b5de = __name((windowEvent) => {
+  onOwnerProfileClick = __name((windowEvent) => {
     if (windowEvent.type === WindowMouseEvent.CLICK && this._selectedGroup) {
       this._manager?.send(new GetExtendedProfileByNameMessageComposer(this._selectedGroup.ownerName));
     }
-  }, "_rc699f64f14b5de");
+  }, "onOwnerProfileClick");
   onJoinFailed() {
-    this.attachWindow?._r0ec5396ab851ab(false);
+    this.attachWindow?.setJoinButtonsDisabled(false);
   }
   onBuyFurni = __name((windowEvent, targetWindow) => {
     if (!(windowEvent.type !== WindowMouseEvent.CLICK || this._manager == null)) {

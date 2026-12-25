@@ -11,9 +11,9 @@ var ChatMessageParser = class {
   _receiverRoomIndex = -1;
   _chatBubbleWidthOverride = RoomChatSettings.CHAT_BUBBLE_WIDTH_NO_OVERRIDE;
   _hideUsername = false;
-  _r0552acefbd38e5 = -1;
-  get _re501caddaed1ec() {
-    return this._r0552acefbd38e5;
+  _speechVisibility = -1;
+  get speechVisibility() {
+    return this._speechVisibility;
   }
   _location = null;
   get userId() {
@@ -57,7 +57,7 @@ var ChatMessageParser = class {
     this._chatBubbleWidthOverride = RoomChatSettings.CHAT_BUBBLE_WIDTH_NO_OVERRIDE;
     this._hideUsername = false;
     this._location = null;
-    this._r0552acefbd38e5 = -1;
+    this._speechVisibility = -1;
     return true;
   }
   parse(wrapper) {
@@ -87,7 +87,7 @@ var ChatMessageParser = class {
       let locationY = wrapper.readInteger();
       let hasExtraValue = wrapper.bytesAvailable >= 4;
       if (hasExtraValue) {
-        this._r0552acefbd38e5 = wrapper.readInteger();
+        this._speechVisibility = wrapper.readInteger();
       }
       if (!hasExtraValue || locationX !== -1 || locationY !== -1) {
         this._location = new FlashPoint(locationX, locationY);

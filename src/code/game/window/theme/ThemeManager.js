@@ -7,7 +7,10 @@ var ThemeManager = class ThemeManager {
     this._skinContainer = skinContainer;
     let propertyMap = new PropertyMap();
     propertyMap.addBoolean(PropertyKeys.ALWAYS_SHOW_SELECTION, false);
-    propertyMap.addEnumeration(PropertyKeys.ANTIALIAS_TYPE, ___i.ADVANCED, [___i.NORMAL, ___i.ADVANCED]);
+    propertyMap.addEnumeration(PropertyKeys.ANTIALIAS_TYPE, AntiAliasType.ADVANCED, [
+      AntiAliasType.NORMAL,
+      AntiAliasType.ADVANCED,
+    ]);
     propertyMap.addBoolean(PropertyKeys.ALLOW_SHIFT_SCROLL_HORIZONTAL, false);
     propertyMap.addString(PropertyKeys.ASSET_URI, null);
     propertyMap.addBoolean(PropertyKeys.AUTO_ARRANGE_ITEMS, true);
@@ -126,12 +129,18 @@ var ThemeManager = class ThemeManager {
     this._themes.set(Theme.LEGACY_BORDER, new Theme(Theme.LEGACY_BORDER, false, 0, borderStyleCount, propertyMap));
     this._themes.set(Theme.VOLTER, new Theme(Theme.VOLTER, true, 0, 3, propertyMap.clone()));
     let themePropertyMap = propertyMap.clone();
-    themePropertyMap.addEnumeration(PropertyKeys.ANTIALIAS_TYPE, ___i.ADVANCED, [___i.NORMAL, ___i.ADVANCED]);
+    themePropertyMap.addEnumeration(PropertyKeys.ANTIALIAS_TYPE, AntiAliasType.ADVANCED, [
+      AntiAliasType.NORMAL,
+      AntiAliasType.ADVANCED,
+    ]);
     themePropertyMap.addEnumeration(PropertyKeys.TEXT_STYLE, "u_regular", TextStyleManager.getStyleNameArrayRef());
     this._themes.set(Theme.UBUNTU, new Theme(Theme.UBUNTU, true, 3, 8, themePropertyMap));
     this._themes.set(Theme.MISC, new Theme(Theme.MISC, true, 1e4, 8, themePropertyMap.clone()));
     themePropertyMap = propertyMap.clone();
-    themePropertyMap.addEnumeration(PropertyKeys.ANTIALIAS_TYPE, ___i.ADVANCED, [___i.NORMAL, ___i.ADVANCED]);
+    themePropertyMap.addEnumeration(PropertyKeys.ANTIALIAS_TYPE, AntiAliasType.ADVANCED, [
+      AntiAliasType.NORMAL,
+      AntiAliasType.ADVANCED,
+    ]);
     propertyMap.addHex(PropertyKeys.ETCHING_COLOR, 3003121663);
     themePropertyMap.addEnumeration(PropertyKeys.TEXT_STYLE, "il_regular", TextStyleManager.getStyleNameArrayRef());
     this._themes.set(Theme.ILLUMINA_LIGHT, new Theme(Theme.ILLUMINA_LIGHT, true, 100, 100, themePropertyMap));

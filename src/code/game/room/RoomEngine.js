@@ -36,12 +36,12 @@ var RoomEngine = class RoomEngine extends Component {
   _roomDraggingAlwaysCenters = false;
   _isGameMode = false;
   _isMoveBlocked = false;
-  _r22b91abeb04239 = -1;
-  _r3c2a05bf81742c = false;
-  _rd923877991b759 = false;
-  _r1b909d374eebb5 = -1;
-  _r68d13b3983b9ac = -1;
-  _rbf2e031d928b45 = new FlashPoint();
+  _cinematicRoomId = -1;
+  _isMovementAllowedInCinematic = false;
+  _isZoomAllowedInCinematic = false;
+  _cameraOffsetRoomId = -1;
+  _cameraOffsetCanvasId = -1;
+  _cameraOffset = new FlashPoint();
   _disableUpdate = false;
   _skipFurnitureCreationForNextFrame = false;
   _objectMoverIconSpriteVisible = false;
@@ -360,7 +360,7 @@ var RoomEngine = class RoomEngine extends Component {
         this._roomManager.getRoomWithIndex(i)?.getRenderer()?.update(delta);
     }
     this.updateRoomCameras(-1);
-    this._r443ea5dd7f1101(delta);
+    this.followRoomCameraTargets(delta);
     this.updateRoomCameras(1);
     if (this._mouseCursorUpdate) {
       this.updateMouseCursor();
@@ -877,8 +877,8 @@ var RoomEngine = class RoomEngine extends Component {
     displayObject.addChild(flashSprite);
     return displayObject;
   }
-  setRoomCanvasScale(roomId, canvasId, scale, x = null, y = null, flip = false, isCinematic = false, c = false) {
-    if (!this.getBoolean("zoom.enabled") && !(isCinematic && roomId === this._r22b91abeb04239)) return;
+  setRoomCanvasScale(roomId, canvasId, scale, x = null, y = null, flip = false, isCinematic = false, unused = false) {
+    if (!this.getBoolean("zoom.enabled") && !(isCinematic && roomId === this._cinematicRoomId)) return;
     if (!isCinematic && !flip) {
       scale = scale < 1 ? 0.5 : Math.floor(scale);
     }
@@ -888,7 +888,7 @@ var RoomEngine = class RoomEngine extends Component {
       if (flip) {
         roomCanvas.setFlip(!roomCanvas.isFlipped, x, y);
       } else {
-        roomCanvas.setScale(scale, x, y, c);
+        roomCanvas.setScale(scale, x, y, unused);
       }
       this.syncRoomCameraLocationToCanvasOffset(roomId, roomCanvas);
       this.updateRoomCameras(1);
@@ -934,10 +934,10 @@ var RoomEngine = class RoomEngine extends Component {
     }
     return this.getRoomCanvas(roomId, canvasId)?.geometry ?? null;
   }
-  _r443ea5dd7f1101(delta) {
+  followRoomCameraTargets(delta) {
     for (let instanceData of this._roomInstanceDataMap?.getValues() ?? []) {
       let roomCamera = instanceData.roomCamera;
-      if (roomCamera == null || instanceData.roomId === this._r22b91abeb04239) continue;
+      if (roomCamera == null || instanceData.roomId === this._cinematicRoomId) continue;
       let roomObject = this.getRoomObject(instanceData.roomId, roomCamera.targetId, roomCamera.targetCategory);
       if (roomObject != null && (instanceData.roomId !== this._activeRoomId || !this._isRoomDragging)) {
         this.updateRoomCamera(instanceData.roomId, 1, roomObject.getLocation() ?? new Vector3d(), delta);
@@ -945,7 +945,7 @@ var RoomEngine = class RoomEngine extends Component {
     }
   }
   updateRoomCamera(roomId, canvasId, vector3d, delta) {
-    if (roomId === this._r22b91abeb04239) return;
+    if (roomId === this._cinematicRoomId) return;
     let roomCanvas = this.getRoomCanvas(roomId, canvasId);
     let roomInstanceData = this.getRoomInstanceData(roomId);
     if (roomCanvas == null || roomInstanceData == null || roomCanvas.scale !== 1 || roomCanvas.isFlipped) return;
@@ -1173,7 +1173,7 @@ var RoomEngine = class RoomEngine extends Component {
       : ((roomCanvas.screenOffsetX = offset.x), (roomCanvas.screenOffsetY = offset.y), true);
   }
   handleRoomDragging(roomRenderingCanvas, mouseX, mouseY, eventType, altKey, ctrlKey, shiftKey) {
-    if (this._isGameMode || this._rcd3705bdcee63e) return false;
+    if (this._isGameMode || this.isCinematicCameraActive) return false;
     if (this._areaSelectionManager?.areaSelectionState === RoomAreaSelectionManager.SELECTING) {
       this._isRoomDragging = false;
       this._roomDragStarted = false;
@@ -1200,7 +1200,7 @@ var RoomEngine = class RoomEngine extends Component {
             let canvasTransformScale = this.getCanvasTransformScale(roomRenderingCanvas);
             let canvasWidth = roomRenderingCanvas.isFlipped ? -roomRenderingCanvas.width : roomRenderingCanvas.width;
             let canvasHeight = roomRenderingCanvas.isFlipped ? -roomRenderingCanvas.height : roomRenderingCanvas.height;
-            let cinematicOffset = this._r1b909d374eebb5 === this._activeRoomId ? this._rbf2e031d928b45 : null;
+            let cinematicOffset = this._cameraOffsetRoomId === this._activeRoomId ? this._cameraOffset : null;
             roomCamera.resetLocation(
               new Vector3d(
                 -this.normalizeScreenOffsetForScale(
@@ -2078,8 +2078,8 @@ var RoomEngine = class RoomEngine extends Component {
     let roomCanvas = this.getRoomCanvas(this._activeRoomId, activeRoomActiveCanvas);
     if (roomCanvas == null) return;
     if (eventType === FlashMouseEvent.CLICK && ctrlKey && altKey) {
-      if (this._rcd3705bdcee63e && !this._rd923877991b759) return;
-      this.events.dispatchEvent?.(new RoomEngineEvent(RoomEngineEvent._re358aef6c51284, this.activeRoomId));
+      if (this.isCinematicCameraActive && !this._isZoomAllowedInCinematic) return;
+      this.events.dispatchEvent?.(new RoomEngineEvent(RoomEngineEvent.CINEMATIC_CAMERA_MANUAL_ZOOM, this.activeRoomId));
       let newScale = shiftKey ? roomCanvas.scale >> 1 : roomCanvas.scale < 1 ? 1 : roomCanvas.scale << 1;
       this.setRoomCanvasScale(
         this.activeRoomId,
@@ -3473,9 +3473,9 @@ ${windowType ?? ""}`;
   removeObjectUpdateCategory(category) {
     this._roomManager?.removeObjectUpdateCategory(category);
   }
-  _re436a9f3b2abab(roomId, canvasId, target, lightLevels) {
+  renderRoomCanvasLightMask(roomId, canvasId, target, lightLevels) {
     let roomCanvas = this.getRoomCanvas(roomId, canvasId);
-    return roomCanvas == null ? false : (roomCanvas._r56e8971cbbb22f(target, lightLevels), true);
+    return roomCanvas == null ? false : (roomCanvas.drawLightMask(target, lightLevels), true);
   }
   snapshotRoomCanvasToBitmap(roomId, canvasId, bitmapData, matrix, smoothing) {
     let displayObject = this.getRoomCanvas(roomId, canvasId)?.displayObject ?? null;
@@ -3526,7 +3526,7 @@ ${windowType ?? ""}`;
     let pad = __name((value, length = 2) => StringUtil.addLeftZeroPadding(String(value), length), "pad");
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}-${pad(date.getMinutes())}-${pad(date.getSeconds())}.${pad(date.getMilliseconds(), 3)}`;
   }
-  static _r6f87e23ba85957(source, fillColor) {
+  static encodeScreenshotPng(source, fillColor) {
     if (fillColor !== 16777215) {
       source.colorTransform(
         source.rect,
@@ -3535,7 +3535,7 @@ ${windowType ?? ""}`;
     }
     return PNGEncoder.encode(source);
   }
-  _rd39ae8a7ddd4b3(roomId, canvasId, name, options = {}) {
+  saveRoomScreenshot(roomId, canvasId, name, options = {}) {
     let roomCanvas = this.getRoomCanvas(roomId, canvasId);
     if (roomCanvas == null) return;
     let fileSuffix = ` ${RoomEngine.createScreenShot()}.png`;
@@ -3543,15 +3543,15 @@ ${windowType ?? ""}`;
     let zMultipliers = [FurnitureVisualization.Z_MULTIPLIER];
     let {
       bgColor: bgColor = 0,
-      _r67c1baeb6e659e: fullCanvas = 16777215,
-      _rec13df72e04db1: layer = false,
+      overlayColor: fullCanvas = 16777215,
+      captureFullCanvas: layer = false,
       layer: ownUserId = "all",
-      _r812267fa081f2b: hideOwnUser,
-      _ra9d7cfc7cbd0cb: hideOwnAvatar,
-      _rd2188930f6c6bb: crop,
+      screenshotOwnUserId: hideOwnUser,
+      excludeOwnUser: hideOwnAvatar,
+      noShadows: crop,
       crop: image,
     } = options;
-    let encodedPng = roomCanvas._re7e27d9e78529a(
+    let encodedPng = roomCanvas.createSnapshotBitmap(
       bgColor,
       layer,
       (roomObject) => {
@@ -3569,20 +3569,21 @@ ${windowType ?? ""}`;
           }
         }
         let visualization = roomObject.getVisualization();
-        let z = visualization instanceof AvatarVisualization ? visualization : null;
+        let avatarVisualization = visualization instanceof AvatarVisualization ? visualization : null;
         return {
           visibility: isVisible ? "visible" : "bounds",
-          _r64e603212ac23f: z?._rb49ae01c466f8d?.instanceId,
-          _r6eafea6894072f: crop ? z?._rbba2da77c47647?.instanceId : void 0,
-          avatarImage: isVisible ? z?._rd11e6b88400b14 : null,
-          _r6e105883445000: visualization instanceof FurnitureVisualization ? visualization.filters : zMultipliers,
+          typingSpriteInstanceId: avatarVisualization?.typingBubbleSprite?.instanceId,
+          shadowSpriteInstanceId: crop ? avatarVisualization?.avatarShadowSprite?.instanceId : void 0,
+          avatarImage: isVisible ? avatarVisualization?.croppedAvatarImage : null,
+          screenshotExcludedFilters:
+            visualization instanceof FurnitureVisualization ? visualization.filters : zMultipliers,
         };
       },
       image,
     );
     let fileReference;
     try {
-      fileReference = RoomEngine._r6f87e23ba85957(encodedPng, fullCanvas);
+      fileReference = RoomEngine.encodeScreenshotPng(encodedPng, fullCanvas);
     } finally {
       encodedPng.dispose();
     }
@@ -3599,44 +3600,44 @@ ${windowType ?? ""}`;
   purgeRoomContent() {
     this._roomContentLoader?.purge();
   }
-  get _rcd3705bdcee63e() {
-    return this._r22b91abeb04239 !== -1 && this._r22b91abeb04239 === this._activeRoomId;
+  get isCinematicCameraActive() {
+    return this._cinematicRoomId !== -1 && this._cinematicRoomId === this._activeRoomId;
   }
-  _r107a03737f1130(
+  setCinematicCameraActive(
     roomId,
     isEnabled,
-    r3c2a05bf81742c = false,
-    rd923877991b759 = false,
+    isMovementAllowedInCinematic = false,
+    isZoomAllowedInCinematic = false,
     clickThroughUsers = false,
     clickThroughFurni = false,
   ) {
-    if (!(!isEnabled && this._r22b91abeb04239 !== roomId)) {
-      this._r22b91abeb04239 = isEnabled ? roomId : -1;
-      this._r3c2a05bf81742c = r3c2a05bf81742c;
-      this._rd923877991b759 = rd923877991b759;
+    if (!(!isEnabled && this._cinematicRoomId !== roomId)) {
+      this._cinematicRoomId = isEnabled ? roomId : -1;
+      this._isMovementAllowedInCinematic = isMovementAllowedInCinematic;
+      this._isZoomAllowedInCinematic = isZoomAllowedInCinematic;
       this.setClickSettings("cinematic.camera", isEnabled && !clickThroughUsers, isEnabled && !clickThroughFurni);
       this._isRoomDragging = false;
       this._roomDragStarted = false;
       if (!isEnabled) {
         this.getRoomCamera(roomId)?.reset();
       }
-      this.events.dispatchEvent?.(new RoomEngineEvent(RoomEngineEvent._r9d043af42ab042, roomId));
+      this.events.dispatchEvent?.(new RoomEngineEvent(RoomEngineEvent.CINEMATIC_CAMERA_CONTROL, roomId));
     }
   }
-  _rcc45fc0daf7b74(r1b909d374eebb5, offset, canvasId = -1) {
+  setCinematicCameraOffset(cameraOffsetRoomId, offset, canvasId = -1) {
     this.updateRoomCameras(-1);
-    this._r1b909d374eebb5 = r1b909d374eebb5;
-    this._r68d13b3983b9ac = canvasId === -1 ? this._activeRoomActiveCanvas : canvasId;
-    this._rbf2e031d928b45 = offset.clone();
+    this._cameraOffsetRoomId = cameraOffsetRoomId;
+    this._cameraOffsetCanvasId = canvasId === -1 ? this._activeRoomActiveCanvas : canvasId;
+    this._cameraOffset = offset.clone();
     this.updateRoomCameras(1);
   }
   updateRoomCameras(sign) {
-    let rbf2e031d928b45 = this._rbf2e031d928b45;
-    if (rbf2e031d928b45.x === 0 && rbf2e031d928b45.y === 0) return;
-    let roomCanvas = this.getRoomCanvas(this._r1b909d374eebb5, this._r68d13b3983b9ac);
+    let cameraOffset = this._cameraOffset;
+    if (cameraOffset.x === 0 && cameraOffset.y === 0) return;
+    let roomCanvas = this.getRoomCanvas(this._cameraOffsetRoomId, this._cameraOffsetCanvasId);
     if (roomCanvas != null) {
-      roomCanvas.screenOffsetX += sign * rbf2e031d928b45.x;
-      roomCanvas.screenOffsetY += sign * rbf2e031d928b45.y;
+      roomCanvas.screenOffsetX += sign * cameraOffset.x;
+      roomCanvas.screenOffsetY += sign * cameraOffset.y;
     }
   }
   setMoveBlocked(isMoveBlocked) {
@@ -3649,7 +3650,7 @@ ${windowType ?? ""}`;
     );
   }
   isMoveBlocked() {
-    return this._isMoveBlocked || (this._rcd3705bdcee63e && !this._r3c2a05bf81742c);
+    return this._isMoveBlocked || (this.isCinematicCameraActive && !this._isMovementAllowedInCinematic);
   }
   isWhereYouClickWhereYouGo() {
     return this._whereYouClickIsWhereYouGo && !this.isAreaSelectionMode();

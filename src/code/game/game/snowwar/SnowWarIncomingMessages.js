@@ -1,8 +1,3 @@
-var snowWarIncomingMessagesDefineProperty = Object.defineProperty;
-var snowWarIncomingMessagesSetName = __name(
-  (target, value) => snowWarIncomingMessagesDefineProperty(target, "name", { value, configurable: true }),
-  "__name",
-);
 var SnowWarIncomingMessages = class {
   static {
     __name(this, "IncomingMessages");
@@ -52,9 +47,6 @@ var SnowWarIncomingMessages = class {
       new Game2WeeklyFriendsLeaderboardEvent(this.onWeeklyFriendsLeaderboard),
     );
   }
-  static {
-    snowWarIncomingMessagesSetName(this, "IncomingMessages");
-  }
   _previewerDisposed = false;
   dispose() {
     this._snowWarEngine = null;
@@ -63,7 +55,7 @@ var SnowWarIncomingMessages = class {
   get disposed() {
     return this._previewerDisposed;
   }
-  onEnterArena = snowWarIncomingMessagesSetName((event) => {
+  onEnterArena = __name((event) => {
     let parser = event.getParser();
     let snowWarEngine = this._snowWarEngine;
     if (snowWarEngine == null) return;
@@ -75,7 +67,7 @@ var SnowWarIncomingMessages = class {
     }
     snowWarEngine.mainView?.close(false);
   }, "onEnterArena");
-  onEnterArenaFailed = snowWarIncomingMessagesSetName((event) => {
+  onEnterArenaFailed = __name((event) => {
     let parser = ClassUtils.getParserAs(event, Game2EnterArenaFailedMessageParser);
     if (parser == null) return;
     let errorKey = "snowwar.error.generic";
@@ -84,28 +76,28 @@ var SnowWarIncomingMessages = class {
     }
     this._snowWarEngine?.alert(`\${${errorKey}}`);
   }, "onEnterArenaFailed");
-  onArenaEntered = snowWarIncomingMessagesSetName((event) => {}, "onArenaEntered");
-  onStageLoad = snowWarIncomingMessagesSetName((event) => {
+  onArenaEntered = __name((event) => {}, "onArenaEntered");
+  onStageLoad = __name((event) => {
     this._snowWarEngine?.initView();
   }, "onStageLoad");
-  onStageStillLoading = snowWarIncomingMessagesSetName((event) => {
+  onStageStillLoading = __name((event) => {
     let parser = event.getParser();
     this._snowWarEngine?.stageLoading(parser.percentage, parser.finishedPlayers);
   }, "onStageStillLoading");
-  onStageStarting = snowWarIncomingMessagesSetName((event) => {
+  onStageStarting = __name((event) => {
     let parser = event.getParser();
     this.initGameObjects(parser.gameObjects);
     this._snowWarEngine?.startStage(parser.countDown);
   }, "onStageStarting");
-  onStageRunning = snowWarIncomingMessagesSetName((event) => {
+  onStageRunning = __name((event) => {
     this._snowWarEngine?.stageRunning(event.getParser().timeToStageEnd);
   }, "onStageRunning");
-  onStageEnding = snowWarIncomingMessagesSetName((event) => {
+  onStageEnding = __name((event) => {
     if (event.getParser().timeToNextState === 0) {
       this._snowWarEngine?.resetGameSession();
     }
   }, "onStageEnding");
-  onGameEnding = snowWarIncomingMessagesSetName((event) => {
+  onGameEnding = __name((event) => {
     let parser = event.getParser();
     if (parser.generalStats != null && parser.gameResult != null) {
       if (this._snowWarEngine != null) {
@@ -115,14 +107,14 @@ var SnowWarIncomingMessages = class {
       this._snowWarEngine?.gameOver(parser.timeToNextState, parser.teams, parser.generalStats, parser.gameResult);
     }
   }, "onGameEnding");
-  onPlayerExitedGameArena = snowWarIncomingMessagesSetName((event) => {}, "onPlayerExitedGameArena");
-  onRejoinGame = snowWarIncomingMessagesSetName((event) => {
+  onPlayerExitedGameArena = __name((event) => {}, "onPlayerExitedGameArena");
+  onRejoinGame = __name((event) => {
     this._snowWarEngine?.rejoinGame(event.getParser().roomBeforeGame);
   }, "onRejoinGame");
-  onPlayerRematches = snowWarIncomingMessagesSetName((event) => {
+  onPlayerRematches = __name((event) => {
     this._snowWarEngine?.playerRematches(event.getParser().userId);
   }, "onPlayerRematches");
-  onGameDirectoryStatus = snowWarIncomingMessagesSetName((event) => {
+  onGameDirectoryStatus = __name((event) => {
     let parser = event.getParser();
     let snowWarEngine = this._snowWarEngine;
     if (snowWarEngine != null) {
@@ -140,53 +132,53 @@ var SnowWarIncomingMessages = class {
       snowWarEngine.onGameDirectoryAvailable(false);
     }
   }, "onGameDirectoryStatus");
-  onAccountGameStatus = snowWarIncomingMessagesSetName((event) => {
+  onAccountGameStatus = __name((event) => {
     let parser = event.getParser();
     this._snowWarEngine?.gamesLeft(parser.gameTypeId, parser.hasUnlimitedGames, parser.freeGamesLeft);
   }, "onAccountGameStatus");
-  onGameCreated = snowWarIncomingMessagesSetName((event) => {
+  onGameCreated = __name((event) => {
     let gameLobbyData = event.getParser().gameLobbyData;
     if (gameLobbyData != null) {
       this._snowWarEngine?.createLobby(gameLobbyData);
     }
   }, "onGameCreated");
-  onGameStarted = snowWarIncomingMessagesSetName((event) => {
+  onGameStarted = __name((event) => {
     let lobbyData = event.getParser().lobbyData;
     if (lobbyData != null) {
       this._snowWarEngine?.gameStarted(lobbyData);
     }
   }, "onGameStarted");
-  onStartCounter = snowWarIncomingMessagesSetName((event) => {
+  onStartCounter = __name((event) => {
     this._snowWarEngine?.startLobbyCounter(event.getParser().countDownLength);
   }, "onStartCounter");
-  onStopCounter = snowWarIncomingMessagesSetName((event) => {
+  onStopCounter = __name((event) => {
     this._snowWarEngine?.stopLobbyCounter();
   }, "onStopCounter");
-  onGameCancelled = snowWarIncomingMessagesSetName((event) => {
+  onGameCancelled = __name((event) => {
     this._snowWarEngine?.gameCancelled(false);
   }, "onGameCancelled");
-  onInArenaQueue = snowWarIncomingMessagesSetName((event) => {
+  onInArenaQueue = __name((event) => {
     let lobbyView = this._snowWarEngine?.lobbyView;
     if (lobbyView != null) {
       lobbyView.numberOfPlayers = event.getParser().position;
     }
   }, "onInArenaQueue");
-  onUserJoined = snowWarIncomingMessagesSetName((event) => {
+  onUserJoined = __name((event) => {
     let user = event.getParser().user;
     if (user != null) {
       this._snowWarEngine?.userJoined(user);
     }
   }, "onUserJoined");
-  onUserLeft = snowWarIncomingMessagesSetName((event) => {
+  onUserLeft = __name((event) => {
     this._snowWarEngine?.userLeft(event.getParser().userId);
   }, "onUserLeft");
-  onGameLongData = snowWarIncomingMessagesSetName((event) => {
+  onGameLongData = __name((event) => {
     let gameLobbyData = event.getParser().gameLobbyData;
     if (gameLobbyData != null) {
       this._snowWarEngine?.createLobby(gameLobbyData);
     }
   }, "onGameLongData");
-  onJoiningGameFailed = snowWarIncomingMessagesSetName((event) => {
+  onJoiningGameFailed = __name((event) => {
     let parser = ClassUtils.getParserAs(event, Game2JoiningGameFailedMessageParser);
     if (parser == null) return;
     let errorKey = "snowwar.error.generic";
@@ -204,13 +196,13 @@ var SnowWarIncomingMessages = class {
     }
     this._snowWarEngine?.alert(`\${${errorKey}}`);
   }, "onJoiningGameFailed");
-  onStartingGameFailed = snowWarIncomingMessagesSetName((event) => {
+  onStartingGameFailed = __name((event) => {
     this._snowWarEngine?.alert("${snowwar.error.generic}");
   }, "onStartingGameFailed");
-  onPlayerBlockStatusChange = snowWarIncomingMessagesSetName((event) => {
+  onPlayerBlockStatusChange = __name((event) => {
     this._snowWarEngine?.mainView?.changeBlockStatus(event.getParser().playerBlockLength);
   }, "onPlayerBlockStatusChange");
-  onFullGameStatus = snowWarIncomingMessagesSetName((event) => {
+  onFullGameStatus = __name((event) => {
     let gameArena = this._snowWarEngine?.gameArena;
     let fullStatus = event.getParser().fullStatus;
     let gameStatus = fullStatus?.gameStatus;
@@ -222,7 +214,7 @@ var SnowWarIncomingMessages = class {
       this.handleGameStatus(gameStatus, true);
     }
   }, "onFullGameStatus");
-  onGameStatus = snowWarIncomingMessagesSetName((event) => {
+  onGameStatus = __name((event) => {
     this.handleGameStatus(event.getParser().status);
   }, "onGameStatus");
   initGameObjects(gameObjectsData) {
@@ -443,11 +435,11 @@ var SnowWarIncomingMessages = class {
       ? new HumanStartsToMakeASnowballEvent(this._snowWarEngine.getGhostPlayer())
       : null;
   }
-  onGameChat = snowWarIncomingMessagesSetName((event) => {
+  onGameChat = __name((event) => {
     let parser = event.getParser();
     this._snowWarEngine?.addChatMessage(parser.userId, parser.chatMessage);
   }, "onGameChat");
-  onSubscriptionStatus = snowWarIncomingMessagesSetName((event) => {
+  onSubscriptionStatus = __name((event) => {
     let snowWarEngine = this._snowWarEngine;
     if (snowWarEngine != null) {
       snowWarEngine.send(new Game2GetAccountGameStatusMessageComposer(GameTypeEnum.SNOWWAR));
@@ -455,22 +447,22 @@ var SnowWarIncomingMessages = class {
         (snowWarEngine.gameCenterEnabled || snowWarEngine.mainView?.openMainWindow(false));
     }
   }, "onSubscriptionStatus");
-  onRoomEnter = snowWarIncomingMessagesSetName((event) => {
+  onRoomEnter = __name((event) => {
     this._snowWarEngine?.promoteGame();
   }, "onRoomEnter");
-  onFriendsLeaderboard = snowWarIncomingMessagesSetName((event) => {
+  onFriendsLeaderboard = __name((event) => {
     let parser = event.getParser();
     if (parser.leaderboard != null) {
       this._snowWarEngine?.leaderboard?.addFriendAllTimeData(parser.leaderboard, parser.totalListSize);
     }
   }, "onFriendsLeaderboard");
-  onTotalLeaderboard = snowWarIncomingMessagesSetName((event) => {
+  onTotalLeaderboard = __name((event) => {
     let parser = event.getParser();
     if (parser.leaderboard != null) {
       this._snowWarEngine?.leaderboard?.addAllTimeData(parser.leaderboard, parser.totalListSize);
     }
   }, "onTotalLeaderboard");
-  onTotalGroupLeaderboard = snowWarIncomingMessagesSetName((event) => {
+  onTotalGroupLeaderboard = __name((event) => {
     let parser = event.getParser();
     if (parser.leaderboard != null) {
       this._snowWarEngine?.leaderboard?.addAllTimeGroupData(
@@ -480,7 +472,7 @@ var SnowWarIncomingMessages = class {
       );
     }
   }, "onTotalGroupLeaderboard");
-  onWeeklyGroupLeaderboard = snowWarIncomingMessagesSetName((event) => {
+  onWeeklyGroupLeaderboard = __name((event) => {
     let parser = event.getParser();
     if (parser.leaderboard != null) {
       this._snowWarEngine?.leaderboard?.addWeeklyGroupData(
@@ -494,7 +486,7 @@ var SnowWarIncomingMessages = class {
       );
     }
   }, "onWeeklyGroupLeaderboard");
-  onWeeklyLeaderboard = snowWarIncomingMessagesSetName((event) => {
+  onWeeklyLeaderboard = __name((event) => {
     let parser = event.getParser();
     if (parser.leaderboard != null) {
       this._snowWarEngine?.leaderboard?.addWeeklyData(
@@ -507,7 +499,7 @@ var SnowWarIncomingMessages = class {
       );
     }
   }, "onWeeklyLeaderboard");
-  onWeeklyFriendsLeaderboard = snowWarIncomingMessagesSetName((event) => {
+  onWeeklyFriendsLeaderboard = __name((event) => {
     let parser = event.getParser();
     if (parser.leaderboard != null) {
       this._snowWarEngine?.leaderboard?.addFriendWeeklyData(

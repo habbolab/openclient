@@ -7,7 +7,9 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readHab, writeHab } from '../tools/hab.mjs';
 import { unpack } from '../tools/assets.mjs';
+import { compile } from '../tools/compile.mjs';
 import { bundleName } from '../tools/names.mjs';
+import { publicFields } from '../tools/public-fields.mjs';
 import vm from 'node:vm';
 
 const here = fileURLToPath(new URL('..', import.meta.url));
@@ -610,4 +612,25 @@ test('a source tree without a release readme or icons still builds', (t) => {
   const r = run(dir, 'build');
   assert.equal(r.status, 0, r.stderr);
   assert.deepEqual(readdirSync(releaseOf(dir)).sort(), ['bundles', 'client.json', 'extensions', 'index.html', 'launcher.js', 'sdk']);
+});
+
+test('private members become public under their class', () => {
+  assert.equal(
+    publicFields('var A = class B { #x = 1; static #y; get(o) { return #x in o ? this.#x + B.#y : 0; } };'),
+    'var A = class B { B$x = 1; static B$y; get(o) { return "B$x" in o ? this.B$x + B.B$y : 0; } };',
+  );
+});
+
+test('the message table takes its numbers from messageIds.json', () => {
+  const code = mkdtempSync(join(tmpdir(), 'numbers-'));
+  writeFileSync(join(code, 'order.txt'), 'table.js\n');
+  writeFileSync(join(code, 'licenses.txt'), '');
+  writeFileSync(join(code, 'messageIds.json'), JSON.stringify({ events: { Ping: 41 }, composers: {} }));
+  writeFileSync(join(code, 'table.js'), 'globalThis.result = messageIds.events.Ping + 1;\n');
+  const context = vm.createContext({});
+  vm.runInContext(compile(code, { release: 'r', date: 'd' }), context);
+  assert.equal(context.result, 42);
+  writeFileSync(join(code, 'table.js'), 'globalThis.result = messageIds.events.Gone;\n');
+  assert.throws(() => compile(code, { release: 'r', date: 'd' }), /no number for events\.Gone/);
+  rmSync(code, { recursive: true });
 });

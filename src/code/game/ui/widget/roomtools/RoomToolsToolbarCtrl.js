@@ -5,7 +5,7 @@ var RoomToolsToolbarCtrl = class RoomToolsToolbarCtrl extends RoomToolsCtrlBase 
   static TOOLBAR_EXPAND_TARGET_X = 1;
   static ANIMATION_DURATION_MS = 140;
   static ROOM_MOUSE_BLOCK_HANDLE_ID = "room_tools_toolbar";
-  static _re78453acfdd60e = "room.zoom.text";
+  static ZOOM_TEXT_LOCALIZATION_KEY = "room.zoom.text";
   _roomToolsHistory = null;
   _disposed = false;
   _isAnimating = false;
@@ -18,7 +18,7 @@ var RoomToolsToolbarCtrl = class RoomToolsToolbarCtrl extends RoomToolsCtrlBase 
   _lastZoomText = "";
   _lastCanZoomIn = false;
   _lastCanZoomOut = false;
-  _r39afaf846fce13 = __name(() => this._r822a618a8de08b(this._lastZoomText), "_r39afaf846fce13");
+  onLanguageChanged = __name(() => this.updateZoomText(this._lastZoomText), "onLanguageChanged");
   constructor(roomToolsWidget, windowManagerComponent, assetLibraryCollection) {
     super(roomToolsWidget, windowManagerComponent, assetLibraryCollection);
     let content = assetLibraryCollection.getAssetByName("room_tools_toolbar_xml")?.content;
@@ -29,7 +29,7 @@ var RoomToolsToolbarCtrl = class RoomToolsToolbarCtrl extends RoomToolsCtrlBase 
       this._window.addEventListener(WindowMouseEvent.OUT, this.onWindowEvent);
       roomToolsWidget.localizations?.events?.addEventListener?.(
         HabboLocalizationEventType.LANGUAGE_CHANGED,
-        this._r39afaf846fce13,
+        this.onLanguageChanged,
       );
       this._expandedBranchOffset = this.getCollapsedExpandedOffsetX();
       this.updateVisuals();
@@ -42,7 +42,7 @@ var RoomToolsToolbarCtrl = class RoomToolsToolbarCtrl extends RoomToolsCtrlBase 
     this.removeRoomMouseBlockRect();
     this._widget?.localizations?.events?.removeEventListener?.(
       HabboLocalizationEventType.LANGUAGE_CHANGED,
-      this._r39afaf846fce13,
+      this.onLanguageChanged,
     );
     this._roomToolsHistory?.dispose();
     this._roomToolsHistory = null;
@@ -99,14 +99,14 @@ var RoomToolsToolbarCtrl = class RoomToolsToolbarCtrl extends RoomToolsCtrlBase 
   }
   setElementVisible(name, visible) {
     if (this._window != null) {
-      this._window.visible = !this._widget?._rcd3705bdcee63e;
+      this._window.visible = !this._widget?.isCinematicCameraActive;
       super.setElementVisible(name, visible);
       this.updatePosition();
     }
   }
   set visible(visible) {
     if (this._window != null) {
-      this._window.visible = visible && !this._widget?._rcd3705bdcee63e;
+      this._window.visible = visible && !this._widget?.isCinematicCameraActive;
       if (this._window.visible) {
         this.updatePosition();
       } else {
@@ -270,7 +270,7 @@ var RoomToolsToolbarCtrl = class RoomToolsToolbarCtrl extends RoomToolsCtrlBase 
       canZoomOut === this._lastCanZoomOut
     )
       return;
-    this._r822a618a8de08b(currentRoomZoomText);
+    this.updateZoomText(currentRoomZoomText);
     let zoomInButton = this._window.findChildByName("zoom_in_btn");
     if (zoomInButton != null) {
       if (canZoomIn) {
@@ -292,14 +292,14 @@ var RoomToolsToolbarCtrl = class RoomToolsToolbarCtrl extends RoomToolsCtrlBase 
     this._lastCanZoomIn = canZoomIn;
     this._lastCanZoomOut = canZoomOut;
   }
-  _r822a618a8de08b(zoomText) {
+  updateZoomText(zoomText) {
     let zoomTextElement = this._window?.findChildByName("zoom_text");
     if (zoomTextElement == null) return;
-    let re78453acfdd60e = RoomToolsToolbarCtrl._re78453acfdd60e;
+    let ZOOM_TEXT_LOCALIZATION_KEY = RoomToolsToolbarCtrl.ZOOM_TEXT_LOCALIZATION_KEY;
     let localizations = this._widget?.localizations;
-    let localizedText = localizations?._r3d86b014dec240(re78453acfdd60e, "");
-    if (localizations != null && localizedText && localizedText !== re78453acfdd60e) {
-      localizations.registerParameter(re78453acfdd60e, "zoom_level", zoomText);
+    let localizedText = localizations?.getLanguageLocalization(ZOOM_TEXT_LOCALIZATION_KEY, "");
+    if (localizations != null && localizedText && localizedText !== ZOOM_TEXT_LOCALIZATION_KEY) {
+      localizations.registerParameter(ZOOM_TEXT_LOCALIZATION_KEY, "zoom_level", zoomText);
     } else {
       zoomTextElement.localization = zoomText;
     }

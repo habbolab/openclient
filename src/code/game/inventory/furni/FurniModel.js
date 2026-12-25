@@ -502,12 +502,12 @@ var FurniModel = class {
   updateActionView() {
     this._view?.updateActionView();
   }
-  _rfb5f839bcb1e5f() {
-    this._view?._rfb5f839bcb1e5f();
+  updatePosterItems() {
+    this._view?.updatePosterItems();
   }
-  _rf840f3b5244bb4() {
-    this._view?._r93b0d6f4298217();
-    this._view?._r55f8e518346ae7();
+  refreshLocalizedTexts() {
+    this._view?.refreshFilterLabels();
+    this._view?.updateRoomLayoutItems();
   }
   updateView() {
     this._view?.updateActionView();

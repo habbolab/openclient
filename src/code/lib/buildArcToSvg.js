@@ -36,7 +36,7 @@ function buildArcToSvg(
     radiusX *= Math.sqrt(radiiScale);
     radiusY *= Math.sqrt(radiiScale);
   }
-  __G_r(
+  getArcCenter(
     fromX,
     fromY,
     toX,
@@ -104,7 +104,7 @@ var TAU;
 var arcCenterOut;
 var mapToEllipse;
 var vectorAngle;
-var __G_r;
+var getArcCenter;
 var initBuildArcToSvg = __esm(() => {
   "use strict";
 
@@ -132,7 +132,7 @@ var initBuildArcToSvg = __esm(() => {
     }
     return sign * Math.acos(cosine);
   }, "vectorAngle");
-  __G_r = __name(
+  getArcCenter = __name(
     (
       fromX,
       fromY,

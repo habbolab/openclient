@@ -3,7 +3,7 @@ var CinematicSpeechController = class CinematicSpeechController {
     this._desktop = desktop;
     this._category = operation.getInt(0);
     this._objectId = operation.getInt(1);
-    this._r0f93318da18fb3 =
+    this._mouseDisabledRectId =
       "cinematic.speech." + desktop.roomSession.roomId + "." + this._category + "." + this._objectId;
     this._view = CinematicSpeechView.obtain(container, assets, desktop.windowManager);
     this._operation = operation;
@@ -12,27 +12,27 @@ var CinematicSpeechController = class CinematicSpeechController {
   static {
     __name(this, "CinematicSpeechController");
   }
-  static _rb0aab4df952a86 = 160;
-  static _rdce985e0d7ac0a = 30;
-  static _ree712fe1953312 = 3e3;
-  static _r3bc30efcbc06ba = 1.5;
+  static BUBBLE_FADE_DURATION_MS = 160;
+  static TYPEWRITER_MS_PER_CHARACTER = 30;
+  static OFFSET_HISTORY_MS = 3e3;
+  static MAX_OFFSET_RISE_PER_SECOND = 1.5;
   _view;
   _objectId;
   _category;
   _operation;
   _purchasePending = null;
   _animationTimeMs = 0;
-  _rdf0453decf6eb1 = 0;
-  _r0e7b04ec51806e = false;
+  _bubbleOpacity = 0;
+  isClosing = false;
   _complete = false;
-  _rc31a25a62faff1 = null;
-  _rf73e2707490621 = null;
-  _r2caa87e4120084 = [];
-  _r1ca7ebab28fc63 = NaN;
+  _bubbleRect = null;
+  _anchorPoint = null;
+  _offsetHistory = [];
+  _smoothedOffsetY = NaN;
   _flipped = false;
-  _r0f93318da18fb3;
-  _r4a5f7b374dc046 = false;
-  _rfeae510e62e3f9 = false;
+  _mouseDisabledRectId;
+  _isResultSent = false;
+  _isNextAvailable = false;
   _disposed = false;
   matches(category, objectId) {
     return this._category === category && this._objectId === objectId;
@@ -42,11 +42,11 @@ var CinematicSpeechController = class CinematicSpeechController {
   }
   replace(purchasePending) {
     this._purchasePending = purchasePending;
-    this._r0e7b04ec51806e = true;
-    this._view._r7482004aecf242 = false;
+    this.isClosing = true;
+    this._view.canAdvance = false;
   }
   cancel() {
-    this._r95bd88f7373c8c(WiredCinematicSpeechResultMessageComposer.CANCEL);
+    this._sendResult(WiredCinematicSpeechResultMessageComposer.CANCEL);
     if (this._purchasePending != null) {
       this._desktop.connection?.send(
         new WiredCinematicSpeechResultMessageComposer(
@@ -60,18 +60,18 @@ var CinematicSpeechController = class CinematicSpeechController {
   }
   close() {
     this._purchasePending = null;
-    this._r0e7b04ec51806e = true;
-    this._view._r7482004aecf242 = false;
+    this.isClosing = true;
+    this._view.canAdvance = false;
   }
   next = __name(() => {
-    if (!this._r0e7b04ec51806e && this._rfeae510e62e3f9) {
-      this._r95bd88f7373c8c(WiredCinematicSpeechResultMessageComposer._r0182c9d98b0586);
+    if (!this.isClosing && this._isNextAvailable) {
+      this._sendResult(WiredCinematicSpeechResultMessageComposer.SPEECH_COMPLETED);
       this.close();
     }
   }, "next");
-  _r95bd88f7373c8c(resultCode) {
-    if (!this._r4a5f7b374dc046) {
-      this._r4a5f7b374dc046 = true;
+  _sendResult(resultCode) {
+    if (!this._isResultSent) {
+      this._isResultSent = true;
       this._desktop.connection?.send(
         new WiredCinematicSpeechResultMessageComposer(
           this._desktop.roomSession.roomId,
@@ -84,16 +84,16 @@ var CinematicSpeechController = class CinematicSpeechController {
   begin(operation) {
     this._operation = operation;
     this._purchasePending = null;
-    this._animationTimeMs = this._rdf0453decf6eb1 = 0;
-    this._r0e7b04ec51806e = this._complete = this._r4a5f7b374dc046 = this._rfeae510e62e3f9 = false;
+    this._animationTimeMs = this._bubbleOpacity = 0;
+    this.isClosing = this._complete = this._isResultSent = this._isNextAvailable = false;
     this._view.setText(operation.text ?? "");
-    this._view._rc31fecd32dee06(operation.getInt(4) >= 0, this.next);
-    this._view._r2cc8b39753f764 = operation.getBoolean(6);
+    this._view.setAdvanceHandler(operation.getInt(4) >= 0, this.next);
+    this._view.isSpeakerFlipped = operation.getBoolean(6);
     let roomSession = this._desktop.roomSession;
     if (this._category === RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) {
       let userDataByIndex = roomSession.userDataManager.getUserDataByIndex(this._objectId);
       if (userDataByIndex != null) {
-        this._view._r0bc6dd91242ca9(userDataByIndex);
+        this._view.showUser(userDataByIndex);
         return;
       }
     } else {
@@ -105,7 +105,7 @@ var CinematicSpeechController = class CinematicSpeechController {
           this._category === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE
             ? this._desktop.sessionDataManager?.getFloorItemData(furnitureTypeId)
             : this._desktop.sessionDataManager?.getWallItemData(furnitureTypeId);
-        this._view._rb698bfd61f085b(
+        this._view.showFurniture(
           itemData?.localizedName ?? roomObject.getType(),
           roomEngine,
           roomSession.roomId,
@@ -115,14 +115,17 @@ var CinematicSpeechController = class CinematicSpeechController {
         return;
       }
     }
-    this._r95bd88f7373c8c(WiredCinematicSpeechResultMessageComposer.CANCEL);
+    this._sendResult(WiredCinematicSpeechResultMessageComposer.CANCEL);
     this._complete = true;
   }
   update(deltaMs, viewport, occupiedRects) {
     if (this._complete) return;
-    if (this._r0e7b04ec51806e) {
-      this._rdf0453decf6eb1 = Math.max(0, this._rdf0453decf6eb1 - deltaMs / CinematicSpeechController._rb0aab4df952a86);
-      if (this._rdf0453decf6eb1 === 0) {
+    if (this.isClosing) {
+      this._bubbleOpacity = Math.max(
+        0,
+        this._bubbleOpacity - deltaMs / CinematicSpeechController.BUBBLE_FADE_DURATION_MS,
+      );
+      if (this._bubbleOpacity === 0) {
         if (this._purchasePending == null) {
           this._complete = true;
           return;
@@ -131,29 +134,31 @@ var CinematicSpeechController = class CinematicSpeechController {
         if (this._complete) return;
       }
     } else {
-      this._rdf0453decf6eb1 = Math.min(1, this._rdf0453decf6eb1 + deltaMs / CinematicSpeechController._rb0aab4df952a86);
+      this._bubbleOpacity = Math.min(
+        1,
+        this._bubbleOpacity + deltaMs / CinematicSpeechController.BUBBLE_FADE_DURATION_MS,
+      );
       this._animationTimeMs += deltaMs;
     }
     this._view.measure(viewport);
     let text = this._view.text;
     let typewriter = this._operation.getBoolean(3);
-    let typingDurationMs = typewriter ? text.length * CinematicSpeechController._rdce985e0d7ac0a : 0;
+    let typingDurationMs = typewriter ? text.length * CinematicSpeechController.TYPEWRITER_MS_PER_CHARACTER : 0;
     let timeoutMs = this._operation.getInt(2);
-    let revealStartMs = CinematicSpeechController._rb0aab4df952a86 + typingDurationMs;
-    if (!this._r0e7b04ec51806e && timeoutMs > 0 && this._animationTimeMs >= revealStartMs + timeoutMs) {
-      this._r95bd88f7373c8c(WiredCinematicSpeechResultMessageComposer.TIMEOUT);
+    let revealStartMs = CinematicSpeechController.BUBBLE_FADE_DURATION_MS + typingDurationMs;
+    if (!this.isClosing && timeoutMs > 0 && this._animationTimeMs >= revealStartMs + timeoutMs) {
+      this._sendResult(WiredCinematicSpeechResultMessageComposer.TIMEOUT);
       this.close();
     }
     let nextDelayMs = this._operation.getInt(4);
-    this._rfeae510e62e3f9 =
-      !this._r0e7b04ec51806e && nextDelayMs >= 0 && this._animationTimeMs >= revealStartMs + nextDelayMs;
-    this._view._r7482004aecf242 = this._rfeae510e62e3f9;
+    this._isNextAvailable = !this.isClosing && nextDelayMs >= 0 && this._animationTimeMs >= revealStartMs + nextDelayMs;
+    this._view.canAdvance = this._isNextAvailable;
     let visibleCharacters = typewriter
       ? Math.min(
           text.length,
           Math.trunc(
-            Math.max(0, this._animationTimeMs - CinematicSpeechController._rb0aab4df952a86) /
-              CinematicSpeechController._rdce985e0d7ac0a,
+            Math.max(0, this._animationTimeMs - CinematicSpeechController.BUBBLE_FADE_DURATION_MS) /
+              CinematicSpeechController.TYPEWRITER_MS_PER_CHARACTER,
           ),
         )
       : text.length;
@@ -177,19 +182,19 @@ var CinematicSpeechController = class CinematicSpeechController {
     );
     let roomCanvasIsFlipped = roomEngine.getRoomCanvasIsFlipped(roomId, firstCanvasId);
     let roomCanvasScale = roomEngine.getRoomCanvasScale(roomId, firstCanvasId);
-    let objectRect = this._rf68b254523dbb9(
+    let objectRect = this._getObjectRect(
       roomObjectScreenLocation,
       roomCanvasIsFlipped ? -roomCanvasScale : roomCanvasScale,
     );
     if (
       (!objectRect || !roomObjectScreenLocation) &&
-      this._r0e7b04ec51806e &&
-      this._rc31a25a62faff1 != null &&
-      this._rf73e2707490621 != null
+      this.isClosing &&
+      this._bubbleRect != null &&
+      this._anchorPoint != null
     ) {
-      this._view.render(this._rc31a25a62faff1, this._rf73e2707490621, this._rdf0453decf6eb1);
-      this._rdf9301320c65f0();
-      occupiedRects.push(this._rc31a25a62faff1);
+      this._view.render(this._bubbleRect, this._anchorPoint, this._bubbleOpacity);
+      this._updateMouseEventsDisabledRect();
+      occupiedRects.push(this._bubbleRect);
       return;
     }
     let roomCanvasGeometry = roomEngine.getRoomCanvasGeometry(roomId, firstCanvasId);
@@ -201,11 +206,11 @@ var CinematicSpeechController = class CinematicSpeechController {
       !roomCanvasGeometry
     ) {
       this._view.hide();
-      roomEngine.removeMouseEventsDisabledRect(this._r0f93318da18fb3);
+      roomEngine.removeMouseEventsDisabledRect(this._mouseDisabledRectId);
       return;
     }
     let screenScale = roomCanvasScale * roomCanvasGeometry.scale;
-    let bubbleOffsetY = this._r5950b55a25951b(
+    let bubbleOffsetY = this._smoothOffsetY(
       (objectRect.top - roomObjectScreenLocation.y) / screenScale,
       roomCanvasIsFlipped,
       deltaMs,
@@ -215,48 +220,50 @@ var CinematicSpeechController = class CinematicSpeechController {
       Math.max(viewport.top, roomObjectScreenLocation.y + bubbleOffsetY * screenScale),
     );
     let bubbleRect = this.place(flashPoint, objectRect, viewport, occupiedRects);
-    this._rc31a25a62faff1 = bubbleRect;
-    this._rf73e2707490621 = flashPoint;
-    this._view.render(bubbleRect, flashPoint, this._rdf0453decf6eb1);
-    this._rdf9301320c65f0();
+    this._bubbleRect = bubbleRect;
+    this._anchorPoint = flashPoint;
+    this._view.render(bubbleRect, flashPoint, this._bubbleOpacity);
+    this._updateMouseEventsDisabledRect();
     occupiedRects.push(bubbleRect);
   }
-  _rdf9301320c65f0() {
-    if (this._rdf0453decf6eb1 > 0) {
-      this._desktop.roomEngine?.setMouseEventsDisabledRect(this._r0f93318da18fb3, this._view.bounds);
+  _updateMouseEventsDisabledRect() {
+    if (this._bubbleOpacity > 0) {
+      this._desktop.roomEngine?.setMouseEventsDisabledRect(this._mouseDisabledRectId, this._view.bounds);
     } else {
-      this._desktop.roomEngine?.removeMouseEventsDisabledRect(this._r0f93318da18fb3);
+      this._desktop.roomEngine?.removeMouseEventsDisabledRect(this._mouseDisabledRectId);
     }
   }
-  _r5950b55a25951b(offsetY, flipped, deltaMs) {
+  _smoothOffsetY(offsetY, flipped, deltaMs) {
     if (flipped !== this._flipped) {
-      this._r2caa87e4120084.length = 0;
-      this._r1ca7ebab28fc63 = NaN;
+      this._offsetHistory.length = 0;
+      this._smoothedOffsetY = NaN;
       this._flipped = flipped;
     }
     let timer = getTimer();
     for (
       ;
-      this._r2caa87e4120084.length && timer - this._r2caa87e4120084[0].x >= CinematicSpeechController._ree712fe1953312;
+      this._offsetHistory.length && timer - this._offsetHistory[0].x >= CinematicSpeechController.OFFSET_HISTORY_MS;
     )
-      this._r2caa87e4120084.shift();
-    for (; this._r2caa87e4120084.length && this._r2caa87e4120084[this._r2caa87e4120084.length - 1].y >= offsetY;)
-      this._r2caa87e4120084.pop();
-    this._r2caa87e4120084.push(new FlashPoint(timer, offsetY));
-    let lowestOffsetY = this._r2caa87e4120084[0].y;
-    let maxRise = (CinematicSpeechController._r3bc30efcbc06ba * Math.min(deltaMs, 50)) / 1e3;
-    this._r1ca7ebab28fc63 = Number.isNaN(this._r1ca7ebab28fc63)
+      this._offsetHistory.shift();
+    for (; this._offsetHistory.length && this._offsetHistory[this._offsetHistory.length - 1].y >= offsetY;)
+      this._offsetHistory.pop();
+    this._offsetHistory.push(new FlashPoint(timer, offsetY));
+    let lowestOffsetY = this._offsetHistory[0].y;
+    let maxRise = (CinematicSpeechController.MAX_OFFSET_RISE_PER_SECOND * Math.min(deltaMs, 50)) / 1e3;
+    this._smoothedOffsetY = Number.isNaN(this._smoothedOffsetY)
       ? lowestOffsetY
-      : Math.min(lowestOffsetY, this._r1ca7ebab28fc63 + maxRise);
-    return this._r1ca7ebab28fc63;
+      : Math.min(lowestOffsetY, this._smoothedOffsetY + maxRise);
+    return this._smoothedOffsetY;
   }
-  _rf68b254523dbb9(screenLocation, scale) {
+  _getObjectRect(screenLocation, scale) {
     if (!screenLocation) return null;
     let visualization = this._desktop.roomEngine
       ?.getRoomObject(this._desktop.roomSession.roomId, this._objectId, this._category)
       ?.getVisualization();
     let bounds =
-      visualization instanceof AvatarVisualization ? visualization._r0de73ce13c98cb : visualization?.boundingRectangle;
+      visualization instanceof AvatarVisualization
+        ? visualization.effectAdjustedFigureBounds
+        : visualization?.boundingRectangle;
     return bounds
       ? new FlashRectangle(
           screenLocation.x + (scale < 0 ? bounds.right : bounds.left) * scale,
@@ -296,11 +303,11 @@ var CinematicSpeechController = class CinematicSpeechController {
   dispose() {
     if (!this._disposed) {
       this._disposed = true;
-      this._desktop.roomEngine?.removeMouseEventsDisabledRect(this._r0f93318da18fb3);
+      this._desktop.roomEngine?.removeMouseEventsDisabledRect(this._mouseDisabledRectId);
       this._view.recycle();
       this._purchasePending = null;
-      this._r2caa87e4120084.length = 0;
-      this._rc31a25a62faff1 = this._rf73e2707490621 = null;
+      this._offsetHistory.length = 0;
+      this._bubbleRect = this._anchorPoint = null;
     }
   }
 };

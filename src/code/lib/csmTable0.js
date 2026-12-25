@@ -58,7 +58,7 @@ var csmTable1 = Object.freeze({
     Object.freeze({ pixelSize: 26.666667938232422, outside: -0.550000011920929, inside: 0.6499999761581421, gamma: 1 }),
   ]),
 });
-var ___4r = Object.freeze({
+var csmTable2 = Object.freeze({
   dark: Object.freeze([
     Object.freeze({ pixelSize: 8, outside: -0.41999998688697815, inside: 0.5600000023841858, gamma: 1 }),
     Object.freeze({ pixelSize: 16, outside: -0.41999998688697815, inside: 0.5600000023841858, gamma: 1 }),
@@ -76,7 +76,7 @@ var ___4r = Object.freeze({
     Object.freeze({ pixelSize: 26.666667938232422, outside: -0.550000011920929, inside: 0.6499999761581421, gamma: 1 }),
   ]),
 });
-var csmTables = Object.freeze([csmTable0, csmTable1, ___4r]);
+var csmTables = Object.freeze([csmTable0, csmTable1, csmTable2]);
 function interpolateCsmTable(pixelSize, table = defaultCsmTable) {
   assertFinite("pixelSize", pixelSize);
   if (pixelSize < 0) throw new RangeError("pixelSize must be non-negative");

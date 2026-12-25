@@ -1,6 +1,6 @@
 var check = { fail: fail, argument: argument, assert: argument };
 var LIMIT16 = 32768;
-var ___rr = 2147483648;
+var LONG_SIGN_THRESHOLD = 2147483648;
 var opentypeDecode = {};
 var opentypeEncode = {};
 var opentypeSizeOf = {};
@@ -52,8 +52,8 @@ opentypeEncode.ULONG = function (value) {
 };
 opentypeSizeOf.ULONG = constant(4);
 opentypeEncode.LONG = function (value) {
-  if (value >= ___rr) {
-    value = -(2 * ___rr - value);
+  if (value >= LONG_SIGN_THRESHOLD) {
+    value = -(2 * LONG_SIGN_THRESHOLD - value);
   }
   return [(value >> 24) & 255, (value >> 16) & 255, (value >> 8) & 255, value & 255];
 };

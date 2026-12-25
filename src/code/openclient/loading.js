@@ -39,7 +39,11 @@ var ocLoading = (() => {
       say(host ? `Connecting to ${host}` : "Connecting");
       this.addEventListener("open", () => say("Connected, logging in"), { once: true });
       if (!stops.length && typeof ocExtensions != "undefined" && ocExtensions?.names)
-        stops.push(ocExtensions.names((way, name) => say(`${way == "out" ? "Sent" : "Received"} ${name.replace(/(Message)?(Event|Composer)$/, "")}`)));
+        stops.push(
+          ocExtensions.names((way, name) =>
+            say(`${way == "out" ? "Sent" : "Received"} ${name.replace(/(Message)?(Event|Composer)$/, "")}`),
+          ),
+        );
     }
   };
   return {

@@ -1,5 +1,5 @@
 var InventoryEffectsModel = class InventoryEffectsModel {
-  constructor(controller, t, communication, assets, s) {
+  constructor(controller, unused, communication, assets, unused2) {
     this._controller = controller;
     this._communication = communication;
     this._assets = assets;

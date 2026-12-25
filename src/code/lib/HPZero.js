@@ -1029,7 +1029,7 @@ function CEILING(state) {
   stack.push(Math.ceil(value / 64) * 64);
 }
 __name(CEILING, "CEILING");
-function ROUND(i, state) {
+function ROUND(unused, state) {
   var stack = state.stack;
   var value = stack.pop();
   exports.DEBUG;

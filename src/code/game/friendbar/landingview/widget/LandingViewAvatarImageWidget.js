@@ -15,7 +15,7 @@ var LandingViewAvatarImageWidget = class {
     this._landingView?.communicationManager?.addHabboConnectionMessageEvent(this._figureUpdateEvent);
     this._landingView?.avatarEditor?.events.addEventListener?.(
       AvatarUpdateEvent.AVATAR_FIGURE_UPDATED,
-      this._r79016bc6f47884,
+      this.onAvatarFigureUpdated,
     );
   }
   static {
@@ -46,7 +46,7 @@ var LandingViewAvatarImageWidget = class {
     this._figureUpdateEvent = null;
     this._landingView?.avatarEditor?.events.removeEventListener?.(
       AvatarUpdateEvent.AVATAR_FIGURE_UPDATED,
-      this._r79016bc6f47884,
+      this.onAvatarFigureUpdated,
     );
     this._hostWidgetWindow = null;
     this._landingView = null;
@@ -65,9 +65,9 @@ var LandingViewAvatarImageWidget = class {
       this.refreshAvatarInfo(event.figure);
     }
   }
-  _r79016bc6f47884 = __name((event) => {
+  onAvatarFigureUpdated = __name((event) => {
     this.refreshAvatarInfo(event.figure);
-  }, "_r79016bc6f47884");
+  }, "onAvatarFigureUpdated");
   refreshAvatarInfo(figure = null) {
     figure ??= this._landingView?.sessionDataManager?.figure ?? null;
     let widget = this._hostWidgetWindow?.widget;

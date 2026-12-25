@@ -95,7 +95,7 @@ var SponsorPayProvider = class SponsorPayProvider {
       } catch {}
     }
   }, "sponsorPayLoaded");
-  sponsorPayOnStart = __name((e) => {
+  sponsorPayOnStart = __name((unused) => {
     this._available = true;
     this.updateVideoStatus();
   }, "sponsorPayOnStart");

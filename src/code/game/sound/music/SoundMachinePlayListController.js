@@ -96,7 +96,7 @@ var SoundMachinePlayListController = class SoundMachinePlayListController {
       }
       this.startPlaying = event.objectId;
       this._playListEntries = [];
-      this._r79855943fa67c6();
+      this.startPlayList();
     }
   }, "onSoundMachinePlayEvent");
   onSoundMachineStopEvent = __name((event) => {
@@ -104,7 +104,7 @@ var SoundMachinePlayListController = class SoundMachinePlayListController {
       this.stopPlaying();
     }
   }, "onSoundMachineStopEvent");
-  _r79855943fa67c6() {
+  startPlayList() {
     if (!this._isPlaying) {
       if (this._playListEntries.length === 0) {
         this._isPlaying = true;

@@ -174,7 +174,7 @@ var RoomSession = class RoomSession {
   }
   reset(roomId) {
     this._ownUserRoomId = -1;
-    this._userDataManager?._r3cc072a2aaaf13();
+    this._userDataManager?.resetUserData();
     if (roomId !== this._roomId) {
       this._roomId = roomId;
       this.isHanditemControlBlocked = false;

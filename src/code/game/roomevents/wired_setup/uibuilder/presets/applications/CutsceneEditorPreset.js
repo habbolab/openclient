@@ -2,23 +2,23 @@ var CutsceneEditorPreset = class CutsceneEditorPreset extends AbstractWiredUIEdi
   static {
     __name(this, "CutsceneEditorPreset");
   }
-  static _rb3bc210b9e63e3 = 20;
+  static MAX_OPTION_COUNT = 20;
   _content;
-  _rc5eb5c6f6a6f43;
+  _identifierInput;
   _title;
   _rows = [];
-  _r9ae7b73cff2da1;
+  _addButton;
   _data;
   _count = 1;
   _editable = true;
   setupPreset() {
     let presetManager = this._presetManager;
-    this._rc5eb5c6f6a6f43 = presetManager.createTextInput(new TextInputParam("", 40, "question1", -1, "a-zA-Z_0-9 "));
+    this._identifierInput = presetManager.createTextInput(new TextInputParam("", 40, "question1", -1, "a-zA-Z_0-9 "));
     this._title = presetManager.createTextInput(new TextInputParam("", 80, "${wired.ui.cutscene.default_title}"));
-    this._rc5eb5c6f6a6f43.addListener((text) => {
+    this._identifierInput.addListener((text) => {
       let normalized = text.replaceAll(" ", "_").toLowerCase();
       if (text !== normalized) {
-        this._rc5eb5c6f6a6f43.text = normalized;
+        this._identifierInput.text = normalized;
       }
     });
     let textParam = new TextParam(TextParam.MODE_STRETCH, true);
@@ -26,7 +26,7 @@ var CutsceneEditorPreset = class CutsceneEditorPreset extends AbstractWiredUIEdi
     descriptionTextParam.textColor = this._presetWiredStyle.softTextColor;
     let elements = [
       presetManager.createText("${wired.ui.cutscene.identifier}", textParam),
-      this._rc5eb5c6f6a6f43,
+      this._identifierInput,
       presetManager.createText("${wired.ui.cutscene.identifier.description}", descriptionTextParam),
       presetManager.createSpacer(4),
       presetManager.createText("${wired.ui.title}", textParam),
@@ -34,57 +34,55 @@ var CutsceneEditorPreset = class CutsceneEditorPreset extends AbstractWiredUIEdi
       presetManager.createSpacer(4),
       presetManager.createText("${wired.ui.cutscene.options}", textParam),
     ];
-    for (let i = 0; i < CutsceneEditorPreset._rb3bc210b9e63e3; i++) {
-      let row = presetManager._r84d3b6347e8da2(i, () => this._rc93fcef51df33e(i));
+    for (let i = 0; i < CutsceneEditorPreset.MAX_OPTION_COUNT; i++) {
+      let row = presetManager.createCutsceneOptionRowPreset(i, () => this._removeOptionAt(i));
       this._rows.push(row);
       elements.push(row);
       row.visible = i === 0;
     }
-    this._r9ae7b73cff2da1 = presetManager.createButton("${wired.ui.cutscene.add_option}", () =>
-      this.iconDisplayString(),
-    );
-    elements.push(this._r9ae7b73cff2da1);
+    this._addButton = presetManager.createButton("${wired.ui.cutscene.add_option}", () => this.iconDisplayString());
+    elements.push(this._addButton);
     this._content = presetManager.createSimpleListView(true, elements);
   }
   show(uiData) {
     this._data = uiData.clone();
-    this._rc5eb5c6f6a6f43.text = uiData.uiId;
+    this._identifierInput.text = uiData.uiId;
     this._title.text = uiData.title;
-    this._count = Math.max(1, Math.min(CutsceneEditorPreset._rb3bc210b9e63e3, uiData.options.length));
+    this._count = Math.max(1, Math.min(CutsceneEditorPreset.MAX_OPTION_COUNT, uiData.options.length));
     this._rows.forEach((row, index) => row.initialize(uiData.options[index] ?? new WiredUIOption()));
-    this._r232e852804ab17();
+    this._refreshRows();
   }
   iconDisplayString() {
     if (!(!this._editable || this._count >= this._rows.length)) {
       this._rows[this._count++].initialize(new WiredUIOption());
-      this._r232e852804ab17();
+      this._refreshRows();
     }
   }
-  _rc93fcef51df33e(index) {
+  _removeOptionAt(index) {
     if (!(!this._editable || this._count <= 1)) {
-      for (let i = index; i < this._count - 1; i++) this._rows[i].initialize(this._rows[i + 1]._ra319a1625a25c6());
+      for (let i = index; i < this._count - 1; i++) this._rows[i].initialize(this._rows[i + 1].getWiredConfiguration());
       this._rows[--this._count].initialize(new WiredUIOption());
-      this._r232e852804ab17();
+      this._refreshRows();
     }
   }
-  _r232e852804ab17() {
+  _refreshRows() {
     this._rows.forEach((row, index) => {
       row.visible = index < this._count;
-      row._r70f14ec26f52a7 = this._editable && this._count > 1;
+      row.removeEnabled = this._editable && this._count > 1;
     });
-    this._r9ae7b73cff2da1.visible = this._count < this._rows.length;
+    this._addButton.visible = this._count < this._rows.length;
   }
-  _ra319a1625a25c6() {
+  getWiredConfiguration() {
     let data = this._data.clone();
-    data.uiId = this._rc5eb5c6f6a6f43.text;
+    data.uiId = this._identifierInput.text;
     data.title = this._title.text;
-    data.options = this._rows.slice(0, this._count).map((row) => row._ra319a1625a25c6());
+    data.options = this._rows.slice(0, this._count).map((row) => row.getWiredConfiguration());
     return data;
   }
   set editable(editable) {
     this._editable = editable;
     this._content.disabled = !editable;
-    this._r232e852804ab17();
+    this._refreshRows();
   }
   get window() {
     return this._content.window;

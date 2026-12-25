@@ -70,7 +70,7 @@ var StackedHeartCountAnimator = class StackedHeartCountAnimator {
         ? (this._durationMs - this._heartFadeDurationMs) / (this._changedIndices.length - 1)
         : 0;
   }
-  needsUpdate(timeMs, t) {
+  needsUpdate(timeMs, unused) {
     return this._changedIndices.length > 0;
   }
   update(timeMs) {

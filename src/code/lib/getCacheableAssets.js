@@ -21,7 +21,7 @@ function getCacheableAssets(urls, spritesheet, isLinkedSheet) {
 }
 var validImages;
 var spritesheetAsset;
-var ___Qe = __esm(() => {
+var initGetCacheableAssets = __esm(() => {
   "use strict";
 
   initLoaderParserPriority();

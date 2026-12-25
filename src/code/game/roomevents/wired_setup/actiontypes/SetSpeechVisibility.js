@@ -5,7 +5,7 @@ var SetSpeechVisibility = class extends DefaultActionType {
   _warningTextPreset;
   _colors;
   get code() {
-    return ActionTypeCodes._rba23ac9fcc6d16;
+    return ActionTypeCodes.SET_SPEECH_VISIBILITY;
   }
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;
@@ -24,7 +24,8 @@ var SetSpeechVisibility = class extends DefaultActionType {
   }
   onEditStart(event) {
     this._warningTextPreset.visible =
-      event.wiredContext._globalVariableInfo == null || !event.wiredContext._globalVariableInfo._r1c3cdef5952a59;
+      event.wiredContext._globalVariableInfo == null ||
+      !event.wiredContext._globalVariableInfo.isSpeechVisibilityEnabled;
     this._colors.color = SpeechVisibilityColors.color(event.getInt(0));
   }
   readIntParamsFromForm() {

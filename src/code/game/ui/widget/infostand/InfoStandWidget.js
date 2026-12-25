@@ -539,7 +539,7 @@ var InfoStandWidget = class InfoStandWidget extends RoomWidgetBase {
   }, "onClose");
   hideChildren() {
     this._userView?.closeWornCollectibles();
-    this._botView?._re3c3095a67286b();
+    this._botView?.disposeBotBadgeDetails();
     let mainContainer = this._mainContainer;
     if (mainContainer != null)
       for (let i = 0; i < mainContainer.numChildren; i++) {

@@ -35,7 +35,7 @@ var Queue = class extends Motion {
         ? ((this._currentMotion = this._queue[index + 1] ?? null),
           (this._target = this._currentMotion?.target ?? null),
           this._currentMotion?.start())
-        : (this._complete = !0);
+        : (this._complete = true);
     }
   }
 };

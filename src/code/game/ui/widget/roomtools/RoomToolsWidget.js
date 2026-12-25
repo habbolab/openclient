@@ -37,7 +37,7 @@ var RoomToolsWidget = class RoomToolsWidget extends RoomWidgetBase {
     this._toolbarView.setCollapsed(
       sessionDataManager?.isNoob === true || !((sessionDataManager?.uiFlags ?? 0) & UiFlagsEnum.ROOM_TOOLS_OPEN),
     );
-    this._rcd3705bdcee63e = this.handler.containerRef?.roomEngine?._rcd3705bdcee63e ?? false;
+    this.isCinematicCameraActive = this.handler.containerRef?.roomEngine?.isCinematicCameraActive ?? false;
   }
   dispose() {
     this._roomButtonTimer?.stop();
@@ -68,7 +68,7 @@ var RoomToolsWidget = class RoomToolsWidget extends RoomWidgetBase {
   reuse(desktop) {
     super.reuse(desktop);
     this._desktop = desktop;
-    this._rcd3705bdcee63e = this.handler.containerRef?.roomEngine?._rcd3705bdcee63e ?? false;
+    this.isCinematicCameraActive = this.handler.containerRef?.roomEngine?.isCinematicCameraActive ?? false;
   }
   get handler() {
     return this._handler;
@@ -91,7 +91,7 @@ var RoomToolsWidget = class RoomToolsWidget extends RoomWidgetBase {
   }
   showRoomInfo(enterRoom, currentRoomName, ownerName, roomTags) {
     this._currentRoomName = currentRoomName;
-    !(this.isRoomEnterInfoEnabled || !this._r1dd1a30bcbefe5()) &&
+    !(this.isRoomEnterInfoEnabled || !this.isRoomEnterInfoEnabledInConfig()) &&
       this._roomInfoCtrl?.showRoomInfo(enterRoom, currentRoomName, ownerName, roomTags);
   }
   enterNewRoom(flatId) {
@@ -107,10 +107,10 @@ var RoomToolsWidget = class RoomToolsWidget extends RoomWidgetBase {
   setCollapsed(isCollapsed) {
     this._toolbarView?.setCollapsed(isCollapsed || this.isRoomEnterInfoEnabled);
   }
-  get _rcd3705bdcee63e() {
+  get isCinematicCameraActive() {
     return this.isRoomEnterInfoEnabled;
   }
-  set _rcd3705bdcee63e(isRoomEnterInfoEnabled) {
+  set isCinematicCameraActive(isRoomEnterInfoEnabled) {
     this.isRoomEnterInfoEnabled = isRoomEnterInfoEnabled;
     if (isRoomEnterInfoEnabled) {
       this._toolbarView?.setCollapsed(true);
@@ -169,7 +169,7 @@ var RoomToolsWidget = class RoomToolsWidget extends RoomWidgetBase {
     target?.removeEventListener(TimerEvent.TIMER, this.roomButtonTimerEventHandler);
     this._toolbarView?.updateRoomHistoryButtons();
   }, "roomButtonTimerEventHandler");
-  _r1dd1a30bcbefe5() {
+  isRoomEnterInfoEnabledInConfig() {
     let config = this.handler.containerRef?.config ?? null;
     return (
       config?.propertyExists(RoomToolsWidget.ROOM_ENTER_INFO_ENABLED_KEY) === true &&

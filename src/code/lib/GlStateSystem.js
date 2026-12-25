@@ -2,7 +2,7 @@ var GL_STATE_BLEND;
 var GL_STATE_OFFSET;
 var GL_STATE_CULLING;
 var GL_STATE_DEPTH_TEST;
-var __e_r;
+var GL_STATE_WINDING;
 var GL_STATE_DEPTH_MASK;
 var GlStateSystem;
 var GlStateSystemExport;
@@ -17,7 +17,7 @@ var initGlStateSystem = __esm(() => {
     OFFSET: GL_STATE_OFFSET,
     CULLING: GL_STATE_CULLING,
     DEPTH_TEST: GL_STATE_DEPTH_TEST,
-    WINDING: __e_r,
+    WINDING: GL_STATE_WINDING,
     DEPTH_MASK: GL_STATE_DEPTH_MASK,
   } = STATE_BITS);
   GlStateSystem = class GlStateSystem {
@@ -37,7 +37,7 @@ var initGlStateSystem = __esm(() => {
       this.map[GL_STATE_OFFSET] = this.setOffset;
       this.map[GL_STATE_CULLING] = this.setCullFace;
       this.map[GL_STATE_DEPTH_TEST] = this.setDepthTest;
-      this.map[__e_r] = this.setFrontFace;
+      this.map[GL_STATE_WINDING] = this.setFrontFace;
       this.map[GL_STATE_DEPTH_MASK] = this.setDepthMask;
       this.checks = [];
       this.defaultState = StateExport.for2d();

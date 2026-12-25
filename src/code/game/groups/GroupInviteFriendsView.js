@@ -3,14 +3,14 @@ var GroupInviteFriendsView = class GroupInviteFriendsView {
     this._controller = controller;
     this._window = controller.createFrame("group_invite_friends");
     this._template = this.list.removeListItemAt(0);
-    this._r87a37725906256(true);
+    this.toggleListeners(true);
     this._window.center();
   }
   static {
     __name(this, "GroupInviteFriendsView");
   }
   static PAGE_SIZE = 50;
-  static _r88860856850bc9 = [];
+  static _recycledRows = [];
   _window;
   _template;
   _rows = [];
@@ -19,10 +19,10 @@ var GroupInviteFriendsView = class GroupInviteFriendsView {
   _page = 0;
   _updating = false;
   _disposed = false;
-  _r87a37725906256(attach) {
+  toggleListeners(attach) {
     let method = attach ? "addEventListener" : "removeEventListener";
     this.closeButton[method](WindowMouseEvent.CLICK, this.onClose);
-    this.searchInput[method](WindowEvent.WINDOW_EVENT_CHANGE, this._ra14dfec92cdf1b);
+    this.searchInput[method](WindowEvent.WINDOW_EVENT_CHANGE, this.onSearchChange);
     this.previousButton[method](WindowMouseEvent.CLICK, this.onPrevious);
     this.nextButton[method](WindowMouseEvent.CLICK, this.onNext);
   }
@@ -33,7 +33,7 @@ var GroupInviteFriendsView = class GroupInviteFriendsView {
     this._updating = true;
     this.searchInput.text = "";
     this._updating = false;
-    this._rb5f9a2a6c2bac0();
+    this.filterFriends();
     this._window.visible = true;
     this._window.activate();
   }
@@ -43,7 +43,7 @@ var GroupInviteFriendsView = class GroupInviteFriendsView {
   get isShowing() {
     return this._window.visible;
   }
-  _rb5f9a2a6c2bac0() {
+  filterFriends() {
     let query = this.searchInput.text.trim().toLowerCase();
     this.searchPlaceholder.visible = this.searchInput.text.length === 0;
     let friends = this._controller.friends;
@@ -60,7 +60,7 @@ var GroupInviteFriendsView = class GroupInviteFriendsView {
     this.clear();
     let start = this._page * GroupInviteFriendsView.PAGE_SIZE;
     for (let friend of this._filteredFriends.slice(start, start + GroupInviteFriendsView.PAGE_SIZE)) {
-      let row = GroupInviteFriendsView._r88860856850bc9.pop() ?? new GroupInviteFriendView(this._template);
+      let row = GroupInviteFriendsView._recycledRows.pop() ?? new GroupInviteFriendView(this._template);
       row.initialize(this._controller, this._groupId, friend);
       this._rows.push(row);
       this.list.addListItem(row.window);
@@ -80,30 +80,30 @@ var GroupInviteFriendsView = class GroupInviteFriendsView {
       String(this.pageCount),
     );
   }
-  _r2f31fc399e038c(groupId, userId) {
+  updateInviteState(groupId, userId) {
     if (groupId === this._groupId) {
       this._rows.find((row) => row.userId === userId)?.updateState();
     }
   }
-  _r11d5cf63dff6dc() {
+  refreshFriends() {
     for (let i = 0; i < this._filteredFriends.length; i++) {
       let listed = this._filteredFriends[i];
       let friend = this._controller.getFriend(listed.id);
       if (!friend || friend.name !== listed.name) {
-        this._rb5f9a2a6c2bac0();
+        this.filterFriends();
         return;
       }
       this._filteredFriends[i] = friend;
     }
-    for (let row of this._rows) row._rcee9042fc6cc1a(this._controller.getFriend(row.userId));
+    for (let row of this._rows) row.setFriend(this._controller.getFriend(row.userId));
   }
   onClose = __name(() => this.hide(), "onClose");
-  _ra14dfec92cdf1b = __name(() => {
+  onSearchChange = __name(() => {
     if (!this._updating) {
       this._page = 0;
-      this._rb5f9a2a6c2bac0();
+      this.filterFriends();
     }
-  }, "_ra14dfec92cdf1b");
+  }, "onSearchChange");
   onPrevious = __name(() => {
     if (this._page > 0) {
       this._page--;
@@ -123,7 +123,7 @@ var GroupInviteFriendsView = class GroupInviteFriendsView {
     for (let row of this._rows) {
       this.list.removeListItem(row.window);
       row.recycle();
-      GroupInviteFriendsView._r88860856850bc9.push(row);
+      GroupInviteFriendsView._recycledRows.push(row);
     }
     this._rows.length = 0;
   }
@@ -131,7 +131,7 @@ var GroupInviteFriendsView = class GroupInviteFriendsView {
     if (!this._disposed) {
       this._disposed = true;
       this.clear();
-      this._r87a37725906256(false);
+      this.toggleListeners(false);
       this._filteredFriends = [];
       this._template.dispose();
       this._window.dispose();

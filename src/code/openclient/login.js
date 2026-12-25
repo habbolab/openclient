@@ -22,7 +22,14 @@ var ocLogin = (() => {
     const desktop = windows?.getDesktop(1);
     for (let at = 0; at < (desktop?.numChildren ?? 0); at++) {
       const child = desktop.getChildAt(at);
-      if (child.visible && pointer.x >= child.x && pointer.x < child.x + child.width && pointer.y >= child.y && pointer.y < child.y + child.height) return true;
+      if (
+        child.visible &&
+        pointer.x >= child.x &&
+        pointer.x < child.x + child.width &&
+        pointer.y >= child.y &&
+        pointer.y < child.y + child.height
+      )
+        return true;
     }
     return false;
   };
@@ -40,13 +47,21 @@ var ocLogin = (() => {
     renderer = found;
     renderer.background.alpha = shown ? 1 : 0;
     if (screen) screen.visible = shown;
-    Object.assign(renderer.canvas.style, { position: shown ? "" : "relative", zIndex: shown ? "" : "1000", pointerEvents: "" });
+    Object.assign(renderer.canvas.style, {
+      position: shown ? "" : "relative",
+      zIndex: shown ? "" : "1000",
+      pointerEvents: "",
+    });
     for (const type of ["pointermove", "pointerdown", "pointerup"])
       shown ? removeEventListener(type, follow, true) : addEventListener(type, follow, true);
     shown ? renderer.runners.prerender.remove(layer) : renderer.runners.prerender.add(layer);
   };
   const load = () => {
-    if (wanted) localization?.loadLocalizationFromURL(localization.getGameDataHashesUrl(), localization.getProperty("environment.id"));
+    if (wanted)
+      localization?.loadLocalizationFromURL(
+        localization.getGameDataHashesUrl(),
+        localization.getProperty("environment.id"),
+      );
   };
   return {
     get waiting() {

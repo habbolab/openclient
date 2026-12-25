@@ -204,7 +204,9 @@ var HabboCommunicationDemo = class extends Component {
     if (this._loginView == null) {
       let reasonName = message;
       if (reasonName == null || reasonName.length < 6) {
-        reasonName = this._localization?.getLocalization(DisconnectReasonEvent.resolveDisconnectedReasonLocalizationKey(reason)) ?? reasonName;
+        reasonName =
+          this._localization?.getLocalization(DisconnectReasonEvent.resolveDisconnectedReasonLocalizationKey(reason)) ??
+          reasonName;
       }
       this._localization?.registerParameter("connection.login.logged_out", "reason", reason.toString());
       this._localization?.registerParameter("connection.login.logged_out", "reasonName", reasonName);
@@ -253,7 +255,7 @@ var HabboCommunicationDemo = class extends Component {
         break;
     }
   }
-  handleLoginFailedHotelClosedMessage(event, t) {
+  handleLoginFailedHotelClosedMessage(event, unused) {
     this._loginView?.showDisconnectedWithText(DisconnectReasonEvent.HOTEL_CLOSED);
   }
   prepareProperties() {
@@ -265,7 +267,9 @@ var HabboCommunicationDemo = class extends Component {
       CommunicationUtils.readSOLBoolean(CommunicationUtils.SOL_PROPERTY_REMEMBER_LOGIN) ||
       CommunicationUtils.forcedAutoLoginEnabled;
     CommunicationUtils.forcedAutoLoginEnabled = false;
-    let environments = (this.getProperty(HabboProperty.LIVE_ENVIRONMENTS) || "").split("/").filter((environmentName) => environmentName !== "");
+    let environments = (this.getProperty(HabboProperty.LIVE_ENVIRONMENTS) || "")
+      .split("/")
+      .filter((environmentName) => environmentName !== "");
     let property = this.getProperty("dev.environment.list");
     if (property !== "") {
       environments = environments.concat(property.split("/").filter((environmentName) => environmentName !== ""));
@@ -297,7 +301,8 @@ var HabboCommunicationDemo = class extends Component {
   }
   initWithLoginView() {
     // patch 079-ticket-later
-    if (ocLogin.later(globalThis.__GAME_SESSION__)) return ocLogin.wait((ticket) => this.initWithSSO(ticket), this._windowManager, this._localization);
+    if (ocLogin.later(globalThis.__GAME_SESSION__))
+      return ocLogin.wait((ticket) => this.initWithSSO(ticket), this._windowManager, this._localization);
     // end patch 079-ticket-later
     if (this._windowManager != null && !this.isRoomViewerMode) {
       Core.crash("Login without an SSO ticket is not supported", Core.ERROR_CATEGORY_COMMMUNICATION_INIT);
@@ -368,7 +373,11 @@ var HabboCommunicationDemo = class extends Component {
         CommunicationUtils.SOL_PROPERTY_LOGIN_METHOD,
         CommunicationUtils.LOGIN_METHOD_HABBO,
       ) === CommunicationUtils.LOGIN_METHOD_FACEBOOK;
-    if (reason !== DisconnectReasonEvent.DISCONNECTED || (!hasCredentials && !isFacebookLogin) || !autoReconnectEnabled) {
+    if (
+      reason !== DisconnectReasonEvent.DISCONNECTED ||
+      (!hasCredentials && !isFacebookLogin) ||
+      !autoReconnectEnabled
+    ) {
       this._loginView?.showDisconnected(reason, message);
       this._communication?.disconnect();
     } else {
@@ -412,7 +421,11 @@ var HabboCommunicationDemo = class extends Component {
     ) {
       this._errorPopupCtrl?.onError(errorEvent, this.getBoolean(HabboProperty.SHOW_ERROR_STACKTRACE));
     }
-    if (errorEvent.critical && !this.isExcludeFromCrashing(errorEvent.category) && this.getBoolean(HabboProperty.CRASH_ON_CRIT_ERROR)) {
+    if (
+      errorEvent.critical &&
+      !this.isExcludeFromCrashing(errorEvent.category) &&
+      this.getBoolean(HabboProperty.CRASH_ON_CRIT_ERROR)
+    ) {
       this.disconnected(
         DisconnectReasonEvent.UNKNOWN_REASON,
         DisconnectReasonEvent.resolveDisconnectedReasonLocalizationKey(DisconnectReasonEvent.UNKNOWN_REASON),

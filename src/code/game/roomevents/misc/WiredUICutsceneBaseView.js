@@ -5,11 +5,11 @@ var WiredUICutsceneBaseView = class WiredUICutsceneBaseView {
   static {
     __name(this, "WiredUICutsceneBaseView");
   }
-  static _rdd8029f8ce6eb2 = 5;
+  static OPTION_ROW_COUNT = 5;
   static PAGE_SIZE = 4;
   _window;
   _rows = [];
-  _r25b7c113cd73b1;
+  _previousPage;
   _nextPage;
   _disposed = false;
   get window() {
@@ -34,13 +34,13 @@ var WiredUICutsceneBaseView = class WiredUICutsceneBaseView {
     this._window.interactiveCursorDisabled = true;
     let optionTemplate = this._window.removeChild(this._window.findChildByName("option_template"));
     this.options.spacing = 6;
-    for (let i = 0; i < WiredUICutsceneBaseView._rdd8029f8ce6eb2; i++) {
+    for (let i = 0; i < WiredUICutsceneBaseView.OPTION_ROW_COUNT; i++) {
       let wiredUIChoiceButton = new WiredUIChoiceButton(optionTemplate.clone(), onOptionClick);
       this.options.addListItem(wiredUIChoiceButton.window);
       this._rows.push(wiredUIChoiceButton);
     }
     optionTemplate.dispose();
-    this._r25b7c113cd73b1 = new WiredUIChoiceButton(this.previousPageButton, onPageClick);
+    this._previousPage = new WiredUIChoiceButton(this.previousPageButton, onPageClick);
     this._nextPage = new WiredUIChoiceButton(this.pagination.findChildByName("next_page"), onPageClick);
     this._window.center();
   }
@@ -54,16 +54,16 @@ var WiredUICutsceneBaseView = class WiredUICutsceneBaseView {
     title.height = Math.ceil(title.textHeight) + 6;
     options.y = title.bottom + 18;
     options.width = width - 32;
-    pagination.visible = data.options.length > WiredUICutsceneBaseView._rdd8029f8ce6eb2;
+    pagination.visible = data.options.length > WiredUICutsceneBaseView.OPTION_ROW_COUNT;
     let paginationHeight = pagination.visible ? pagination.height + options.spacing : 0;
     let maxOptionsHeight = Math.max(WiredUIChoiceButton.MIN_HEIGHT, maxHeight - options.y - paginationHeight - 18);
     let firstIndex = page * WiredUICutsceneBaseView.PAGE_SIZE;
     let visibleCount = pagination.visible
       ? Math.min(WiredUICutsceneBaseView.PAGE_SIZE, data.options.length - firstIndex)
       : data.options.length;
-    let contentHeight = this._rbde43dce909ae4(data, options.width, firstIndex, visibleCount);
+    let contentHeight = this.renderOptionRows(data, options.width, firstIndex, visibleCount);
     if (contentHeight > maxOptionsHeight) {
-      contentHeight = this._rbde43dce909ae4(data, options.width - 12, firstIndex, visibleCount);
+      contentHeight = this.renderOptionRows(data, options.width - 12, firstIndex, visibleCount);
     }
     if (pagination.visible && visibleCount < WiredUICutsceneBaseView.PAGE_SIZE) {
       let row = this._rows[visibleCount];
@@ -80,14 +80,14 @@ var WiredUICutsceneBaseView = class WiredUICutsceneBaseView {
       let pageNumber = pagination.findChildByName("page_number");
       pageNumber.text = page + 1 + " / " + pageCount;
       let buttonWidth = Math.min(132, Math.max(0, Math.trunc((pagination.width - pageNumber.width) / 2)));
-      this._r25b7c113cd73b1.window.width = buttonWidth;
+      this._previousPage.window.width = buttonWidth;
       this._nextPage.window.width = buttonWidth;
       this._nextPage.window.x = pagination.width - buttonWidth;
-      this._r25b7c113cd73b1.disabled = page === 0;
+      this._previousPage.disabled = page === 0;
       this._nextPage.disabled = page >= pageCount - 1;
     }
   }
-  _rbde43dce909ae4(data, width, firstIndex, visibleCount) {
+  renderOptionRows(data, width, firstIndex, visibleCount) {
     let totalHeight = 0;
     for (let [rowIndex, row] of this._rows.entries()) {
       row.window.visible = rowIndex < visibleCount;
@@ -98,7 +98,7 @@ var WiredUICutsceneBaseView = class WiredUICutsceneBaseView {
     }
     return totalHeight;
   }
-  _r962e0a7a762507() {
+  scrollOptionsToTop() {
     this.options.scrollV = 0;
   }
   dispose() {
@@ -106,7 +106,7 @@ var WiredUICutsceneBaseView = class WiredUICutsceneBaseView {
       for (let row of this._rows) row.dispose();
       this._rows.length = 0;
       if (this._window) {
-        this._r25b7c113cd73b1.dispose();
+        this._previousPage.dispose();
         this._nextPage.dispose();
         this._window.dispose();
       }

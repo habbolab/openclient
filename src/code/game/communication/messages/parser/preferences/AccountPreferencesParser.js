@@ -2,13 +2,13 @@ var AccountPreferencesParser = class {
   static {
     __name(this, "AccountPreferencesParser");
   }
-  _rdc9f11e338ebd1 = -1;
-  _r45bfdf35620222 = 0;
-  get _r9d1c425126fae4() {
-    return this._rdc9f11e338ebd1;
+  _masterVolume = -1;
+  _keyboardLayout = 0;
+  get masterVolume() {
+    return this._masterVolume;
   }
   get keyboardLayout() {
-    return this._r45bfdf35620222;
+    return this._keyboardLayout;
   }
   _traxVolume = 0;
   _furniVolume = 0;
@@ -64,7 +64,7 @@ var AccountPreferencesParser = class {
   get wiredWhisperDisabled() {
     return this._wiredWhisperDisabled;
   }
-  get _r1916d89907795e() {
+  get wiredMenuUiStyle() {
     return this._showAllNotifications;
   }
   get wiredUiStyle() {
@@ -97,7 +97,7 @@ var AccountPreferencesParser = class {
     this._chatBubbleWidth = RoomChatSettings.CHAT_BUBBLE_WIDTH_NORMAL;
     this._chatScrollSpeed = RoomChatSettings.CHAT_SCROLL_SPEED_NORMAL;
     this._onlineIndicatorPreference = 0;
-    this._r45bfdf35620222 = 0;
+    this._keyboardLayout = 0;
     return true;
   }
   parse(wrapper) {
@@ -148,8 +148,8 @@ var AccountPreferencesParser = class {
     } else {
       this._onlineIndicatorPreference = 0;
     }
-    this._r45bfdf35620222 = wrapper.bytesAvailable > 0 ? wrapper.readInteger() : 0;
-    this._rdc9f11e338ebd1 = wrapper.bytesAvailable > 0 ? wrapper.readInteger() : -1;
+    this._keyboardLayout = wrapper.bytesAvailable > 0 ? wrapper.readInteger() : 0;
+    this._masterVolume = wrapper.bytesAvailable > 0 ? wrapper.readInteger() : -1;
     return true;
   }
 };

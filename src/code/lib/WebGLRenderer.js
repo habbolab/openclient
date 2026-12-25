@@ -1,7 +1,7 @@
-var __s_r;
-var __o_r;
-var __d_r;
-var ___qe;
+var webglSystemExtensions;
+var webglRenderPipeExtensions;
+var webglRenderPipeAdaptorExtensions;
+var webglSystems;
 var webglRenderPipes;
 var webglRenderPipeAdaptors;
 var webglLoaders;
@@ -30,7 +30,7 @@ var initWebGLRenderer = __esm(() => {
   initGlUniformGroupSystem();
   initGlStateSystem();
   initGlTextureSystem();
-  __s_r = [
+  webglSystemExtensions = [
     ...SharedSystems,
     GlUboSystem,
     GlBackBufferSystemExport,
@@ -47,17 +47,17 @@ var initWebGLRenderer = __esm(() => {
     GlStencilSystem,
     GlColorMaskSystem,
   ];
-  __o_r = [...SharedRenderPipes];
-  __d_r = [GlBatchAdaptor, GlMeshAdaptor, GlGraphicsAdaptor];
-  ___qe = [];
+  webglRenderPipeExtensions = [...SharedRenderPipes];
+  webglRenderPipeAdaptorExtensions = [GlBatchAdaptor, GlMeshAdaptor, GlGraphicsAdaptor];
+  webglSystems = [];
   webglRenderPipes = [];
   webglRenderPipeAdaptors = [];
   webglLoaders = [];
-  extensions.handleByNamedList(ExtensionType.WebGLSystem, ___qe);
+  extensions.handleByNamedList(ExtensionType.WebGLSystem, webglSystems);
   extensions.handleByNamedList(ExtensionType.WebGLPipes, webglRenderPipes);
   extensions.handleByNamedList(ExtensionType.WebGLPipesAdaptor, webglRenderPipeAdaptors);
   extensions.handleByNamedList(ExtensionType.WebGLLoader, webglLoaders);
-  extensions.add(...__s_r, ...__o_r, ...__d_r);
+  extensions.add(...webglSystemExtensions, ...webglRenderPipeExtensions, ...webglRenderPipeAdaptorExtensions);
   WebGLRenderer = class extends AbstractRendererExport {
     static {
       __name(this, "WebGLRenderer");
@@ -66,7 +66,7 @@ var initWebGLRenderer = __esm(() => {
       let options = {
         name: "webgl",
         type: RendererType.WEBGL,
-        systems: ___qe,
+        systems: webglSystems,
         renderPipes: webglRenderPipes,
         renderPipeAdaptors: webglRenderPipeAdaptors,
         loaders: webglLoaders,

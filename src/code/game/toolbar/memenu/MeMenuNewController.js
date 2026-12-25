@@ -28,7 +28,7 @@ var MeMenuNewController = class MeMenuNewController extends AbstractSubMenuContr
   set unseenMinimailsCount(count) {
     this.setUnseenItemCount("minimail", count);
   }
-  set _ra190b485157f6d(count) {
+  set unseenGroupInvitationsCount(count) {
     this.setUnseenItemCount("groups", count);
   }
   set unseenForumsCount(count) {

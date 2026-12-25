@@ -136,33 +136,35 @@ var GroupItem = class GroupItem {
   get name() {
     let nameLocalizationKey = this.nameLocalizationKey;
     return nameLocalizationKey != null
-      ? this._r380d74fbdea1e2(nameLocalizationKey)
+      ? this.getLocalizedText(nameLocalizationKey)
       : this._category === FurniCategory.TRAX_SONG || this._category === FurniCategory.POSTER
         ? this._name
         : (this.furniData?.localizedName ?? this._name);
   }
-  get _r56a2bcad0104c3() {
+  get nameLanguageCode() {
     let nameLocalizationKey = this.nameLocalizationKey;
     if (nameLocalizationKey != null) {
       let localization = this._model.controller.localization;
-      return localization?._r3d86b014dec240(nameLocalizationKey, "")
+      return localization?.getLanguageLocalization(nameLocalizationKey, "")
         ? localization.getActiveLocalizationDefinition()?.languageCode
         : void 0;
     }
     if (!(this._category === FurniCategory.TRAX_SONG || this._category === FurniCategory.POSTER))
-      return this.furniData?._rbfe288ce7df3d7;
+      return this.furniData?.translationLanguage;
   }
   get description() {
-    let r68b83be3403ef0 = this._r68b83be3403ef0;
-    return r68b83be3403ef0 == null ? this._description : this._r380d74fbdea1e2(`${r68b83be3403ef0}.desc`);
+    let roomItemLocalizationKeyPrefix = this.roomItemLocalizationKeyPrefix;
+    return roomItemLocalizationKeyPrefix == null
+      ? this._description
+      : this.getLocalizedText(`${roomItemLocalizationKeyPrefix}.desc`);
   }
   get nameLocalizationKey() {
-    let r68b83be3403ef0 = this._r68b83be3403ef0;
-    if (r68b83be3403ef0 != null) return `${r68b83be3403ef0}.name`;
+    let roomItemLocalizationKeyPrefix = this.roomItemLocalizationKeyPrefix;
+    if (roomItemLocalizationKeyPrefix != null) return `${roomItemLocalizationKeyPrefix}.name`;
     let posterItem = this._category === FurniCategory.POSTER ? this.peek() : null;
     return posterItem == null ? void 0 : `poster_${posterItem.stuffData.getLegacyString()}_name`;
   }
-  get _r68b83be3403ef0() {
+  get roomItemLocalizationKeyPrefix() {
     switch (this._category) {
       case FurniCategory.WALL_PAPER:
         return "inventory.furni.item.wallpaper";
@@ -174,9 +176,9 @@ var GroupItem = class GroupItem {
         return;
     }
   }
-  _r380d74fbdea1e2(key) {
+  getLocalizedText(key) {
     let localization = this._model.controller.localization;
-    return localization?._r3d86b014dec240(key, localization._r003f477508e8e2(key)) ?? "";
+    return localization?.getLanguageLocalization(key, localization.getDefaultLocalization(key)) ?? "";
   }
   get furniData() {
     if (this._furniDataCache != null) return this._furniDataCache;
@@ -232,7 +234,7 @@ var GroupItem = class GroupItem {
     if (this._name.length === 0 && this.nameLocalizationKey == null) {
       this._name = this.getFurniItemName();
     }
-    if (this._description.length === 0 && this._r68b83be3403ef0 == null) {
+    if (this._description.length === 0 && this.roomItemLocalizationKeyPrefix == null) {
       this._description = this.getFurniItemDesc();
     }
     if (hasUnseenItems !== this._hasUnseenItems) {

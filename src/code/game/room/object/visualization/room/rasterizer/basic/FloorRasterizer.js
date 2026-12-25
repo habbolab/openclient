@@ -24,7 +24,7 @@ var FloorRasterizer = class extends PlaneRasterizer {
     offsetY = 0,
     maxX = 0,
     maxY = 0,
-    _ = 0,
+    unused = 0,
   ) {
     let plane = this.getPlane(type);
     if (plane == null) {

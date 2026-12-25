@@ -144,7 +144,7 @@ var IssueHandler = class IssueHandler {
       this._moderationManager.removeUpdateReceiver(this);
     }
   }
-  update(e) {
+  update(unused) {
     let timer = getTimer();
     if (this.windowDimensionsChanged() && timer - this._lastWindowPreferencesSentTime > 5e3) {
       this.sendWindowPreferences();

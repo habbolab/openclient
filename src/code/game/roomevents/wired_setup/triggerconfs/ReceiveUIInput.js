@@ -4,7 +4,7 @@ var ReceiveUIInput = class extends DefaultTriggerConf {
   }
   _displayNameInputs;
   get code() {
-    return TriggerConfCodes._r81d19b802b7825;
+    return TriggerConfCodes.RECEIVE_UI_INPUT;
   }
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;
@@ -25,7 +25,7 @@ var ReceiveUIInput = class extends DefaultTriggerConf {
     return "wiredfurni.params.sources.furni.title.wired_ui";
   }
   buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
-    this._displayNameInputs = presetManager._r2055b99fa9908c();
+    this._displayNameInputs = presetManager.createWiredUIInputListPreset();
     wiredUIBuilder.addElements(presetManager.createSection("${wired.ui.input.title}", this._displayNameInputs));
   }
   onEditStart(event) {

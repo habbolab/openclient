@@ -4,7 +4,7 @@ var CinematicFx = class extends DefaultActionType {
   }
   _settings;
   get code() {
-    return ActionTypeCodes._r2c64fdcca2b9b0;
+    return ActionTypeCodes.CINEMATIC_FX;
   }
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;
@@ -16,7 +16,7 @@ var CinematicFx = class extends DefaultActionType {
     return "wiredfurni.params.cinematic.viewers";
   }
   buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
-    this._settings = presetManager._r708c91cb1b02fe();
+    this._settings = presetManager.createCinematicEffectSettingsPreset();
     wiredUIBuilder.addElements(this._settings);
   }
   onEditStart(event) {

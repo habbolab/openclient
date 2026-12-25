@@ -1,12 +1,12 @@
 var gpuImageTexelRangeRects;
-var ___$e;
+var gpuUploadBufferImageResource;
 var initGpuUploadBufferImageResource = __esm(() => {
   "use strict";
 
   initRectangle();
   initGetTexelRangeRects();
   gpuImageTexelRangeRects = [new Rectangle(), new Rectangle(), new Rectangle()];
-  ___$e = {
+  gpuUploadBufferImageResource = {
     type: "image",
     upload(source, texture, gpu, originZ = 0) {
       let resource = source.resource;

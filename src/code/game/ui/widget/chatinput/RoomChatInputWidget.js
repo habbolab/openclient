@@ -36,13 +36,13 @@ var RoomChatInputWidget = class RoomChatInputWidget extends RoomWidgetBase {
     if (roomWidgetHandler != null) {
       roomWidgetHandler.widget = this;
     }
-    this._rb1dc90fce93111();
+    this.refreshInputAvailability();
   }
   get anotherFieldHasFocus() {
-    return this._desktop?._r4c33e80c8e6698 ?? false;
+    return this._desktop?.isChatInputBlockedByCinematic ?? false;
   }
-  _rb1dc90fce93111() {
-    this._visualization?._rb1dc90fce93111();
+  refreshInputAvailability() {
+    this._visualization?.refreshInputAvailability();
   }
   get floodBlocked() {
     return this._floodBlocked;
@@ -205,6 +205,6 @@ var RoomChatInputWidget = class RoomChatInputWidget extends RoomWidgetBase {
       }
     }
     this.show();
-    this._rb1dc90fce93111();
+    this.refreshInputAvailability();
   }
 };

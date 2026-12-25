@@ -1,6 +1,6 @@
 function getCanvasFillStyle(style, context, metrics, padding = 0, offsetX = 0, offsetY = 0) {
   if (style.texture === Texture.WHITE && !style.fill)
-    return ___a.shared
+    return ColorClass.shared
       .setValue(style.color)
       .setAlpha(style.alpha ?? 1)
       .toHexa();
@@ -51,13 +51,13 @@ function getCanvasFillStyle(style, context, metrics, padding = 0, offsetX = 0, o
             stopOffset = Math.max(0, Math.min(1, stopOffset));
             gradient.addColorStop(
               Math.floor(stopOffset * gradientStopPrecision) / gradientStopPrecision,
-              ___a.shared.setValue(colorStop.color).toHex(),
+              ColorClass.shared.setValue(colorStop.color).toHex(),
             );
           });
         }
       } else
         fill.colorStops.forEach((colorStop) => {
-          gradient.addColorStop(colorStop.offset, ___a.shared.setValue(colorStop.color).toHex());
+          gradient.addColorStop(colorStop.offset, ColorClass.shared.setValue(colorStop.color).toHex());
         });
       return gradient;
     }

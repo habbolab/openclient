@@ -920,11 +920,11 @@ var RoomPlaneParser = class RoomPlaneParser {
         let originX = j / 4 - 0.5;
         let originY = i / 4 - 0.5;
         let sizeX = (columnEnd - j) / 4;
-        let z = (rowEnd - i) / 4;
+        let sizeY = (rowEnd - i) / 4;
         this.addFloor(
-          new Vector3d(originX + sizeX, originY + z, tileHeight / 4),
+          new Vector3d(originX + sizeX, originY + sizeY, tileHeight / 4),
           new Vector3d(-sizeX, 0, 0),
-          new Vector3d(0, -z, 0),
+          new Vector3d(0, -sizeY, 0),
           isColumnEndEdge,
           isColumnStartEdge,
           isRowEndEdge,

@@ -75,7 +75,7 @@ var initFillGradient = __esm(() => {
       });
     }
     addColorStop(offset, color) {
-      this.colorStops.push({ offset, color: ___a.shared.setValue(color).toHexa() });
+      this.colorStops.push({ offset, color: ColorClass.shared.setValue(color).toHexa() });
       return this;
     }
     buildLinearGradient() {

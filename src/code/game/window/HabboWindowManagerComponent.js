@@ -2,7 +2,7 @@ var windowTrackingInputEvent = new FlashEvent(HabboWindowTrackingEvent.HABBO_WIN
 var windowTrackingRenderEvent = new FlashEvent(HabboWindowTrackingEvent.HABBO_WINDOW_TRACKING_EVENT_RENDER);
 var windowTrackingSleepEvent = new FlashEvent(HabboWindowTrackingEvent.HABBO_WINDOW_TRACKING_EVENT_SLEEP);
 var windowContextCount = 4;
-var ___Rt = 1;
+var mainWindowContextLayer = 1;
 var displayStateFullScreenInteractive = "fullScreenInteractive";
 var displayStateNormal = "normal";
 var HabboWindowManagerComponent = class extends Component {
@@ -119,7 +119,7 @@ var HabboWindowManagerComponent = class extends Component {
           this.context.linkEventTrackers,
         ),
       );
-    this._windowContext = this._windowContextArray[___Rt] ?? null;
+    this._windowContext = this._windowContextArray[mainWindowContextLayer] ?? null;
     this.addMouseEventTracker(this);
     this.registerUpdateReceiver(this, 0);
     this.queueInterface(new IIDProfiler(), (profilerInterface = null, interfaceReference = null) => {

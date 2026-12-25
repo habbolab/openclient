@@ -180,7 +180,7 @@ var CoreComponentContext = class CoreComponentContext extends ComponentContext {
       for (let [name, replacement] of parameters.entries()) value = value.replaceAll(`%${name}%`, replacement);
     return value;
   }
-  setProperty(key, value, lockKey = false, a = false) {
+  setProperty(key, value, lockKey = false, unused = false) {
     if (!this._lockedPropertyKeys.has(key)) {
       this._properties.set(key, value);
       if (lockKey) {

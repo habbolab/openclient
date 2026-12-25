@@ -1,4 +1,4 @@
-var activatorNullProcedure = __name((...i) => {}, "nullProcedure");
+var activatorNullProcedure = __name((...unused) => {}, "nullProcedure");
 var ActivatorController = class extends ContainerController {
   static {
     __name(this, "ActivatorController");

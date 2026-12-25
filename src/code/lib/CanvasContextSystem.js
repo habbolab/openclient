@@ -90,7 +90,7 @@ var initCanvasContextSystem = __esm(() => {
       let renderer = this._renderer;
       activeContext.clearRect(0, 0, renderer.width, renderer.height);
       if (clearColor) {
-        let color = ___a.shared.setValue(clearColor);
+        let color = ColorClass.shared.setValue(clearColor);
         activeContext.globalAlpha = alpha ?? color.alpha;
         activeContext.fillStyle = color.toHex();
         activeContext.fillRect(0, 0, renderer.width, renderer.height);

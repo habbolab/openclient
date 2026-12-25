@@ -1,6 +1,6 @@
 function parse(pathData) {
   let segments = [];
-  pathData.replace(__k_r, (match, command, argsText) => {
+  pathData.replace(pathSegmentRegex, (match, command, argsText) => {
     let lowerCommand = command.toLowerCase();
     let segmentCommand = command;
     let values = parseValues(argsText);
@@ -23,18 +23,18 @@ function parse(pathData) {
   return segments;
 }
 function parseValues(text) {
-  let matches = text.match(__R_r);
+  let matches = text.match(pathNumberRegex);
   return matches ? matches.map(Number) : [];
 }
 var segmentArgCounts;
-var __k_r;
-var __R_r;
+var pathSegmentRegex;
+var pathNumberRegex;
 var initParse = __esm(() => {
   "use strict";
 
   segmentArgCounts = { a: 7, c: 6, h: 1, l: 2, m: 2, q: 4, s: 4, t: 2, v: 1, z: 0 };
-  __k_r = /([astvzqmhlc])([^astvzqmhlc]*)/gi;
-  __R_r = /-?[0-9]*\.?[0-9]+(?:e[-+]?\d+)?/gi;
+  pathSegmentRegex = /([astvzqmhlc])([^astvzqmhlc]*)/gi;
+  pathNumberRegex = /-?[0-9]*\.?[0-9]+(?:e[-+]?\d+)?/gi;
   __name(parse, "parse");
   __name(parseValues, "parseValues");
 });

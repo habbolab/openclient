@@ -488,7 +488,7 @@ var WindowController = class WindowController extends WindowModel {
     return copy;
   }
   cloneChildWindows(windowController) {
-    let t;
+    let unused;
     if (this._children)
       for (let child of this._children)
         if ((child.tags ?? []).indexOf(WindowController.TAG_EXCLUDE) == -1) {
@@ -1340,7 +1340,7 @@ var WindowController = class WindowController extends WindowModel {
   }
   scaleToAccommodateChildren() {
     if (!this._children) return;
-    let e;
+    let unused;
     let left = 0;
     let top = 0;
     let right = 0;
@@ -1758,7 +1758,7 @@ var WindowController = class WindowController extends WindowModel {
   }
   groupChildrenUnderPoint(point, windows) {
     if (this._visible) {
-      let r;
+      let unused;
       if (
         point.x >= this._x &&
         point.x < this._x + this._modelWidth &&
@@ -1780,7 +1780,7 @@ var WindowController = class WindowController extends WindowModel {
   }
   groupParameterFilteredChildrenUnderPoint(point, windows, paramFilter = 0) {
     if (this._visible) {
-      let a;
+      let unused;
       if (
         point.x >= this._x &&
         point.x < this._x + this._modelWidth &&
@@ -2020,7 +2020,7 @@ var WindowController = class WindowController extends WindowModel {
   }
   groupChildrenWithID(id, windows, depth = 0) {
     if (!this._children) return 0;
-    let a;
+    let unused;
     let count = 0;
     for (let child of this._children) {
       if (child.id == id) {
@@ -2036,7 +2036,7 @@ var WindowController = class WindowController extends WindowModel {
   }
   groupChildrenWithTag(tag, windows, depth = 0) {
     if (!this._children) return 0;
-    let a;
+    let unused;
     let count = 0;
     for (let child of this._children) {
       if ((child.tags ?? []).indexOf(tag) > -1) {
@@ -2060,7 +2060,7 @@ var WindowController = class WindowController extends WindowModel {
   }
   requiresOwnGraphicContext() {
     if (this.testParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT)) {
-      let e;
+      let unused;
       if (this._children) {
         for (let child of this._children) if (this.toWindowController(child)?.requiresOwnGraphicContext()) return true;
       }

@@ -11,8 +11,8 @@ var VariableLeaderboardConfigCodec = class VariableLeaderboardConfigCodec {
   static MAX_INT_PARAMS_STORAGE_LENGTH = 400;
   static MAX_VARIABLE_IDS_STORAGE_LENGTH = 240;
   static MAX_STRING_PARAM_UTF8_LENGTH = 1e3;
-  static _r1c99d0e75cb82f = 14;
-  static _rea0ca26223c2b4 = 14;
+  static COLUMN_WIDTHS_START_INDEX = 14;
+  static MIN_PUBLISHED_INT_PARAM_COUNT = 14;
   static MIN_TITLE_LENGTH = 1;
   static MAX_TITLE_LENGTH = 50;
   static MAX_DESCRIPTION_LENGTH = 80;
@@ -35,8 +35,8 @@ var VariableLeaderboardConfigCodec = class VariableLeaderboardConfigCodec {
     codec.validateVariableIdTypes(variableIds);
     codec.validateStorageLengths(intParams, variableIds, stringParam);
     if (stringParam.length === 0) return codec.decodeUnpublished();
-    if (intParams.length < codec._rea0ca26223c2b4)
-      throw codec.invalid(`expected at least ${codec._rea0ca26223c2b4} integer parameters`);
+    if (intParams.length < codec.MIN_PUBLISHED_INT_PARAM_COUNT)
+      throw codec.invalid(`expected at least ${codec.MIN_PUBLISHED_INT_PARAM_COUNT} integer parameters`);
     if (variableIds.length < codec.VARIABLE_ID_COUNT)
       throw codec.invalid(`expected at least ${codec.VARIABLE_ID_COUNT} variable IDs`);
     let sortMode = intParams[0];
@@ -50,8 +50,8 @@ var VariableLeaderboardConfigCodec = class VariableLeaderboardConfigCodec {
       codec.validateColumnType(columnType);
       if (columnType === VariableLeaderboardColumnType.UNUSED) throw codec.invalid("active column cannot be unused");
       let width =
-        codec._r1c99d0e75cb82f + i < intParams.length
-          ? intParams[codec._r1c99d0e75cb82f + i]
+        codec.COLUMN_WIDTHS_START_INDEX + i < intParams.length
+          ? intParams[codec.COLUMN_WIDTHS_START_INDEX + i]
           : VariableLeaderboardColumnData.defaultWidth(columnType);
       if (!VariableLeaderboardColumnData.isValidWidth(width)) {
         width = VariableLeaderboardColumnData.defaultWidth(columnType);

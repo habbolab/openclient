@@ -1,7 +1,7 @@
 function generateTextureMatrix(matrix, fillStyle, shape, transform) {
   let textureMatrix = fillStyle.matrix ? matrix.copyFrom(fillStyle.matrix).invert() : matrix.identity();
   if (fillStyle.textureSpace === "local") {
-    let bounds = shape.getBounds(__p_r);
+    let bounds = shape.getBounds(shapeBoundsRectangle);
     if (fillStyle.width) {
       bounds.pad(fillStyle.width);
     }
@@ -24,7 +24,7 @@ function generateTextureMatrix(matrix, fillStyle, shape, transform) {
     let { uvs: texture, orig } = fillStyle.texture;
     textureMatrix.scale(1 / orig.width, 1 / orig.height);
     textureMatrix.prepend(
-      __m_r.set(
+      rotatedTextureUvMatrix.set(
         texture.x1 - texture.x0,
         texture.y1 - texture.y0,
         texture.x3 - texture.x0,
@@ -43,21 +43,21 @@ function generateTextureMatrix(matrix, fillStyle, shape, transform) {
     style.update();
   }
   if (transform) {
-    textureMatrix.append(__h_r.copyFrom(transform).invert());
+    textureMatrix.append(transformInverseMatrix.copyFrom(transform).invert());
   }
   return textureMatrix;
 }
-var __h_r;
-var __p_r;
-var __m_r;
+var transformInverseMatrix;
+var shapeBoundsRectangle;
+var rotatedTextureUvMatrix;
 var initGenerateTextureMatrix = __esm(() => {
   "use strict";
 
   initMatrix();
   initRectangle();
   initFillGradient();
-  __h_r = new Matrix();
-  __p_r = new Rectangle();
-  __m_r = new Matrix();
+  transformInverseMatrix = new Matrix();
+  shapeBoundsRectangle = new Rectangle();
+  rotatedTextureUvMatrix = new Matrix();
   __name(generateTextureMatrix, "generateTextureMatrix");
 });

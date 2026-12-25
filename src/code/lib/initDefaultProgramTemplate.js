@@ -1,7 +1,7 @@
 var vertexGpuTemplate;
 var fragmentGpuTemplate;
 var vertexGlTemplate;
-var ___Ye;
+var fragmentGlTemplate;
 var initDefaultProgramTemplate = __esm(() => {
   "use strict";
 
@@ -111,7 +111,7 @@ var initDefaultProgramTemplate = __esm(() => {
         {{end}}
     }
 `;
-  ___Ye = `
+  fragmentGlTemplate = `
 
     in vec4 vColor;
     in vec2 vUV;

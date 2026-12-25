@@ -5,7 +5,7 @@ var FurnitureVisualization = class FurnitureVisualization extends RoomObjectSpri
   static Z_MULTIPLIER = new FlashColorMatrixFilter([
     0.92, 0, 0, 0, 80, 0, 0.92, 0, 0, 80, 0, 0, 0.92, 0, 80, 0, 0, 0, 0.92, 0,
   ]);
-  static _rebe909a74c4d45 = Math.sqrt(0.5);
+  static RELATIVE_DEPTH_MULTIPLIER = Math.sqrt(0.5);
   static UPDATE_INTERVAL_MS = 41;
   static VARIABLE_FX_SPRITE_TAG = "variable_fx";
   static VARIABLE_FX_ASSET_NAME = "variable_fx_stack";
@@ -254,7 +254,7 @@ var FurnitureVisualization = class FurnitureVisualization extends RoomObjectSpri
           if (this._lookThrough) {
             sprite.alpha = Math.trunc(sprite.alpha * 0.2);
           }
-          sprite.relativeDepth = depth * FurnitureVisualization._rebe909a74c4d45;
+          sprite.relativeDepth = depth * FurnitureVisualization.RELATIVE_DEPTH_MULTIPLIER;
           sprite.assetName = asset.assetName;
           sprite.libraryAssetName = this.getLibraryAssetNameForSprite(asset, sprite);
           sprite.assetPosture = this.getPostureForAssetFile(scale, asset.libraryAssetName) ?? "";

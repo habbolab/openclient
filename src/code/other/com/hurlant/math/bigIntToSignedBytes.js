@@ -14,4 +14,4 @@ function bigIntToSignedBytes(value) {
   return Uint8Array.from(twosComplement);
 }
 __name(bigIntToSignedBytes, "bigIntToSignedBytes");
-bigIntSetFunctionName(bigIntToSignedBytes, "bigIntToSignedBytes");
+__name(bigIntToSignedBytes, "bigIntToSignedBytes");

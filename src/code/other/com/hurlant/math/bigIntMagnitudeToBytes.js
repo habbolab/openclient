@@ -10,4 +10,4 @@ function bigIntMagnitudeToBytes(value, minLength = 0) {
   return Uint8Array.from(bytes);
 }
 __name(bigIntMagnitudeToBytes, "bigIntMagnitudeToBytes");
-bigIntSetFunctionName(bigIntMagnitudeToBytes, "bigIntMagnitudeToBytes");
+__name(bigIntMagnitudeToBytes, "bigIntMagnitudeToBytes");

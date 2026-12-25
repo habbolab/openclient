@@ -3,15 +3,15 @@ var UpdateRoomThumbnailMessageComposer = class {
     __name(this, "UpdateRoomThumbnailMessageComposer");
   }
   _data = [];
-  constructor(e, t, r, a) {
-    this._data.push(e);
-    this._data.push(t);
-    this._data.push(r);
-    this._data.push(a);
+  constructor(flatId, backgroundImageId, frontImageId, objectCount) {
+    this._data.push(flatId);
+    this._data.push(backgroundImageId);
+    this._data.push(frontImageId);
+    this._data.push(objectCount);
   }
-  addObj(e, t) {
-    this._data.push(e);
-    this._data.push(t);
+  addObj(position, imageId) {
+    this._data.push(position);
+    this._data.push(imageId);
   }
   get disposed() {
     return false;

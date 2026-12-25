@@ -140,7 +140,7 @@ function fontToSfntTable(font) {
   };
   fontMetrics.ascender = font.ascender;
   fontMetrics.descender = font.descender;
-  var headTable = ___tr.make({
+  var headTable = headTableCodec.make({
     flags: 3,
     unitsPerEm: font.unitsPerEm,
     xMin: fontMetrics.xMin,

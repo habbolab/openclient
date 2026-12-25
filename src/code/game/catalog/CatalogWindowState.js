@@ -11,7 +11,7 @@ var CatalogWindowState = class {
   catalogNavigator = null;
   _requestedPage;
   lastPageRequestId = -1;
-  _rdaeb5ced385e2f = false;
+  isSearchRefreshPending = false;
   dispose() {
     this.catalogViewer?.dispose();
     this.catalogViewer = null;
@@ -22,6 +22,6 @@ var CatalogWindowState = class {
     this._requestedPage = null;
     this.catalogType = null;
     this.lastPageRequestId = -1;
-    this._rdaeb5ced385e2f = false;
+    this.isSearchRefreshPending = false;
   }
 };

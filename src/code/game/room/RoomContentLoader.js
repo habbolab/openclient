@@ -675,7 +675,7 @@ var RoomContentLoader = class RoomContentLoader {
     let roomObjectAlias = this.getRoomObjectAlias(contentType);
     return assetLibrary.hasAsset(`${roomObjectAlias}${suffix}`);
   }
-  addGraphicAsset(type, assetName, bitmapData, replace, s = true) {
+  addGraphicAsset(type, assetName, bitmapData, replace, unused = true) {
     return this.getGraphicAssetCollection(type)?.addAsset(assetName, bitmapData, replace, 0, 0, false, false) ?? false;
   }
   createGraphicAssetCollection(type, assetLibraryCollection) {

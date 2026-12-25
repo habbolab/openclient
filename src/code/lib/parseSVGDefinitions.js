@@ -33,7 +33,7 @@ function parseGradientColorStops(element) {
   for (let index = 0; index < element.children.length; index++) {
     let stopElement = element.children[index];
     let offset = parseGradientCoordinate(stopElement, "offset", 0);
-    let color = ___a.shared.setValue(stopElement.getAttribute("stop-color")).toNumber();
+    let color = ColorClass.shared.setValue(stopElement.getAttribute("stop-color")).toNumber();
     colorStops.push({ offset, color });
   }
   return colorStops;

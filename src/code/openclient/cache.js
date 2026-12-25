@@ -58,7 +58,10 @@ var ocAssetCache = (() => {
       request.onerror = () => failed(request.error);
     });
   const budget = async () => {
-    const quota = await globalThis.navigator?.storage?.estimate?.().then((estimate) => estimate.quota, () => 0);
+    const quota = await globalThis.navigator?.storage?.estimate?.().then(
+      (estimate) => estimate.quota,
+      () => 0,
+    );
     return quota ? Math.min(BUDGET, quota / 2) : BUDGET;
   };
   const bundle = (url) => url.href.startsWith(BUNDLES) && url.pathname.endsWith(".hab");
@@ -91,7 +94,11 @@ var ocAssetCache = (() => {
       if (!db) return;
       const look = db.transaction([STORE, INDEX]);
       const index = look.objectStore(INDEX);
-      const [keys, notes, stored] = await Promise.all([settle(index.getAllKeys()), settle(index.getAll()), settle(look.objectStore(STORE).getAllKeys())]);
+      const [keys, notes, stored] = await Promise.all([
+        settle(index.getAllKeys()),
+        settle(index.getAll()),
+        settle(look.objectStore(STORE).getAllKeys()),
+      ]);
       const now = Date.now();
       const kept = [];
       const gone = [];
@@ -128,8 +135,14 @@ var ocAssetCache = (() => {
     if (!db) return null;
     try {
       const look = db.transaction([STORE, INDEX]);
-      const [entry, note] = await Promise.all([settle(look.objectStore(STORE).get(key)), settle(look.objectStore(INDEX).get(key))]);
-      if (entry && note && Date.now() - note.used > TOUCH) db.transaction(INDEX, "readwrite").objectStore(INDEX).put({ ...note, used: Date.now() }, key);
+      const [entry, note] = await Promise.all([
+        settle(look.objectStore(STORE).get(key)),
+        settle(look.objectStore(INDEX).get(key)),
+      ]);
+      if (entry && note && Date.now() - note.used > TOUCH)
+        db.transaction(INDEX, "readwrite")
+          .objectStore(INDEX)
+          .put({ ...note, used: Date.now() }, key);
       return entry && note ? entry : null;
     } catch {
       return null;
@@ -158,7 +171,11 @@ var ocAssetCache = (() => {
     if (fresh(entry, keep)) return entry;
     const response = await next(address, init);
     if (!response.ok) return response;
-    const loaded = { body: await response.arrayBuffer(), type: response.headers.get("content-type") ?? "", time: Date.now() };
+    const loaded = {
+      body: await response.arrayBuffer(),
+      type: response.headers.get("content-type") ?? "",
+      time: Date.now(),
+    };
     if (!loaded.type.includes("text/html")) write(key, loaded);
     return loaded;
   };
@@ -172,11 +189,16 @@ var ocAssetCache = (() => {
         });
   ocFetch.add("cache", async (input, init, next) => {
     const byAddress = typeof input == "string" || input instanceof URL;
-    const key = byAddress && (!init?.method || init.method === "GET") && !init?.signal?.aborted ? keyOf(String(input)) : null;
+    const key =
+      byAddress && (!init?.method || init.method === "GET") && !init?.signal?.aborted ? keyOf(String(input)) : null;
     const keep = key ? lasting(key) : 0;
     if (!keep) return next(input, init);
     const { signal, ...shared } = init ?? {};
-    if (!pending.has(key)) pending.set(key, load(key, new URL(String(input), location.href).href, keep, shared, next).finally(() => pending.delete(key)));
+    if (!pending.has(key))
+      pending.set(
+        key,
+        load(key, new URL(String(input), location.href).href, keep, shared, next).finally(() => pending.delete(key)),
+      );
     const result = await until(pending.get(key), signal);
     if (result instanceof Response) return result.clone();
     return new Response(result.body, { status: 200, headers: { "content-type": result.type } });

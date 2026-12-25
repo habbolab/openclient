@@ -3,9 +3,9 @@ var GetWeeklyCompetitiveLeaderboardComposer = class {
     __name(this, "GetWeeklyCompetitiveLeaderboardComposer");
   }
   _data = [];
-  constructor(e, t) {
-    this._data.push(e);
-    this._data.push(t);
+  constructor(gameTypeId, unknownArgument) {
+    this._data.push(gameTypeId);
+    this._data.push(unknownArgument);
   }
   getMessageArray() {
     return this._data ?? [];

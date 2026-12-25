@@ -1,6 +1,6 @@
 var GroupBrowserDataServer = class GroupBrowserDataServer {
-  constructor(r96451f97e724c3) {
-    this._r96451f97e724c3 = r96451f97e724c3;
+  constructor(sendMessage) {
+    this._sendMessage = sendMessage;
   }
   static {
     __name(this, "GroupBrowserDataServer");
@@ -9,36 +9,36 @@ var GroupBrowserDataServer = class GroupBrowserDataServer {
   static CHUNK_SIZE = 100;
   static PAGES_PER_CHUNK = GroupBrowserDataServer.CHUNK_SIZE / GroupBrowserDataServer.PAGE_SIZE;
   static CHUNK_REFRESH_INTERVAL_MS = 6e4;
-  static _reb268df2eb24ff = 3;
+  static MAX_CACHED_CHUNKS = 3;
   _disposed = false;
-  _rae61fc3f2e767a = null;
+  _onPage = null;
   _onError = null;
-  _r3a04dac2dd688d = -1;
+  _browseMode = -1;
   _query = "";
   _page = 0;
-  _r8455a8b05fce49 = -1;
-  _rd746775a154dc0 = 0;
+  _totalEntryCount = -1;
+  _lastGroupListRequestId = 0;
   _chunkStates = new Map();
   _requests = new Map();
-  _r39d4d59f7c3b52 = new Set();
-  requestPage(r3a04dac2dd688d, query, page, rae61fc3f2e767a, onError) {
-    if (r3a04dac2dd688d !== this._r3a04dac2dd688d || query !== this._query) {
+  _pendingChunkIndices = new Set();
+  requestPage(browseMode, query, page, onPage, onError) {
+    if (browseMode !== this._browseMode || query !== this._query) {
       this.invalidate();
-      this._r3a04dac2dd688d = r3a04dac2dd688d;
+      this._browseMode = browseMode;
       this._query = query;
     }
     this._page = Math.max(0, page);
-    this._rae61fc3f2e767a = rae61fc3f2e767a;
+    this._onPage = onPage;
     this._onError = onError;
-    let r5523d94431c8a5 = this._r5523d94431c8a5;
-    let chunkState = this._chunkStates.get(r5523d94431c8a5);
+    let currentPageChunkIndex = this.currentPageChunkIndex;
+    let chunkState = this._chunkStates.get(currentPageChunkIndex);
     if (chunkState) {
       this.deliver(chunkState);
     }
     if (!chunkState || this.isStale(chunkState)) {
-      this.synchronizeChunk(r5523d94431c8a5);
+      this.synchronizeChunk(currentPageChunkIndex);
     }
-    this._rc2a987324f3f81();
+    this.prefetchNextChunk();
   }
   onResult(event) {
     let chunkIndex = this._requests.get(event.requestId);
@@ -46,84 +46,83 @@ var GroupBrowserDataServer = class GroupBrowserDataServer {
       this._disposed ||
       chunkIndex == null ||
       (this._requests.delete(event.requestId),
-      this._r39d4d59f7c3b52.delete(chunkIndex),
-      event._r29479b22697430 !== this._r3a04dac2dd688d ||
-        event.normalizedQuery?.toLowerCase() !== this._query.toLowerCase())
+      this._pendingChunkIndices.delete(chunkIndex),
+      event.listType !== this._browseMode || event.normalizedQuery?.toLowerCase() !== this._query.toLowerCase())
     )
       return;
     if (event.resultCode !== 0) {
-      if (chunkIndex === this._r5523d94431c8a5) {
+      if (chunkIndex === this.currentPageChunkIndex) {
         this._onError?.(event.resultCode);
       }
       return;
     }
     if (event.pageSize !== GroupBrowserDataServer.CHUNK_SIZE || !event.entries) return;
-    if (this._r8455a8b05fce49 !== event._r64bc5e13ca9876) {
+    if (this._totalEntryCount !== event.totalResultCount) {
       this._chunkStates.clear();
     }
-    this._r8455a8b05fce49 = event._r64bc5e13ca9876;
-    let chunkState = { entries: event.entries.slice(), _r54cce3d7ba985e: getTimer() };
+    this._totalEntryCount = event.totalResultCount;
+    let chunkState = { entries: event.entries.slice(), loadedAtMs: getTimer() };
     this._chunkStates.set(event.pageIndex, chunkState);
     this._page = Math.min(
       this._page,
-      Math.max(0, Math.ceil(this._r8455a8b05fce49 / GroupBrowserDataServer.PAGE_SIZE) - 1),
+      Math.max(0, Math.ceil(this._totalEntryCount / GroupBrowserDataServer.PAGE_SIZE) - 1),
     );
-    if (event.pageIndex === this._r5523d94431c8a5) {
+    if (event.pageIndex === this.currentPageChunkIndex) {
       this.deliver(chunkState);
     } else {
-      if (!this._chunkStates.has(this._r5523d94431c8a5)) {
-        this.synchronizeChunk(this._r5523d94431c8a5);
+      if (!this._chunkStates.has(this.currentPageChunkIndex)) {
+        this.synchronizeChunk(this.currentPageChunkIndex);
       }
     }
-    this._rc26409102a4bb7();
-    this._rc2a987324f3f81();
+    this.evictFarthestChunk();
+    this.prefetchNextChunk();
   }
   invalidate() {
     this._chunkStates.clear();
     this._requests.clear();
-    this._r39d4d59f7c3b52.clear();
-    this._r8455a8b05fce49 = -1;
-    this._rae61fc3f2e767a = null;
+    this._pendingChunkIndices.clear();
+    this._totalEntryCount = -1;
+    this._onPage = null;
     this._onError = null;
   }
-  get _r5523d94431c8a5() {
+  get currentPageChunkIndex() {
     return Math.trunc(this._page / GroupBrowserDataServer.PAGES_PER_CHUNK);
   }
   deliver(chunkState) {
     let offset = (this._page % GroupBrowserDataServer.PAGES_PER_CHUNK) * GroupBrowserDataServer.PAGE_SIZE;
-    this._rae61fc3f2e767a?.(
+    this._onPage?.(
       chunkState.entries.slice(offset, offset + GroupBrowserDataServer.PAGE_SIZE),
       this._page,
-      this._r8455a8b05fce49,
+      this._totalEntryCount,
     );
   }
   synchronizeChunk(chunkIndex) {
     if (
-      this._r39d4d59f7c3b52.has(chunkIndex) ||
-      (this._r8455a8b05fce49 >= 0 &&
+      this._pendingChunkIndices.has(chunkIndex) ||
+      (this._totalEntryCount >= 0 &&
         chunkIndex > 0 &&
-        chunkIndex * GroupBrowserDataServer.CHUNK_SIZE >= this._r8455a8b05fce49)
+        chunkIndex * GroupBrowserDataServer.CHUNK_SIZE >= this._totalEntryCount)
     )
       return;
-    let requestId = ++this._rd746775a154dc0;
+    let requestId = ++this._lastGroupListRequestId;
     this._requests.set(requestId, chunkIndex);
-    this._r39d4d59f7c3b52.add(chunkIndex);
-    this._r96451f97e724c3?.(
+    this._pendingChunkIndices.add(chunkIndex);
+    this._sendMessage?.(
       new SearchGroupsMessageComposer(
         requestId,
-        this._r3a04dac2dd688d,
+        this._browseMode,
         chunkIndex,
         GroupBrowserDataServer.CHUNK_SIZE,
         this._query,
       ),
     );
   }
-  _rc2a987324f3f81() {
-    let nextChunkIndex = this._r5523d94431c8a5 + 1;
+  prefetchNextChunk() {
+    let nextChunkIndex = this.currentPageChunkIndex + 1;
     if (
       nextChunkIndex * GroupBrowserDataServer.PAGES_PER_CHUNK - 1 - this._page > 1 ||
-      this._r8455a8b05fce49 < 0 ||
-      nextChunkIndex * GroupBrowserDataServer.CHUNK_SIZE >= this._r8455a8b05fce49
+      this._totalEntryCount < 0 ||
+      nextChunkIndex * GroupBrowserDataServer.CHUNK_SIZE >= this._totalEntryCount
     )
       return;
     let chunkState = this._chunkStates.get(nextChunkIndex);
@@ -132,14 +131,14 @@ var GroupBrowserDataServer = class GroupBrowserDataServer {
     }
   }
   isStale(chunkState) {
-    return getTimer() - chunkState._r54cce3d7ba985e > GroupBrowserDataServer.CHUNK_REFRESH_INTERVAL_MS;
+    return getTimer() - chunkState.loadedAtMs > GroupBrowserDataServer.CHUNK_REFRESH_INTERVAL_MS;
   }
-  _rc26409102a4bb7() {
-    if (this._chunkStates.size <= GroupBrowserDataServer._reb268df2eb24ff) return;
+  evictFarthestChunk() {
+    if (this._chunkStates.size <= GroupBrowserDataServer.MAX_CACHED_CHUNKS) return;
     let farthestChunkIndex = -1;
     let farthestDistance = -1;
     for (let chunkIndex of this._chunkStates.keys()) {
-      let distance = Math.abs(chunkIndex - this._r5523d94431c8a5);
+      let distance = Math.abs(chunkIndex - this.currentPageChunkIndex);
       if (distance > farthestDistance) {
         farthestDistance = distance;
         farthestChunkIndex = chunkIndex;
@@ -150,7 +149,7 @@ var GroupBrowserDataServer = class GroupBrowserDataServer {
   dispose() {
     if (!this._disposed) {
       this.invalidate();
-      this._r96451f97e724c3 = null;
+      this._sendMessage = null;
       this._disposed = true;
     }
   }

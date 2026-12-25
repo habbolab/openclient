@@ -7,7 +7,7 @@ var MeMenuSoundSettingsView = class {
   _uiVolumeItem = null;
   _furniVolumeItem = null;
   _traxVolumeItem = null;
-  _r714fe698403c5a = null;
+  _wiredVolumeItem = null;
   _soundsOffIconColor = null;
   _soundsOffIconWhite = null;
   _soundsOnIconColor = null;
@@ -15,13 +15,13 @@ var MeMenuSoundSettingsView = class {
   _genericVolume = 1;
   _furniVolume = 1;
   _traxVolume = 1;
-  _rdc9f11e338ebd1 = 1;
+  _masterVolume = 1;
   init(widget, windowName) {
     this._widget = widget;
     this.createWindow(windowName);
   }
   dispose() {
-    this.saveVolume(this._genericVolume, this._furniVolume, this._traxVolume, this._rdc9f11e338ebd1);
+    this.saveVolume(this._genericVolume, this._furniVolume, this._traxVolume, this._masterVolume);
     this._widget = null;
     this._window?.dispose();
     this._window = null;
@@ -30,9 +30,9 @@ var MeMenuSoundSettingsView = class {
     this._furniVolumeItem?.dispose();
     this._furniVolumeItem = null;
     this._traxVolumeItem?.dispose();
-    this._r714fe698403c5a?.dispose();
+    this._wiredVolumeItem?.dispose();
     this._traxVolumeItem = null;
-    this._r714fe698403c5a = null;
+    this._wiredVolumeItem = null;
     this._soundsOffIconColor?.dispose();
     this._soundsOffIconColor = null;
     this._soundsOffIconWhite?.dispose();
@@ -54,7 +54,7 @@ var MeMenuSoundSettingsView = class {
   get traxVolumeContainer() {
     return this._window?.findChildByName("trax_volume_container");
   }
-  get _rf0c158c862ece2() {
+  get wiredVolumeContainer() {
     return this._window?.findChildByName("wired_volume_container");
   }
   get widget() {
@@ -76,11 +76,11 @@ var MeMenuSoundSettingsView = class {
     this._genericVolume = roomWidgetSettingsUpdateEvent.uiVolume;
     this._furniVolume = roomWidgetSettingsUpdateEvent.furniVolume;
     this._traxVolume = roomWidgetSettingsUpdateEvent.traxVolume;
-    this._rdc9f11e338ebd1 = roomWidgetSettingsUpdateEvent._r9d1c425126fae4;
+    this._masterVolume = roomWidgetSettingsUpdateEvent.masterVolume;
     this._uiVolumeItem?.setValue(this._genericVolume);
     this._furniVolumeItem?.setValue(this._furniVolume);
     this._traxVolumeItem?.setValue(this._traxVolume);
-    this._r714fe698403c5a?.setValue(this._rdc9f11e338ebd1);
+    this._wiredVolumeItem?.setValue(this._masterVolume);
   }
   saveVolume(uiVolume, furniVolume, traxVolume, extraVolume, store = true) {
     let roomWidgetStoreSettingsMessage = new RoomWidgetStoreSettingsMessage(
@@ -89,7 +89,7 @@ var MeMenuSoundSettingsView = class {
     roomWidgetStoreSettingsMessage.genericVolume = uiVolume !== -1 ? uiVolume : this._genericVolume;
     roomWidgetStoreSettingsMessage.furniVolume = furniVolume !== -1 ? furniVolume : this._furniVolume;
     roomWidgetStoreSettingsMessage.traxVolume = traxVolume !== -1 ? traxVolume : this._traxVolume;
-    roomWidgetStoreSettingsMessage._r9d1c425126fae4 = extraVolume !== -1 ? extraVolume : this._rdc9f11e338ebd1;
+    roomWidgetStoreSettingsMessage.masterVolume = extraVolume !== -1 ? extraVolume : this._masterVolume;
     this._widget?.messageListener?.processWidgetMessage(roomWidgetStoreSettingsMessage);
   }
   updateUnseenItemCount(elementType, count) {}
@@ -121,10 +121,10 @@ var MeMenuSoundSettingsView = class {
       MeMenuSoundSettingsItem.TYPE_TRAX_VOLUME,
       this.traxVolumeContainer,
     );
-    this._r714fe698403c5a = new MeMenuSoundSettingsItem(
+    this._wiredVolumeItem = new MeMenuSoundSettingsItem(
       this,
-      MeMenuSoundSettingsItem._r8fb193e054d9b3,
-      this._rf0c158c862ece2,
+      MeMenuSoundSettingsItem.TYPE_WIRED_VOLUME,
+      this.wiredVolumeContainer,
     );
     this._widget?.messageListener?.processWidgetMessage(
       new RoomWidgetGetSettingsMessage(RoomWidgetGetSettingsMessage.GET_SETTINGS),

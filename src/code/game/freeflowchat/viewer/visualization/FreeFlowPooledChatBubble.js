@@ -28,7 +28,7 @@ var FreeFlowPooledChatBubble = class FreeFlowPooledChatBubble extends FlashSprit
   _croppedFaceBitmapData = null;
   _face;
   _faceBitmapData = null;
-  _r9cfcf9d9164f78 = new SpeechVisibilityIndicator();
+  _speechVisibilityIndicator = new SpeechVisibilityIndicator();
   _textField;
   _style = null;
   _clipMask;
@@ -212,9 +212,9 @@ var FreeFlowPooledChatBubble = class FreeFlowPooledChatBubble extends FlashSprit
     this._textField.x = this._style.textFieldMargins.x;
     this._textField.y = this._style.textFieldMargins.y;
     this.addChild(this._textField);
-    this._r9cfcf9d9164f78.initialize(this._component.assets, this._chatItem._re501caddaed1ec);
-    if (this._r9cfcf9d9164f78.bitmapData != null) {
-      this.addChild(this._r9cfcf9d9164f78);
+    this._speechVisibilityIndicator.initialize(this._component.assets, this._chatItem.speechVisibility);
+    if (this._speechVisibilityIndicator.bitmapData != null) {
+      this.addChild(this._speechVisibilityIndicator);
     }
     if (!this._style.isSystemStyle && this._textField.textHeight > maxHeight) {
       this._clipMask.graphics.clear();
@@ -249,10 +249,10 @@ var FreeFlowPooledChatBubble = class FreeFlowPooledChatBubble extends FlashSprit
   unregister() {
     this.cacheAsBitmap = false;
     this.removeEventListener(FlashMouseEvent.CLICK, this.onBubbleMouseClick);
-    if (this._r9cfcf9d9164f78.parent === this) {
-      this.removeChild(this._r9cfcf9d9164f78);
+    if (this._speechVisibilityIndicator.parent === this) {
+      this.removeChild(this._speechVisibilityIndicator);
     }
-    this._r9cfcf9d9164f78.clear();
+    this._speechVisibilityIndicator.clear();
     if (this._clipMask.parent === this) {
       this.removeChild(this._clipMask);
     }

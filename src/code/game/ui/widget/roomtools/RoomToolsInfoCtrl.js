@@ -98,7 +98,7 @@ var RoomToolsInfoCtrl = class RoomToolsInfoCtrl extends RoomToolsCtrlBase {
       this._windowMotion = null;
     }
   }
-  motionComplete = __name((event) => {
+  motionComplete = __name((unused) => {
     this._windowMotion = null;
     if (this._isCollapsed && this._window != null) {
       this._window.visible = false;

@@ -141,9 +141,9 @@ var ChatBubble = class ChatBubble extends FlashSprite {
     if (this._style.isNotification && this._face?.bitmapData != null) {
       this._face.y = Math.max(1, this.height / 2 - this._face.bitmapData.height / 2);
     }
-    this._r9cfcf9d9164f78.initialize(this._component.assets, this._chatItem._re501caddaed1ec);
-    if (this._r9cfcf9d9164f78.bitmapData != null) {
-      this.addChild(this._r9cfcf9d9164f78);
+    this._speechVisibilityIndicator.initialize(this._component.assets, this._chatItem.speechVisibility);
+    if (this._speechVisibilityIndicator.bitmapData != null) {
+      this.addChild(this._speechVisibilityIndicator);
     }
     if (!this._style.isSystemStyle && this._textField.textHeight > maxHeight) {
       this._clipMask = new FlashSprite();
@@ -177,7 +177,7 @@ var ChatBubble = class ChatBubble extends FlashSprite {
   _emblemBitmap = null;
   _croppedFaceBitmapData = null;
   _face = null;
-  _r9cfcf9d9164f78 = new SpeechVisibilityIndicator();
+  _speechVisibilityIndicator = new SpeechVisibilityIndicator();
   _textField;
   _timeMs = 0;
   _moveStartTime = 0;
@@ -209,10 +209,10 @@ var ChatBubble = class ChatBubble extends FlashSprite {
   dispose() {
     this.removeEventListener(FlashEvent.ADDED_TO_STAGE, this.handleAddedToStage);
     this.removeEventListener(FlashMouseEvent.CLICK, this.onBubbleMouseClick);
-    if (this._r9cfcf9d9164f78.parent === this) {
-      this.removeChild(this._r9cfcf9d9164f78);
+    if (this._speechVisibilityIndicator.parent === this) {
+      this.removeChild(this._speechVisibilityIndicator);
     }
-    this._r9cfcf9d9164f78.clear();
+    this._speechVisibilityIndicator.clear();
     if (this._clipMask?.parent === this) {
       this.removeChild(this._clipMask);
     }
@@ -358,9 +358,9 @@ var ChatBubble = class ChatBubble extends FlashSprite {
     }
   }
   get overlap() {
-    if (this._r9cfcf9d9164f78.bitmapData != null && this._style.overlap != null) {
+    if (this._speechVisibilityIndicator.bitmapData != null && this._style.overlap != null) {
       let overlap = this._style.overlap.clone();
-      overlap.y -= Math.min(0, this._r9cfcf9d9164f78.y);
+      overlap.y -= Math.min(0, this._speechVisibilityIndicator.y);
       return overlap;
     }
     return this._style.overlap;
@@ -370,8 +370,11 @@ var ChatBubble = class ChatBubble extends FlashSprite {
   }
   drawToBitmap(bitmapData) {
     let flashMatrix = new FlashMatrix();
-    if (this._r9cfcf9d9164f78.bitmapData != null) {
-      flashMatrix.translate(-Math.min(0, this._r9cfcf9d9164f78.x), -Math.min(0, this._r9cfcf9d9164f78.y));
+    if (this._speechVisibilityIndicator.bitmapData != null) {
+      flashMatrix.translate(
+        -Math.min(0, this._speechVisibilityIndicator.x),
+        -Math.min(0, this._speechVisibilityIndicator.y),
+      );
     }
     bitmapData.draw(this, flashMatrix);
   }

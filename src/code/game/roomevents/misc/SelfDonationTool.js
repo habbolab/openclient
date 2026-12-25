@@ -5,8 +5,8 @@ var SelfDonationTool = class extends Component {
   _roomEvents;
   _presetManager;
   _view = null;
-  _r017864ed9551ee = null;
-  _r8c30606c3a7b18 = null;
+  _donationPreviewer = null;
+  _donationPreviewerItem = null;
   _previewerDisposed = false;
   constructor(roomEvents, context, flags = 0, assetLibraryCollection = null) {
     super(context, flags, assetLibraryCollection);
@@ -48,14 +48,14 @@ var SelfDonationTool = class extends Component {
       this._view.showTool();
     }
   }
-  _r1414fe8194915c(furniture, t, amount) {
+  donateFurniture(furniture, currency, amount) {
     if (!false) return;
     let floorItemDataByName = this.roomEvents.sessionDataManager?.getFloorItemDataByName(furniture.className);
     if (floorItemDataByName == null) {
       this.roomEvents.windowManager.alert("${selfdonation.fail}", "${wireddonation.missing_furni}", 0, null);
       return;
     }
-    this.onDonate(new ChestItemType(false, floorItemDataByName.id, ""), amount, String(t.code));
+    this.onDonate(new ChestItemType(false, floorItemDataByName.id, ""), amount, String(currency.code));
   }
   onDonate(chestItemType, amount, bodyKey = "") {
     let validationError = this.validate(chestItemType, amount, bodyKey);
@@ -155,9 +155,9 @@ var SelfDonationTool = class extends Component {
     if (!this._previewerDisposed) {
       this._previewerDisposed = true;
       this.context.removeLinkEventTracker(this);
-      this._r017864ed9551ee?.dispose();
-      this._r017864ed9551ee = null;
-      this._r8c30606c3a7b18 = null;
+      this._donationPreviewer?.dispose();
+      this._donationPreviewer = null;
+      this._donationPreviewerItem = null;
       if (this._messageEvents != null)
         for (let messageEvent of this._messageEvents) this.removeMessageEvent(messageEvent);
       this._messageEvents = null;

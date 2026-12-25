@@ -10,8 +10,8 @@ var FlashGraphics = class FlashGraphics {
   _fillActive = false;
   _lineThickness = 0;
   _lineColor = 0;
-  _r52e98c4d8ee3b8 = 0;
-  _ra8d2c4b1f1838d = 0;
+  _penY = 0;
+  _lineStrokeColor = 0;
   _lineAlpha = 1;
   _gradientFills = [];
   constructor(owner) {
@@ -28,8 +28,8 @@ var FlashGraphics = class FlashGraphics {
     this._fill = null;
     this._fillActive = false;
     this._lineThickness = 0;
-    this._lineColor = this._r52e98c4d8ee3b8 = 0;
-    this._ra8d2c4b1f1838d = 0;
+    this._lineColor = this._penY = 0;
+    this._lineStrokeColor = 0;
     this._lineAlpha = 1;
   }
   beginFill(color = 0, alpha = 1) {
@@ -134,21 +134,21 @@ var FlashGraphics = class FlashGraphics {
   endFill() {
     this._fillActive = false;
   }
-  lineStyle(lineThickness = 1, ra8d2c4b1f1838d = 0, lineAlpha = 1) {
+  lineStyle(lineThickness = 1, lineStrokeColor = 0, lineAlpha = 1) {
     this._lineThickness = lineThickness;
-    this._ra8d2c4b1f1838d = ra8d2c4b1f1838d;
+    this._lineStrokeColor = lineStrokeColor;
     this._lineAlpha = lineAlpha;
   }
-  moveTo(lineColor, r52e98c4d8ee3b8) {
+  moveTo(lineColor, penY) {
     this._lineColor = lineColor;
-    this._r52e98c4d8ee3b8 = r52e98c4d8ee3b8;
+    this._penY = penY;
   }
   lineTo(x, y) {
     if (this._lineThickness > 0) {
       this._pixiObject
-        .moveTo(this._lineColor, this._r52e98c4d8ee3b8)
+        .moveTo(this._lineColor, this._penY)
         .lineTo(x, y)
-        .stroke({ width: this._lineThickness, color: this._ra8d2c4b1f1838d & 16777215, alpha: this._lineAlpha });
+        .stroke({ width: this._lineThickness, color: this._lineStrokeColor & 16777215, alpha: this._lineAlpha });
     }
     this.moveTo(x, y);
   }
@@ -171,7 +171,7 @@ var FlashGraphics = class FlashGraphics {
     if (this._lineThickness > 0) {
       pixiGraphics.stroke({
         width: this._lineThickness,
-        color: this._ra8d2c4b1f1838d & 16777215,
+        color: this._lineStrokeColor & 16777215,
         alpha: this._lineAlpha,
       });
     }

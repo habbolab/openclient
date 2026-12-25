@@ -12,7 +12,7 @@ var initBackgroundSystem = __esm(() => {
     }
     constructor() {
       this.clearBeforeRender = true;
-      this._backgroundColor = new ___a(0);
+      this._backgroundColor = new ColorClass(0);
       this.color = this._backgroundColor;
       this.alpha = 1;
     }
@@ -27,7 +27,7 @@ var initBackgroundSystem = __esm(() => {
       return this._backgroundColor;
     }
     set color(color) {
-      if (___a.shared.setValue(color).alpha < 1 && this._backgroundColor.alpha === 1) {
+      if (ColorClass.shared.setValue(color).alpha < 1 && this._backgroundColor.alpha === 1) {
         warn(
           "Cannot set a transparent background on an opaque canvas. To enable transparency, set backgroundAlpha < 1 when initializing your Application.",
         );

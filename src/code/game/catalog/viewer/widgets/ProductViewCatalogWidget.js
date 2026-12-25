@@ -307,7 +307,7 @@ var ProductViewCatalogWidget = class ProductViewCatalogWidget extends CatalogWid
         break;
     }
   }, "roomCanvasContainerProcedure");
-  _rdce9acb0854ff8() {
+  refreshName() {
     if (this._productName == null || this._offer == null) return;
     let localizationName = this._offer.localizationName;
     if (this._productName.caption !== localizationName) {

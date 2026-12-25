@@ -4,7 +4,7 @@ var RenamePet = class extends DefaultActionType {
   }
   _petName;
   get code() {
-    return ActionTypeCodes._r8b2995d7064526;
+    return ActionTypeCodes.RENAME_PET;
   }
   readStringParamFromForm() {
     return this._petName.text;

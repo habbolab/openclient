@@ -13,7 +13,7 @@ var MouseWheelEnabler = class {
     }
     this.useRawValues = useRawValues;
   }
-  static handleExternalMouseEvent(e, t) {}
+  static handleExternalMouseEvent(unused, unused2) {}
   static getBrowserInfo() {
     return null;
   }

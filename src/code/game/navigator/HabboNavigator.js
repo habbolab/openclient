@@ -287,7 +287,7 @@ var HabboNavigator = class extends Component {
   goToHomeRoom() {
     return (this._data?.homeRoomId ?? 0) < 1 ? false : (this.goToRoom(this._data?.homeRoomId ?? 0, true), true);
   }
-  send(messageComposer, t = false) {
+  send(messageComposer, unused = false) {
     this._communication?.connection.send(messageComposer);
   }
   getXmlWindow(name, layer = 1) {
@@ -343,7 +343,7 @@ var HabboNavigator = class extends Component {
   getButtonImage(name, suffix = "_png") {
     return this.assets.getAssetByName(`${name}${suffix}`)?.content ?? null;
   }
-  openCatalogClubPage(e) {
+  openCatalogClubPage(unused) {
     this._catalog?.openClubCenter();
   }
   openCatalogRoomAdsPage() {

@@ -2,15 +2,15 @@ var WiredUIConfigurationUI = class WiredUIConfigurationUI extends AbstractUbuntu
   constructor(controller, presetManager, configurationType) {
     super(controller.roomEvents, presetManager);
     this._controller = controller;
-    let s = configurationType === WiredUIConfiguration._r8df93306724445;
-    let isKeyboard = configurationType === WiredUIConfiguration._r83a50c55337c8a;
-    this._editor = s
-      ? presetManager._raf25bfdb91bb35()
+    let isCutscene = configurationType === WiredUIConfiguration.CUTSCENE;
+    let isKeyboard = configurationType === WiredUIConfiguration.KEYBOARD;
+    this._editor = isCutscene
+      ? presetManager.createCutsceneEditorPreset()
       : isKeyboard
-        ? presetManager._re3b775dd25837c()
-        : presetManager._r572ba9af070afc();
+        ? presetManager.createWiredUIKeyboardEditorPreset()
+        : presetManager.createWiredUIDialogEditorPreset();
     let sections = [];
-    if (s) {
+    if (isCutscene) {
       let section = presetManager.createSection("", this._editor);
       section.headerVisible = false;
       sections.push(section);
@@ -47,11 +47,11 @@ var WiredUIConfigurationUI = class WiredUIConfigurationUI extends AbstractUbuntu
       );
     }
     sections.push(this.footerPreset);
-    let frameWidth = s ? 580 : isKeyboard ? 460 : 400;
+    let frameWidth = isCutscene ? 580 : isKeyboard ? 460 : 400;
     let scrollParams = null;
-    if (isKeyboard || s) {
+    if (isKeyboard || isCutscene) {
       let desktop = this.roomEvents.windowManager.getDesktop(1);
-      scrollParams = new ListScrollParams(false, 0, Math.max(160, desktop.height - 80), s, true);
+      scrollParams = new ListScrollParams(false, 0, Math.max(160, desktop.height - 80), isCutscene, true);
       frameWidth = Math.min(frameWidth, desktop.width - 24);
     }
     this.framePreset = presetManager.createFramePreset(
@@ -69,7 +69,7 @@ var WiredUIConfigurationUI = class WiredUIConfigurationUI extends AbstractUbuntu
   static {
     __name(this, "WiredUIConfigurationUI");
   }
-  static _r53c2880b288b55 = null;
+  static _lastWindowPosition = null;
   _editor;
   _suggestionCount = null;
   show(data) {
@@ -77,20 +77,20 @@ var WiredUIConfigurationUI = class WiredUIConfigurationUI extends AbstractUbuntu
     if (this._suggestionCount) {
       this._suggestionCount.text = data.uniqueGroupOverrideId;
     }
-    this._ra8c01ae4cfbf61();
+    this.updateWritePermission();
     this.showFrame();
-    if (WiredUIConfigurationUI._r53c2880b288b55) {
-      this.window.position = WiredUIConfigurationUI._r53c2880b288b55;
+    if (WiredUIConfigurationUI._lastWindowPosition) {
+      this.window.position = WiredUIConfigurationUI._lastWindowPosition;
     }
   }
-  _ra319a1625a25c6(furniId) {
-    let configuration = this._editor._ra319a1625a25c6();
+  getWiredConfiguration(furniId) {
+    let configuration = this._editor.getWiredConfiguration();
     configuration.furniId = furniId;
     configuration.uniqueGroupOverrideId = this._suggestionCount?.text ?? "";
     return configuration;
   }
-  onSaveClicked = __name(() => this._controller._r478dc4290f7fa6(), "onSaveClicked");
-  _ra8c01ae4cfbf61() {
+  onSaveClicked = __name(() => this._controller.saveConfiguration(), "onSaveClicked");
+  updateWritePermission() {
     let hasWritePermission = this.roomEvents.wiredMenu.hasWritePermission;
     this.footerPreset.saveButtonDisabled = !hasWritePermission;
     this._editor.editable = hasWritePermission;
@@ -99,9 +99,9 @@ var WiredUIConfigurationUI = class WiredUIConfigurationUI extends AbstractUbuntu
     }
   }
   hide() {
-    this._editor._r127b7a1179c91c(false);
+    this._editor.finishEditing(false);
     if (this.isShowing()) {
-      WiredUIConfigurationUI._r53c2880b288b55 = this.window.position;
+      WiredUIConfigurationUI._lastWindowPosition = this.window.position;
     }
     super.hide();
   }

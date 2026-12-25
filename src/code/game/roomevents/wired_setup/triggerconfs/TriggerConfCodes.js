@@ -31,9 +31,9 @@ var TriggerConfCodes = class {
   static INITIALIZATION = 28;
   static RECEIVE_LINK_MESSAGE = 29;
   static RECEIVE_LINK_DATAFRAME = 30;
-  static _r97b86c4aab8ee3 = 34;
-  static _raaf232e06112c0 = 32;
-  static _r81d19b802b7825 = 33;
-  static _r5b52bd8192bb1a = 35;
-  static _rbd65e04ca5258f = 31;
+  static CINEMATIC_SKIPPED = 34;
+  static UI_CLOSED = 32;
+  static RECEIVE_UI_INPUT = 33;
+  static USER_CLICKS_CONTEXT_MENU = 35;
+  static GROUP_MEMBERSHIP_CHANGE = 31;
 };

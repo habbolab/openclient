@@ -31,20 +31,20 @@ var MarketplaceView = class MarketplaceView {
       this._roomEngine = null;
       this._localization = null;
       this._inventoryComponent = null;
-      this._r96d92c9a324430();
+      this.closeBuyTokensWindow();
       this._disposed = true;
     }
   }
   showBuyTokens() {
     this._confirmWindow?.bringToFront();
   }
-  _r96d92c9a324430() {
+  closeBuyTokensWindow() {
     let confirmWindow = this._confirmWindow;
     this._confirmWindow = null;
     confirmWindow?.dispose();
     this.disposeView();
   }
-  _r89fe87adf7598a(price, tokenCount) {
+  showBuyTokensWindow(price, tokenCount) {
     this._localization?.registerParameter("inventory.marketplace.buy_tokens.info", "price", String(price));
     this._localization?.registerParameter("inventory.marketplace.buy_tokens.info", "count", String(tokenCount));
     this._localization?.registerParameter("inventory.marketplace.buy_tokens.info", "free", String(tokenCount - 1));

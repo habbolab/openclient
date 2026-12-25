@@ -374,12 +374,12 @@ var HabboHelp = class HabboHelp extends Component {
         ? (this._windowManager?.alert("${generic.alert.title}", "${help.cfh.error.notopic}", 0, null), false)
         : (this._callForHelpManager.reportPhoto(extraDataId, topicId, roomId, reportedUserId, roomObjectId), true);
   }
-  reportSelfie(extraDataId, message, r, a, s) {
+  reportSelfie(extraDataId, message, topicId, roomId, reportedUserId) {
     return this._callForHelpManager == null
       ? false
       : message.length < this.getInteger("help.cfh.length.minimum", 15)
         ? (this._windowManager?.alert("${generic.alert.title}", "${help.cfh.error.msgtooshort}", 0, null), false)
-        : (this._callForHelpManager.reportSelfie(extraDataId, message, r, a, s), true);
+        : (this._callForHelpManager.reportSelfie(extraDataId, message, topicId, roomId, reportedUserId), true);
   }
   showWelcomeScreen(targetIconId, localizationKey, alignment, toolbarWindowId = null) {
     if (this._welcomeScreenController == null || this._welcomeScreenController.disposed) {
@@ -442,7 +442,7 @@ var HabboHelp = class HabboHelp extends Component {
       this.sendMessage(removeFriendMessageComposer);
     }
   }
-  requestSanctionInfo(e) {
+  requestSanctionInfo(unused) {
     this.sendMessage(new GetMySanctionStatusMessageComposer());
   }
   requestReportsStatus() {

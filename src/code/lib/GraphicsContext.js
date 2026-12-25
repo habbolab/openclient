@@ -1,4 +1,4 @@
-var __q_r;
+var graphicsContextHitTestPoint;
 var graphicsContextTempMatrix;
 var GraphicsContext;
 var GraphicsContextExport;
@@ -17,7 +17,7 @@ var initGraphicsContext = __esm(() => {
   initSVGParser();
   initToFillStyle();
   initGetMaxMiterRatio();
-  __q_r = new Point();
+  graphicsContextHitTestPoint = new Point();
   graphicsContextTempMatrix = new Matrix();
   GraphicsContext = class GraphicsContext extends EventEmitter {
     static {
@@ -86,7 +86,7 @@ var initGraphicsContext = __esm(() => {
           dh: dh || texture.frame.height,
           transform: this._transform.clone(),
           alpha: this._fillStyle.alpha,
-          style: tint || tint === 0 ? ___a.shared.setValue(tint).toNumber() : 16777215,
+          style: tint || tint === 0 ? ColorClass.shared.setValue(tint).toNumber() : 16777215,
         },
       });
       this.onUpdate();
@@ -422,7 +422,7 @@ var initGraphicsContext = __esm(() => {
           let shape = shapePrimitives[j].shape;
           if (!style || !shape) continue;
           let transform = shapePrimitives[j].transform;
-          let localPoint = transform ? transform.applyInverse(point, __q_r) : point;
+          let localPoint = transform ? transform.applyInverse(point, graphicsContextHitTestPoint) : point;
           if (instruction.action === "fill") hit = shape.contains(localPoint.x, localPoint.y);
           else {
             let strokeStyle = style;

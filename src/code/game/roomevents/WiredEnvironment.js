@@ -13,7 +13,7 @@ var WiredEnvironment = class WiredEnvironment {
   _events;
   _messageEvents;
   _hasClickUserWired = false;
-  _r99d7d92a62de34 = [];
+  _serverConfirmedInputKeys = [];
   _achievements = [];
   _clickUserOption = WiredEnvironment.CLICK_USER_DEFAULT;
   _clickFurniOption = WiredEnvironment.CLICK_FURNI_DEFAULT;
@@ -45,7 +45,7 @@ var WiredEnvironment = class WiredEnvironment {
     return this._clickFurniOption;
   }
   leaveRoom() {
-    this._r99d7d92a62de34.length = 0;
+    this._serverConfirmedInputKeys.length = 0;
     let clickSettingsIgnored = this._clickSettingsIgnored;
     this.hideClickSettingsIfInactive();
     this._clickSettingsIgnored = false;
@@ -60,11 +60,11 @@ var WiredEnvironment = class WiredEnvironment {
       this.applyClickSettings(this._clickUserOption, this._clickFurniOption);
     }
   }
-  _r34a86366c3aa03(inputKey) {
-    return this._r99d7d92a62de34.includes(inputKey);
+  isInputHandledByServer(inputKey) {
+    return this._serverConfirmedInputKeys.includes(inputKey);
   }
   clear() {
-    this._r99d7d92a62de34.length = 0;
+    this._serverConfirmedInputKeys.length = 0;
     this._hasClickUserWired = false;
   }
   onCommunicationReady() {
@@ -73,7 +73,7 @@ var WiredEnvironment = class WiredEnvironment {
   dispose() {
     if (!this._disposed) {
       this._disposed = true;
-      this._r99d7d92a62de34.length = 0;
+      this._serverConfirmedInputKeys.length = 0;
       this._hasClickUserWired = false;
       this.clearHideClickSettingsTimeout();
       this.unregisterMessageEvents();
@@ -166,8 +166,8 @@ var WiredEnvironment = class WiredEnvironment {
   onWiredEnvironmentEvent = __name((event) => {
     let parser = event.getParser();
     this._hasClickUserWired = parser.hasClickUserWired;
-    this._r99d7d92a62de34 = parser._rc6e41dd9c81a9d ?? [];
-    this._achievements = parser._rc1d7f530634a86 ?? [];
+    this._serverConfirmedInputKeys = parser._allowedInputKeys ?? [];
+    this._achievements = parser.enabledAchievementNames ?? [];
     this._events.events.dispatchEvent?.(
       new WiredAchievementsUpdatedEvent(WiredAchievementsUpdatedEvent.WIRED_ACHIEVEMENTS_UPDATED, this._achievements),
     );

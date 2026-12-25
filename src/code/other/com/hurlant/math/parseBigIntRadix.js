@@ -16,4 +16,4 @@ function parseBigIntRadix(text, radix) {
   return negative ? -result : result;
 }
 __name(parseBigIntRadix, "parseBigIntRadix");
-bigIntSetFunctionName(parseBigIntRadix, "parseBigIntRadix");
+__name(parseBigIntRadix, "parseBigIntRadix");

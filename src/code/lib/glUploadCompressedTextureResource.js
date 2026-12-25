@@ -1,9 +1,9 @@
-var __r_r;
+var compressedTextureFormats;
 var glUploadCompressedTextureResource;
 var initGlUploadCompressedTextureResource = __esm(() => {
   "use strict";
 
-  __r_r = {
+  compressedTextureFormats = {
     "bc1-rgba-unorm": true,
     "bc1-rgba-unorm-srgb": true,
     "bc2-rgba-unorm": true,
@@ -64,7 +64,7 @@ var initGlUploadCompressedTextureResource = __esm(() => {
       gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
       let mipWidth = source.pixelWidth;
       let mipHeight = source.pixelHeight;
-      let isCompressed = !!__r_r[source.format];
+      let isCompressed = !!compressedTextureFormats[source.format];
       for (let mipLevel = 0; mipLevel < source.resource.length; mipLevel++) {
         let mipData = source.resource[mipLevel];
         if (isCompressed) {

@@ -39,7 +39,7 @@ var initCanvasRenderTargetAdaptor = __esm(() => {
       context.setTransform(1, 0, 0, 1, 0, 0);
       context.clearRect(rect.x, rect.y, rect.width, rect.height);
       if (clearColor) {
-        let color = ___a.shared.setValue(clearColor);
+        let color = ColorClass.shared.setValue(clearColor);
         if (color.alpha > 0) {
           context.globalAlpha = color.alpha;
           context.fillStyle = color.toHex();

@@ -13,7 +13,7 @@ var UserDataManager = class UserDataManager {
   set connection(connection) {
     this._connection = connection;
   }
-  _r3cc072a2aaaf13() {
+  resetUserData() {
     this._userDataByType.reset();
     this._userDataByRoomIndex.reset();
   }

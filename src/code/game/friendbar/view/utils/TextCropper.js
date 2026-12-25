@@ -9,7 +9,7 @@ var TextCropper = class {
   constructor() {
     this._textField = new TextField();
     this._textField.autoSize = TextFieldAutoSize.LEFT;
-    this._textField.antiAliasType = ___i.ADVANCED;
+    this._textField.antiAliasType = AntiAliasType.ADVANCED;
     this._textField.gridFitType = GridFitType.PIXEL;
   }
   get disposed() {

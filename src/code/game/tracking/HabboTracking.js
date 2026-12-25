@@ -24,7 +24,7 @@ var HabboTracking = class HabboTracking extends Component {
       ErrorReportStorage.setParameter(HabboErrorVariableEnum.ERROR_VARIABLE_CLIENT_START_TIME, Date.now().toString()),
       ErrorReportStorage.setParameter(HabboErrorVariableEnum.ERROR_VARIABLE_USER_AGENT, userAgent),
       ErrorReportStorage.setParameter(HabboErrorVariableEnum.ERROR_VARIABLE_CAPABILITIES, Capabilities.serverString),
-      ErrorReportStorage.setParameter(HabboErrorVariableEnum.ERROR_VARIABLE_IS_IN_ROOM, String(!1)),
+      ErrorReportStorage.setParameter(HabboErrorVariableEnum.ERROR_VARIABLE_IS_IN_ROOM, String(false)),
       ErrorReportStorage.setParameter(HabboErrorVariableEnum.ERROR_VARIABLE_LAST_VISITED_ROOM, String(0)),
       this.registerUpdateReceiver(this, 1));
   }
@@ -272,8 +272,8 @@ var HabboTracking = class HabboTracking extends Component {
       let connectionEvent = event;
       this.onConnectionEvent(connectionEvent);
       events.removeEventListener?.(connectionEvent.type, connectionListener);
-    }, "_i6e0c1e2fb54b3e");
-    let hotelViewListener = __name((event) => this._rf24c4b042e721a(event), "_i8d5107ad5a7d60");
+    }, "connectionListener");
+    let hotelViewListener = __name((event) => this.onHotelViewLoadEvent(event), "hotelViewListener");
     let eventListeners = [
       [HabboCommunicationEvent.INIT, connectionListener],
       [HabboCommunicationEvent.ESTABLISHED, connectionListener],
@@ -400,7 +400,7 @@ var HabboTracking = class HabboTracking extends Component {
     }
   }
   get _errorDataFlags() {
-    return (this._r8d131c2c1070d0 ??= new Array(HabboTracking.ERROR_DATA_FLAG_COUNT).fill(0));
+    return (this._errorDataFlagValues ??= new Array(HabboTracking.ERROR_DATA_FLAG_COUNT).fill(0));
   }
   setErrorContextFlag(value, index) {
     this._errorDataFlags[index] = value;
@@ -446,7 +446,7 @@ var HabboTracking = class HabboTracking extends Component {
     let match = url.match(/;alias=([^;]+)/);
     return match != null && match.length > 1 ? match[1] : "unknown";
   }
-  _rf24c4b042e721a(event) {
+  onHotelViewLoadEvent(event) {
     switch (event.type) {
       case HabboHotelViewEvent.START_LOAD:
         this.trackLoginStep(HabboLoginTrackingStep.HOTELVIEW_LOAD_START);

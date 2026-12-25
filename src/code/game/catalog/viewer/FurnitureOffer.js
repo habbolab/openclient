@@ -105,8 +105,8 @@ var FurnitureOffer = class FurnitureOffer {
     return "";
   }
   get localizationName() {
-    let r3852e66cb6df46 = this._furniData?._r3852e66cb6df46;
-    if (r3852e66cb6df46 != null) return r3852e66cb6df46;
+    let localizedNameTranslation = this._furniData?.localizedNameTranslation;
+    if (localizedNameTranslation != null) return localizedNameTranslation;
     let productData = this._product?.productData ?? null;
     return productData?.name != null && productData.name.length > 0
       ? productData.name

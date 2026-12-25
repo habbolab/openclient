@@ -25,7 +25,7 @@ function buildContextBatches(context, gpuContext) {
 function addTextureToGeometryData(textureData, batches, geometryData) {
   let points = [];
   let rectangle = shapeBuilders.rectangle;
-  let rect = __g_r;
+  let rect = tempShapeRectangle;
   rect.x = textureData.dx;
   rect.y = textureData.dy;
   rect.width = textureData.dw;
@@ -86,7 +86,7 @@ function addShapePathToGeometryData(shapePath, style, isStroke, batches, geometr
     let uvOffset = uvs.length / 2;
     let texture = style.texture;
     if (texture !== Texture.WHITE) {
-      let textureMatrix = generateTextureMatrix(__v_r, style, shape, transform);
+      let textureMatrix = generateTextureMatrix(tempTextureMatrix, style, shape, transform);
       buildUvs(vertices, 2, attributeOffset, uvs, uvOffset, 2, vertices.length / 2 - attributeOffset, textureMatrix);
     } else buildSimpleUvs(uvs, uvOffset, 2, vertices.length / 2 - attributeOffset);
     let batch = BigPool.get(BatchableGraphics);
@@ -114,8 +114,8 @@ function getHoleArrays(holes) {
   return holeArrays;
 }
 var shapeBuilders;
-var __g_r;
-var __v_r;
+var tempShapeRectangle;
+var tempTextureMatrix;
 var initBuildContextBatches = __esm(() => {
   "use strict";
 
@@ -138,8 +138,8 @@ var initBuildContextBatches = __esm(() => {
   shapeBuilders = {};
   extensions.handleByMap(ExtensionType.ShapeBuilder, shapeBuilders);
   extensions.add(buildRectangle, buildPolygon, buildTriangle, buildCircle, buildEllipse, buildRoundedRectangle);
-  __g_r = new Rectangle();
-  __v_r = new Matrix();
+  tempShapeRectangle = new Rectangle();
+  tempTextureMatrix = new Matrix();
   __name(buildContextBatches, "buildContextBatches");
   __name(addTextureToGeometryData, "addTextureToGeometryData");
   __name(addShapePathToGeometryData, "addShapePathToGeometryData");

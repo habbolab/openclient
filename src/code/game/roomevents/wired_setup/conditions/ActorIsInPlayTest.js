@@ -3,10 +3,10 @@ var ActorIsInPlayTest = class extends DefaultConditionType {
     __name(this, "ActorIsInPlayTest");
   }
   get code() {
-    return ConditionCodes._r51ad4df11f3aee;
+    return ConditionCodes.ACTOR_IS_IN_PLAY_TEST;
   }
   get negativeCode() {
-    return ConditionCodes._r83ba1cda0d3c12;
+    return ConditionCodes.NOT_ACTOR_IS_IN_PLAY_TEST;
   }
   advancedAlwaysVisible() {
     return true;

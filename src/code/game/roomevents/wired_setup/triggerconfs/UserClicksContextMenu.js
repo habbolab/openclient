@@ -6,7 +6,7 @@ var UserClicksContextMenu = class extends DefaultTriggerConf {
   _options = null;
   _selection;
   get code() {
-    return TriggerConfCodes._r5b52bd8192bb1a;
+    return TriggerConfCodes.USER_CLICKS_CONTEXT_MENU;
   }
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;
@@ -38,9 +38,9 @@ var UserClicksContextMenu = class extends DefaultTriggerConf {
     let selectedId = -1;
     if (this._options != null)
       for (let i = 0; i < this._options.ids.length; i++)
-        if (this._options._r8885aa9c66cfa0[i] === (this._type === 1)) {
-          dropdownOptions.push(new ExpandableDropdownOption(this._options.ids[i], this._options._re6c450a244fa1d[i]));
-          if (this._options._re6c450a244fa1d[i] === displayString) {
+        if (this._options.isUserContextList[i] === (this._type === 1)) {
+          dropdownOptions.push(new ExpandableDropdownOption(this._options.ids[i], this._options.displayNames[i]));
+          if (this._options.displayNames[i] === displayString) {
             selectedId = this._options.ids[i];
           }
         }

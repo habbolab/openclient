@@ -27,7 +27,7 @@ function extractAttributesFromGlProgram(program, gl, sortAttributes = false) {
       attributes[attributeNames[i]].location = gl.getAttribLocation(program, attributeNames[i]);
   return attributes;
 }
-var ___Xe = __esm(() => {
+var initExtractAttributesFromGlProgram = __esm(() => {
   "use strict";
 
   initGetAttributeInfoFromFormat();

@@ -46,7 +46,7 @@ var initGenerateProgram = __esm(() => {
   initGlProgramData();
   initCompileShader();
   initBooleanArray();
-  ___Xe();
+  initExtractAttributesFromGlProgram();
   initGetUboData();
   initGetUniformData();
   initLogPrettyShaderError();

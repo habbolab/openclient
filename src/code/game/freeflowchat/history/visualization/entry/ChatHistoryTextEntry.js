@@ -6,7 +6,7 @@ var ChatHistoryTextEntry = class ChatHistoryTextEntry {
   static TEXT_FORMAT_TIMESTAMP = new FlashTextFormat("Ubuntu", 12, 4288716960, false, true);
   _bitmap_;
   _overlap = new FlashRectangle(0, 0, 0, 0);
-  constructor(chatEvent, t, previousBitmap, userName, userColor) {
+  constructor(chatEvent, unused, previousBitmap, userName, userColor) {
     let textField = new TextField();
     textField.defaultTextFormat = ChatHistoryTextEntry.TEXT_FORMAT;
     let isSpeak = chatEvent.chatType === RoomSessionChatEvent.CHAT_TYPE_SPEAK;

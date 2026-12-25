@@ -11,40 +11,40 @@ var PresetManager = class {
     preset.setupPreset(...args);
     return preset;
   }
-  _rb221244412ad14(claimedSourceId, title, onRemove) {
+  createContextMenuConditionPreset(claimedSourceId, title, onRemove) {
     return new ContextMenuConditionPreset(this._roomEvents, this, this.wiredStyle, claimedSourceId, title, onRemove);
   }
-  _r0a4b0c1ec8a3fa(claimedSourceId, title, hint) {
+  createVariablePredicateListPreset(claimedSourceId, title, hint) {
     return new VariablePredicateListPreset(this._roomEvents, this, this.wiredStyle, claimedSourceId, title, hint);
   }
-  _r22a6463506d01a() {
+  createContextMenuRestrictionsPreset() {
     return new ContextMenuRestrictionsPreset(this._roomEvents, this, this.wiredStyle);
   }
-  _r980a8884768755(sourceOptions, callback) {
+  createTraxSampleSection(sourceOptions, callback) {
     return new TraxSampleSection(this._roomEvents, this, this.wiredStyle, sourceOptions, callback);
   }
-  _r708c91cb1b02fe() {
+  createCinematicEffectSettingsPreset() {
     return this.createPreset(CinematicEffectSettingsPreset);
   }
-  _r36f7f842f08afe(targets) {
+  createCinematicSpeechCompletionPreset(targets) {
     return this.createPreset(CinematicSpeechCompletionPreset, targets);
   }
-  _r84d3b6347e8da2(index, onRemove) {
+  createCutsceneOptionRowPreset(index, onRemove) {
     return this.createPreset(CutsceneOptionRowPreset, index, onRemove);
   }
   createVerticalSplitter(onRemove) {
     return this.createPreset(WiredUIInputRowPreset, onRemove);
   }
-  _r2055b99fa9908c() {
+  createWiredUIInputListPreset() {
     return this.createPreset(WiredUIInputListPreset);
   }
-  _r572ba9af070afc() {
+  createWiredUIDialogEditorPreset() {
     return this.createPreset(WiredUIDialogEditorPreset);
   }
-  _re3b775dd25837c() {
+  createWiredUIKeyboardEditorPreset() {
     return this.createPreset(WiredUIKeyboardEditorPreset);
   }
-  _raf25bfdb91bb35() {
+  createCutsceneEditorPreset() {
     return this.createPreset(CutsceneEditorPreset);
   }
   createSplitter() {
@@ -56,7 +56,7 @@ var PresetManager = class {
   createSpacing(vertical, size) {
     return this.createPreset(SpacingPreset, vertical, size);
   }
-  _rbbae383c49b079(height) {
+  createVerticalSplitterPreset(height) {
     return this.createPreset(VerticalSplitterPreset, height);
   }
   createAlignRightWrapper(wrappedPreset) {

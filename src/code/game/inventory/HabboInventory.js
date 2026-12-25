@@ -32,7 +32,7 @@ var HabboInventory = class extends Component {
         [
           {
             type: HabboLocalizationEventType.LANGUAGE_CHANGED,
-            callback: __name(() => this.furniModel?._rf840f3b5244bb4(), "callback"),
+            callback: __name(() => this.furniModel?.refreshLocalizedTexts(), "callback"),
           },
         ],
       ),
@@ -47,12 +47,12 @@ var HabboInventory = class extends Component {
         true,
         [
           {
-            type: SessionDataEvent._rdafd2ce947d42d,
+            type: SessionDataEvent.FURNITURE_NAMES_CHANGED,
             callback: __name(() => this.furniModel?.updateView(), "callback"),
           },
           {
-            type: SessionDataEvent._rff375bf51cf176,
-            callback: __name(() => this.furniModel?._rfb5f839bcb1e5f(), "callback"),
+            type: SessionDataEvent.POSTER_LOCALIZATIONS_LOADED,
+            callback: __name(() => this.furniModel?.updatePosterItems(), "callback"),
           },
         ],
       ),
@@ -524,7 +524,7 @@ var HabboInventory = class extends Component {
           ? this._sessionDataManager.getWallItemData(typeId)
           : null;
   }
-  getFurnitureDataByName(furnitureName, productType, r = 0) {
+  getFurnitureDataByName(furnitureName, productType, unused = 0) {
     return this._sessionDataManager == null
       ? null
       : productType === ProductTypeEnum.PRODUCT_TYPE_STUFF
@@ -941,7 +941,8 @@ var HabboInventory = class extends Component {
         "getFurnitureData",
       ),
       getFurnitureDataByName: __name(
-        (furnitureName, productType, a = 0) => inventory.getFurnitureDataByName(furnitureName, productType, a),
+        (furnitureName, productType, unused = 0) =>
+          inventory.getFurnitureDataByName(furnitureName, productType, unused),
         "getFurnitureDataByName",
       ),
       getBoolean: __name((key) => inventory.getBoolean(key), "getBoolean"),

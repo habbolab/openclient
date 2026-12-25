@@ -14,7 +14,7 @@ var WiredClickUserResponseMessageParser = class {
   parse(wrapper) {
     this._index = wrapper.readInteger();
     this._openMenu = wrapper.readBoolean();
-    this.menu = WiredContextMenuParser._r1dc2661cafc9e2(wrapper);
+    this.menu = WiredContextMenuParser.parseMenuItems(wrapper);
     return true;
   }
   get index() {

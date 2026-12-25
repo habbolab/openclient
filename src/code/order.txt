@@ -291,7 +291,7 @@ lib/GpuShaderSystem.js
 lib/GpuBlendModesToPixi.js
 lib/GpuStateSystem.js
 lib/getTexelRangeRects.js
-lib/initGpuUploadBufferImageResource.js
+lib/gpuUploadBufferImageResource.js
 lib/gpuUploadCompressedTextureResource.js
 lib/createGpuUploadCubeTextureResource.js
 lib/gpuUploadImageResource.js
@@ -325,7 +325,7 @@ lib/GlTexture.js
 lib/glUploadBufferImageResource.js
 lib/glUploadCompressedTextureResource.js
 lib/createGlUploadCubeTextureResource.js
-lib/initGlUploadImageResource.js
+lib/glUploadImageResource.js
 lib/isSafari.js
 lib/glUploadVideoResource.js
 lib/initPixiToGlMaps.js
@@ -511,7 +511,7 @@ lib/tilingBit.js
 lib/TilingSpriteShader.js
 lib/QuadGeometry.js
 lib/setPositions.js
-lib/TilingSpriteGpuData.js
+lib/TilingSpritePipe.js
 lib/TilingSprite.js
 lib/TilingSpriteExport.js
 lib/AbstractText.js
@@ -930,7 +930,6 @@ other/com/hurlant/math/bigIntGcd.js
 other/com/hurlant/math/bigIntExtendedGcd.js
 other/com/hurlant/math/BigInteger.js
 other/com/hurlant/crypto/tls/TLSError.js
-lib/decodeObfuscatedStringB.js
 other/com/hurlant/crypto/rsa/RSAKey.js
 lib/aesJs.js
 other/com/hurlant/util/toByteArray.js
@@ -2221,7 +2220,6 @@ game/communication/messages/parser/room/engine/SlideObjectBundleMessageParser.js
 game/communication/messages/incoming/room/engine/SlideObjectBundleMessageEvent.js
 game/communication/messages/parser/room/engine/SpecialRoomEffectMessageParser.js
 game/communication/messages/incoming/room/engine/SpecialRoomEffectMessageEvent.js
-lib/defineNameProperty.js
 game/communication/messages/parser/room/engine/parseWornCollectibles.js
 game/communication/messages/parser/room/engine/UserChangeMessageParser.js
 game/communication/messages/incoming/room/engine/UserChangeMessageEvent.js
@@ -3811,14 +3809,11 @@ other/runtime/launcher/installAirDesktopHost.js
 other/runtime/launcher/getAirDesktopHost.js
 other/runtime/launcher/getAirApplicationVersion.js
 game/communication/encryption/ArcFour.js
-lib/Jf.js
 game/communication/encryption/DiffieHellman.js
-lib/U7e.js
 game/communication/HabboMessages.js
 game/communication/ApiRequest.js
 game/communication/WebApiRequest.js
 game/communication/HabboWebApiSession.js
-lib/ra.js
 game/communication/HabboCommunicationManager.js
 bootstrap/HabboCommunicationManagerBootstrap.js
 game/communication/login/WebApiLoginProvider.js
@@ -4505,7 +4500,7 @@ game/communication/demo/findPopupXmlAsset.js
 game/communication/demo/encodeUtf8Base64.js
 game/communication/demo/LoginEnvironmentsController.js
 game/communication/demo/findEnvironmentXmlAsset.js
-game/communication/demo/DemoCaptchaView.js
+game/communication/demo/HabboLoginDemoScreen.js
 game/communication/demo/IncomingMessages.js
 game/communication/demo/replaceReasonPlaceholder.js
 game/communication/demo/HabboCommunicationDemo.js
@@ -6385,7 +6380,7 @@ other/runtime/launcher/getLocalStorage.js
 other/runtime/launcher/bytesToBase64.js
 other/runtime/launcher/base64ToBytes.js
 other/runtime/input/cloneStructuredForFileBridge.js
-lib/NGr.js
+lib/textContextMenuCss.js
 unsorted/createTextContextMenu.js
 lib/createBrowserHttpRequestResolver.js
 lib/appLifecyclePath.js

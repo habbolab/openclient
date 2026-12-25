@@ -3,7 +3,7 @@ var WindowPrototypeCache = class {
     __name(this, "WindowPrototypeCache");
   }
   static _cache = new SingleWriteMap();
-  static get(name, type, style, param, s, rectangle, parent, procedure, properties, tags, id) {
+  static get(name, type, style, param, unused, rectangle, parent, procedure, properties, tags, id) {
     let cacheKey = (type << 16) | style;
     let prototype = this._cache.getValue(cacheKey) ?? null;
     return prototype == null || ((prototype = prototype.clone()), prototype == null)
@@ -18,5 +18,5 @@ var WindowPrototypeCache = class {
         (prototype.procedure = procedure),
         prototype);
   }
-  static set(e, t) {}
+  static set(unused, unused2) {}
 };

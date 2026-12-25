@@ -10,7 +10,7 @@ var HabboGroupsManager = class HabboGroupsManager extends Component {
   _hcRequiredWindowCtrl;
   _groupCreatedWindowCtrl;
   _groupRoomInfoCtrl;
-  _rec28d339e57cad;
+  _groupBrowser;
   _badgeLeaderboardController;
   _guildEditorData = null;
   _avatarId = 0;
@@ -26,7 +26,7 @@ var HabboGroupsManager = class HabboGroupsManager extends Component {
     this._hcRequiredWindowCtrl = new HcRequiredWindowCtrl(this);
     this._groupCreatedWindowCtrl = new GroupCreatedWindowCtrl(this);
     this._groupRoomInfoCtrl = new GroupRoomInfoCtrl(this);
-    this._rec28d339e57cad = new HabboGroupBrowser(this, context);
+    this._groupBrowser = new HabboGroupBrowser(this, context);
     this._badgeLeaderboardController = new BadgeLeaderboardController(this, context, 0, assetLibraryCollection);
   }
   get dependencies() {
@@ -125,8 +125,8 @@ var HabboGroupsManager = class HabboGroupsManager extends Component {
       this._groupCreatedWindowCtrl = null;
       this._groupRoomInfoCtrl?.dispose();
       this._groupRoomInfoCtrl = null;
-      this._rec28d339e57cad?.dispose();
-      this._rec28d339e57cad = null;
+      this._groupBrowser?.dispose();
+      this._groupBrowser = null;
       this._badgeLeaderboardController?.dispose();
       this._badgeLeaderboardController = null;
       this._communication = null;
@@ -245,11 +245,11 @@ var HabboGroupsManager = class HabboGroupsManager extends Component {
   get navigator() {
     return this._habboNewNavigator?.legacyNavigator ?? this._navigator;
   }
-  get _ra190b485157f6d() {
-    return this._rec28d339e57cad?._r95e301e53ba056 ?? 0;
+  get unseenGroupInvitationsCount() {
+    return this._groupBrowser?.invitationCount ?? 0;
   }
-  get _rffaf8018ec8d7c() {
-    return this._rec28d339e57cad;
+  get groupBrowser() {
+    return this._groupBrowser;
   }
   get friendlist() {
     return this._friendlist;

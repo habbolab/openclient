@@ -1,4 +1,4 @@
-var ___tr = { parse: parseHeadTable, make: makeHeadTable };
+var headTableCodec = { parse: parseHeadTable, make: makeHeadTable };
 function parseHheaTable(data, start) {
   var hhea = {};
   var parser = new opentypeParse.Parser(data, start);

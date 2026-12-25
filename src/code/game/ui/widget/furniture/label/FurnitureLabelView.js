@@ -10,7 +10,7 @@ var FurnitureLabelView = class FurnitureLabelView {
       xmlFactory(String(widget.assets.getAssetByName("furniture_label_xml").content)),
     );
     if (this.input instanceof TextFieldController) {
-      this.input.textField._r50f488a3218447 = false;
+      this.input.textField._isKeyboardFocusable = false;
     }
     this.input.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, this.onInputChanged);
     this.input.addEventListener(WindowEvent.WINDOW_EVENT_FOCUS, this.onInputFocused);

@@ -4,9 +4,9 @@ var WiredUIConfiguration = class WiredUIConfiguration {
   }
   static NOTIFICATION = 0;
   static WARNING = 1;
-  static _r78cb04ab0b45d7 = 2;
-  static _r83a50c55337c8a = 3;
-  static _r8df93306724445 = 5;
+  static CONFIRMATION = 2;
+  static KEYBOARD = 3;
+  static CUTSCENE = 5;
   furniId = 0;
   type = 0;
   uniqueGroupOverrideId = "";
@@ -31,18 +31,18 @@ var WiredUIConfiguration = class WiredUIConfiguration {
       this.type)
     ) {
       case WiredUIConfiguration.NOTIFICATION:
-      case WiredUIConfiguration._r78cb04ab0b45d7:
+      case WiredUIConfiguration.CONFIRMATION:
       case WiredUIConfiguration.WARNING:
         this.body = wrapper.readString();
         this.primaryButtonLabel = wrapper.readString();
         this.showSecondaryButton =
-          this.type === WiredUIConfiguration._r78cb04ab0b45d7 ||
+          this.type === WiredUIConfiguration.CONFIRMATION ||
           (this.type === WiredUIConfiguration.WARNING && wrapper.readBoolean());
         if (this.showSecondaryButton) {
           this.secondaryButtonLabel = wrapper.readString();
         }
         break;
-      case WiredUIConfiguration._r83a50c55337c8a: {
+      case WiredUIConfiguration.KEYBOARD: {
         this.keys = [];
         let count = wrapper.readInteger();
         for (let i = 0; i < count; i++) this.keys.push(wrapper.readInteger());
@@ -50,7 +50,7 @@ var WiredUIConfiguration = class WiredUIConfiguration {
         this.repeatTriggerWhenPressed = wrapper.readBoolean();
         break;
       }
-      case WiredUIConfiguration._r8df93306724445: {
+      case WiredUIConfiguration.CUTSCENE: {
         this.uiId = wrapper.readString();
         this.options = [];
         let count = wrapper.readInteger();
@@ -66,7 +66,7 @@ var WiredUIConfiguration = class WiredUIConfiguration {
       case WiredUIConfiguration.NOTIFICATION:
         message.push(this.body, this.primaryButtonLabel);
         break;
-      case WiredUIConfiguration._r78cb04ab0b45d7:
+      case WiredUIConfiguration.CONFIRMATION:
         message.push(this.body, this.primaryButtonLabel, this.secondaryButtonLabel);
         break;
       case WiredUIConfiguration.WARNING:
@@ -75,10 +75,10 @@ var WiredUIConfiguration = class WiredUIConfiguration {
           message.push(this.secondaryButtonLabel);
         }
         break;
-      case WiredUIConfiguration._r83a50c55337c8a:
+      case WiredUIConfiguration.KEYBOARD:
         message.push(this.keys.length, ...this.keys, this.bindWasdToArrows, this.repeatTriggerWhenPressed);
         break;
-      case WiredUIConfiguration._r8df93306724445:
+      case WiredUIConfiguration.CUTSCENE:
         message.push(this.uiId, this.options.length);
         for (let option of this.options) message.push(option.id, option.text);
         break;
@@ -91,11 +91,11 @@ var WiredUIConfiguration = class WiredUIConfiguration {
         return "notification";
       case WiredUIConfiguration.WARNING:
         return "warning";
-      case WiredUIConfiguration._r78cb04ab0b45d7:
+      case WiredUIConfiguration.CONFIRMATION:
         return "confirmation";
-      case WiredUIConfiguration._r83a50c55337c8a:
+      case WiredUIConfiguration.KEYBOARD:
         return "keyboard";
-      case WiredUIConfiguration._r8df93306724445:
+      case WiredUIConfiguration.CUTSCENE:
         return "cutscene." + this.uiId;
       default:
         return "";

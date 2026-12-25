@@ -6,12 +6,12 @@ var FurnitureContextMenuWidgetHandler = class FurnitureContextMenuWidgetHandler 
   _disposed = false;
   _container = null;
   _widget = null;
-  _r43c33017e0df21 = new WiredFurniContextMenuMessageEvent((event) => {
+  wiredContextMenuEvent = new WiredFurniContextMenuMessageEvent((event) => {
     if (this.roomSession == null || !(event instanceof WiredFurniContextMenuMessageEvent)) return;
     let parser = event.getParser();
-    this._widget?._r53d831e96ee6d5(parser.id, parser.menu ?? []);
+    this._widget?.showWiredContextMenu(parser.id, parser.menu ?? []);
   });
-  _r02ed271505e6bb(targetId, optionId) {
+  selectWiredContextMenuOption(targetId, optionId) {
     this._connection?.send(new WiredContextMenuOptionSelectedMessageComposer(false, targetId, optionId));
   }
   _connection = null;
@@ -74,9 +74,9 @@ var FurnitureContextMenuWidgetHandler = class FurnitureContextMenuWidgetHandler 
       if (this._connection != null && this._figureSetIdsEvent != null) {
         this._connection.removeMessageEvent(this._figureSetIdsEvent);
       }
-      this._connection?.removeMessageEvent(this._r43c33017e0df21);
+      this._connection?.removeMessageEvent(this.wiredContextMenuEvent);
       this._connection = connection;
-      connection?.addMessageEvent(this._r43c33017e0df21);
+      connection?.addMessageEvent(this.wiredContextMenuEvent);
       if (this._connection != null && this._guildFurniContextMenuInfoEvent == null) {
         this._guildFurniContextMenuInfoEvent = new GuildFurniContextMenuInfoMessageEvent(
           this.onGuildFurniContextMenuInfo,
@@ -110,8 +110,8 @@ var FurnitureContextMenuWidgetHandler = class FurnitureContextMenuWidgetHandler 
       }
       this._guildFurniContextMenuInfoEvent = null;
       this._figureSetIdsEvent = null;
-      this._connection?.removeMessageEvent(this._r43c33017e0df21);
-      this._r43c33017e0df21.dispose();
+      this._connection?.removeMessageEvent(this.wiredContextMenuEvent);
+      this.wiredContextMenuEvent.dispose();
       this._connection = null;
       this._widget = null;
       this.clearPendingPurchasableClothingRequest();
@@ -260,7 +260,7 @@ var FurnitureContextMenuWidgetHandler = class FurnitureContextMenuWidgetHandler 
     if (parser == null) return;
     let roomObject = this.getRoomObject(parser?.objectId ?? -1);
     if (parser != null && roomObject != null) {
-      this._widget._r1ddb8d53b0b3e7(
+      this._widget.showGuildContextMenu(
         roomObject,
         parser.guildId,
         parser.guildName,

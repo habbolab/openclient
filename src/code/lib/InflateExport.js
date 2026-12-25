@@ -10,11 +10,21 @@ var inflateModule = {
   ungzip: ungzipExport,
   constants: inflateConstants,
 };
-var { Deflate: gAi, deflate: _vt, deflateRaw: vAi, gzip: wAi } = deflateModule;
-var { Inflate: uvt, inflate: hvt, inflateRaw: yAi, ungzip: IAi } = inflateModule;
-var pngPakoDeflate = _vt;
-var PngPakoInflate = uvt;
-var pngPakoInflate = hvt;
+var {
+  Deflate: deflateStreamClass,
+  deflate: deflateBuffer,
+  deflateRaw: deflateRawBuffer,
+  gzip: gzipBuffer,
+} = deflateModule;
+var {
+  Inflate: inflateStreamClass,
+  inflate: inflateBuffer,
+  inflateRaw: inflateRawBuffer,
+  ungzip: ungzipBuffer,
+} = inflateModule;
+var pngPakoDeflate = deflateBuffer;
+var PngPakoInflate = inflateStreamClass;
+var pngPakoInflate = inflateBuffer;
 var pngCrcTable = [];
 for (let i = 0; i < 256; i++) {
   let e = i;

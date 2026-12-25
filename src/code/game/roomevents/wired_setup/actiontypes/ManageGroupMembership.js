@@ -1,15 +1,15 @@
 var ManageGroupMembership = class extends DefaultActionType {
-  constructor(r7e25c04da5a2e1) {
+  constructor(isRemoval) {
     super();
-    this._r7e25c04da5a2e1 = r7e25c04da5a2e1;
+    this._isRemoval = isRemoval;
   }
   static {
     __name(this, "ManageGroupMembership");
   }
   _offerGroups;
-  _r946f8100d0389f;
+  _cancelInvitationOption;
   get code() {
-    return this._r7e25c04da5a2e1 ? ActionTypeCodes._r9ade285ded5be3 : ActionTypeCodes._r97897820fef649;
+    return this._isRemoval ? ActionTypeCodes.REMOVE_FROM_GROUP : ActionTypeCodes.INVITE_TO_GROUP;
   }
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;
@@ -17,13 +17,13 @@ var ManageGroupMembership = class extends DefaultActionType {
   buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
     this._offerGroups = presetManager.createDropdown(new DropdownParam("${wiredfurni.params.group.select}"));
     wiredUIBuilder.addElements(presetManager.createSection("${wiredfurni.params.group.owned}", this._offerGroups));
-    if (this._r7e25c04da5a2e1) {
-      this._r946f8100d0389f = presetManager.createCheckboxOption(
+    if (this._isRemoval) {
+      this._cancelInvitationOption = presetManager.createCheckboxOption(
         new CheckboxOptionParam("${wiredfurni.params.group.cancel_invitation}"),
       );
       wiredUIBuilder.addElements(
         presetManager.createPaddedContainerPreset(
-          this._r946f8100d0389f,
+          this._cancelInvitationOption,
           wiredStyle.sectionLeftRightMargin,
           0,
           wiredStyle.sectionLeftRightMargin,
@@ -48,13 +48,13 @@ var ManageGroupMembership = class extends DefaultActionType {
       }
     }
     this._offerGroups.reinit(options, groupFound ? int : 0);
-    if (this._r7e25c04da5a2e1) {
-      this._r946f8100d0389f.selected = event.getBoolean(1);
+    if (this._isRemoval) {
+      this._cancelInvitationOption.selected = event.getBoolean(1);
     }
   }
   readIntParamsFromForm() {
-    return this._r7e25c04da5a2e1
-      ? [this._offerGroups.selectedId, this._r946f8100d0389f.selected ? 1 : 0]
+    return this._isRemoval
+      ? [this._offerGroups.selectedId, this._cancelInvitationOption.selected ? 1 : 0]
       : [this._offerGroups.selectedId];
   }
 };

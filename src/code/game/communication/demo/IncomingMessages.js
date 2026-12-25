@@ -1,8 +1,3 @@
-var demoIncomingMessagesDefineProperty = Object.defineProperty;
-var demoIncomingMessagesSetName = __name(
-  (target, value) => demoIncomingMessagesDefineProperty(target, "name", { value, configurable: true }),
-  "__name",
-);
 var IncomingMessages = class {
   static {
     __name(this, "IncomingMessages");
@@ -26,9 +21,6 @@ var IncomingMessages = class {
     this.addHabboConnectionMessageEvent(new UniqueMachineIDEvent(this.onUniqueMachineId));
     this.addHabboConnectionMessageEvent(new IdentityAccountsEvent(this.onIdentityAccounts));
     this._component?.context.events.addEventListener?.("unload", this.unloading);
-  }
-  static {
-    demoIncomingMessagesSetName(this, "IncomingMessages");
   }
   _keyExchange = null;
   _privateKey = "";
@@ -57,10 +49,10 @@ var IncomingMessages = class {
     this._communication?.addHabboConnectionMessageEvent(messageEvent);
     this._messageEvents.push(messageEvent);
   }
-  unloading = demoIncomingMessagesSetName((event) => {
+  unloading = __name((event) => {
     this._logoutInProgress = true;
   }, "unloading");
-  onInitDiffieHandshake = demoIncomingMessagesSetName((event) => {
+  onInitDiffieHandshake = __name((event) => {
     let connection = event.connection;
     if (connection == null) return;
     let encryptedPrime = new ByteArray();
@@ -117,7 +109,7 @@ var IncomingMessages = class {
       new CompleteDiffieHandshakeMessageComposer(CryptoTools.byteArrayToHexString(encryptedBytes)),
     );
   }, "onInitDiffieHandshake");
-  onCompleteDiffieHandshake = demoIncomingMessagesSetName((event) => {
+  onCompleteDiffieHandshake = __name((event) => {
     let connection = event.connection;
     if (connection == null) return;
     let encryptedKey = new ByteArray();
@@ -145,7 +137,7 @@ var IncomingMessages = class {
     this._component?.dispatchLoginStepEvent(HabboCommunicationEvent.HANDSHAKED);
     this._component?.sendConnectionParameters(connection);
   }, "onCompleteDiffieHandshake");
-  onAuthenticationOK = demoIncomingMessagesSetName((event) => {
+  onAuthenticationOK = __name((event) => {
     let connection = event.connection;
     if (connection != null) {
       this._component?.dispatchLoginStepEvent(HabboCommunicationEvent.AUTHENTICATED);
@@ -159,13 +151,13 @@ var IncomingMessages = class {
       this._authenticated = true;
     }
   }, "onAuthenticationOK");
-  onLoginFailedHotelClosed = demoIncomingMessagesSetName((event) => {
+  onLoginFailedHotelClosed = __name((event) => {
     let parser = ClassUtils.getParserAs(event, LoginFailedHotelClosedMessageParser);
     if (parser != null) {
       this._component?.handleLoginFailedHotelClosedMessage(parser.openHour, parser.openMinute);
     }
   }, "onLoginFailedHotelClosed");
-  onGenericError = demoIncomingMessagesSetName((event) => {
+  onGenericError = __name((event) => {
     switch (event.parser.errorCode) {
       case -3:
         this._component?.alert("${connection.error.id.title}", "${connection.login.error.-3.desc}");
@@ -175,13 +167,13 @@ var IncomingMessages = class {
         break;
     }
   }, "onGenericError");
-  onPing = demoIncomingMessagesSetName((event) => {
+  onPing = __name((event) => {
     event.connection?.send(new PongMessageComposer());
   }, "onPing");
-  onUniqueMachineId = demoIncomingMessagesSetName((event) => {
+  onUniqueMachineId = __name((event) => {
     CommunicationUtils.writeSOLProperty(CommunicationUtils.SOL_PROPERTY_MACHINE_ID, event.machineID);
   }, "onUniqueMachineId");
-  onIdentityAccounts = demoIncomingMessagesSetName((event) => {
+  onIdentityAccounts = __name((event) => {
     let avatars = [];
     let accounts = event.getParser().accounts ?? new Map();
     for (let [accountId, accountName] of accounts.entries()) {
@@ -192,13 +184,13 @@ var IncomingMessages = class {
     }
     this._component?.onUserList(avatars);
   }, "onIdentityAccounts");
-  onErrorReport = demoIncomingMessagesSetName((event) => {
+  onErrorReport = __name((event) => {
     let parser = ClassUtils.getParserAs(event, ErrorReportMessageParser);
     if (parser != null) {
       this._component?.handleErrorMessage(parser.errorCode, parser.messageId);
     }
   }, "onErrorReport");
-  onConnectionEstablished = demoIncomingMessagesSetName((event = null) => {
+  onConnectionEstablished = __name((event = null) => {
     let connection = this._communication?.connection ?? null;
     if (connection != null) {
       this._component?.dispatchLoginStepEvent(HabboCommunicationEvent.ESTABLISHED);
@@ -217,13 +209,13 @@ var IncomingMessages = class {
       // end patch 001-optional-key-exchange
     }
   }, "onConnectionEstablished");
-  onMaintenance = demoIncomingMessagesSetName((event) => {
+  onMaintenance = __name((event) => {
     let minutes = event.parser.minutesUntilMaintenance.toString();
     this._component?.localization.registerParameter("disconnected.maintenance_status", "%minutes%", minutes);
     let localization = this._component?.localization.getLocalization("disconnected.maintenance_status") ?? "";
     this._component?.disconnected(DisconnectReasonEvent.MAINTENANCE_BREAK, localization);
   }, "onMaintenance");
-  onDisconnectReason = demoIncomingMessagesSetName((event) => {
+  onDisconnectReason = __name((event) => {
     if (this._handshakeInProgress) {
       this._component?.dispatchLoginStepEvent(HabboCommunicationEvent.HANDSHAKE_FAIL);
     }
@@ -250,7 +242,7 @@ var IncomingMessages = class {
       ? url.replace("%origin%", this._component?.getProperty(HabboProperty.CLIENT_ORIGIN) ?? "")
       : url;
   }
-  onConnectionDisconnected = demoIncomingMessagesSetName((event) => {
+  onConnectionDisconnected = __name((event) => {
     if (this._component?.isRoomViewerMode) return;
     if (this._handshakeInProgress) {
       this._component?.dispatchLoginStepEvent(HabboCommunicationEvent.HANDSHAKE_FAIL);

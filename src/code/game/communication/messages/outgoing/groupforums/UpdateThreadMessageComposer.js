@@ -15,5 +15,5 @@ var UpdateThreadMessageComposer = class {
   get disposed() {
     return false;
   }
-  unwatch(e) {}
+  unwatch(unused) {}
 };

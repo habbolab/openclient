@@ -1,19 +1,26 @@
 var zstream = ZStream;
 var deflateObjectToString = Object.prototype.toString;
 var {
-  Z_NO_FLUSH: ngt,
-  Z_SYNC_FLUSH: sgt,
-  Z_FULL_FLUSH: ogt,
-  Z_FINISH: dgt,
-  Z_OK: Zce,
-  Z_STREAM_END: cgt,
-  Z_DEFAULT_COMPRESSION: fgt,
-  Z_DEFAULT_STRATEGY: lgt,
-  Z_DEFLATED: bgt,
+  Z_NO_FLUSH: PAKO_DEFLATE_Z_NO_FLUSH,
+  Z_SYNC_FLUSH: PAKO_DEFLATE_Z_SYNC_FLUSH,
+  Z_FULL_FLUSH: PAKO_DEFLATE_Z_FULL_FLUSH,
+  Z_FINISH: PAKO_DEFLATE_Z_FINISH,
+  Z_OK: PAKO_DEFLATE_Z_OK,
+  Z_STREAM_END: PAKO_DEFLATE_Z_STREAM_END,
+  Z_DEFAULT_COMPRESSION: PAKO_DEFLATE_Z_DEFAULT_COMPRESSION,
+  Z_DEFAULT_STRATEGY: PAKO_DEFLATE_Z_DEFAULT_STRATEGY,
+  Z_DEFLATED: PAKO_DEFLATE_Z_DEFLATED,
 } = pakoZlibConstants;
 function PakoDeflate(userOptions) {
   this.options = pakoCommon.assign(
-    { level: fgt, method: bgt, chunkSize: 16384, windowBits: 15, memLevel: 8, strategy: lgt },
+    {
+      level: PAKO_DEFLATE_Z_DEFAULT_COMPRESSION,
+      method: PAKO_DEFLATE_Z_DEFLATED,
+      chunkSize: 16384,
+      windowBits: 15,
+      memLevel: 8,
+      strategy: PAKO_DEFLATE_Z_DEFAULT_STRATEGY,
+    },
     userOptions || {},
   );
   let options = this.options;
@@ -30,7 +37,7 @@ function PakoDeflate(userOptions) {
   this.chunks = [];
   this.strm = new zstream();
   this.strm.avail_out = 0;
-  let status = ___J.deflateInit2(
+  let status = deflateExports.deflateInit2(
     this.strm,
     options.level,
     options.method,
@@ -38,9 +45,9 @@ function PakoDeflate(userOptions) {
     options.memLevel,
     options.strategy,
   );
-  if (status !== Zce) throw new Error(messages[status]);
+  if (status !== PAKO_DEFLATE_Z_OK) throw new Error(messages[status]);
   if (options.header) {
-    ___J.deflateSetHeader(this.strm, options.header);
+    deflateExports.deflateSetHeader(this.strm, options.header);
   }
   if (options.dictionary) {
     let dictionary;
@@ -53,8 +60,8 @@ function PakoDeflate(userOptions) {
         dictionary = options.dictionary;
       }
     }
-    status = ___J.deflateSetDictionary(this.strm, dictionary);
-    if (status !== Zce) throw new Error(messages[status]);
+    status = deflateExports.deflateSetDictionary(this.strm, dictionary);
+    if (status !== PAKO_DEFLATE_Z_OK) throw new Error(messages[status]);
     this._dict_set = true;
   }
 }
@@ -66,7 +73,9 @@ PakoDeflate.prototype.push = function (data, flush) {
   let flushMode;
   if (this.ended) return false;
   for (
-    flush === ~~flush ? (flushMode = flush) : (flushMode = flush === true ? dgt : ngt),
+    flush === ~~flush
+      ? (flushMode = flush)
+      : (flushMode = flush === true ? PAKO_DEFLATE_Z_FINISH : PAKO_DEFLATE_Z_NO_FLUSH),
       typeof data == "string"
         ? (strm.input = pakoStrings.string2buf(data))
         : deflateObjectToString.call(data) === "[object ArrayBuffer]"
@@ -81,20 +90,20 @@ PakoDeflate.prototype.push = function (data, flush) {
       strm.next_out = 0;
       strm.avail_out = chunkSize;
     }
-    if ((flushMode === sgt || flushMode === ogt) && strm.avail_out <= 6) {
+    if ((flushMode === PAKO_DEFLATE_Z_SYNC_FLUSH || flushMode === PAKO_DEFLATE_Z_FULL_FLUSH) && strm.avail_out <= 6) {
       this.onData(strm.output.subarray(0, strm.next_out));
       strm.avail_out = 0;
       continue;
     }
-    status = ___J.deflate(strm, flushMode);
-    if (status === cgt) {
+    status = deflateExports.deflate(strm, flushMode);
+    if (status === PAKO_DEFLATE_Z_STREAM_END) {
       if (strm.next_out > 0) {
         this.onData(strm.output.subarray(0, strm.next_out));
       }
-      status = ___J.deflateEnd(this.strm);
+      status = deflateExports.deflateEnd(this.strm);
       this.onEnd(status);
       this.ended = true;
-      return status === Zce;
+      return status === PAKO_DEFLATE_Z_OK;
     }
     if (strm.avail_out === 0) {
       this.onData(strm.output);
@@ -113,7 +122,7 @@ PakoDeflate.prototype.onData = function (chunk) {
   this.chunks.push(chunk);
 };
 PakoDeflate.prototype.onEnd = function (err) {
-  if (err === Zce) {
+  if (err === PAKO_DEFLATE_Z_OK) {
     this.result = pakoCommon.flattenChunks(this.chunks);
   }
   this.chunks = [];

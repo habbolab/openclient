@@ -374,16 +374,21 @@ var ChatInputWidgetHandler = class ChatInputWidgetHandler {
           let roomName = container.navigator?.enteredGuestRoomData?.roomName ?? null;
           let options = words.slice(1).map((option) => option.toLowerCase());
           let includeBackground = options.includes("bg") || options.includes("background");
-          container.roomEngine?._rd39ae8a7ddd4b3(container.roomSession.roomId, container.getFirstCanvasId(), roomName, {
-            bgColor: includeBackground ? (4278190080 | container.roomBackgroundFill) >>> 0 : 0,
-            _r67c1baeb6e659e: container.roomOverlayColor,
-            _rec13df72e04db1: options.includes("view"),
-            layer: options.find((option) => option === "me" || option === "avatars" || option === "noavatars"),
-            _r812267fa081f2b: container.roomSession.ownUserRoomId,
-            _ra9d7cfc7cbd0cb: options.includes("nome"),
-            _rd2188930f6c6bb: options.includes("noshadows"),
-            crop: options.includes("crop"),
-          });
+          container.roomEngine?.saveRoomScreenshot(
+            container.roomSession.roomId,
+            container.getFirstCanvasId(),
+            roomName,
+            {
+              bgColor: includeBackground ? (4278190080 | container.roomBackgroundFill) >>> 0 : 0,
+              overlayColor: container.roomOverlayColor,
+              captureFullCanvas: options.includes("view"),
+              layer: options.find((option) => option === "me" || option === "avatars" || option === "noavatars"),
+              screenshotOwnUserId: container.roomSession.ownUserRoomId,
+              excludeOwnUser: options.includes("nome"),
+              noShadows: options.includes("noshadows"),
+              crop: options.includes("crop"),
+            },
+          );
           return null;
         }
         case ":iddqd":

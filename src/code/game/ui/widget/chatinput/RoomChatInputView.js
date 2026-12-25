@@ -431,7 +431,7 @@ var RoomChatInputView = class RoomChatInputView {
     this._chatStyleSelector?.alignMenuToSelector();
     this._habbiconSelector?.alignToAnchor();
   }
-  _rb1dc90fce93111() {
+  refreshInputAvailability() {
     if (this._window == null || this._inputField == null) return;
     let anotherFieldHasFocus = this.widget.anotherFieldHasFocus;
     this._window.visible = !anotherFieldHasFocus;
@@ -439,10 +439,10 @@ var RoomChatInputView = class RoomChatInputView {
     if (anotherFieldHasFocus) {
       this._inputField.unfocus();
       this.hideTransientSelectors();
-      this._rc34413288b56fd();
+      this.resetTypingState();
     }
   }
-  _rc34413288b56fd() {
+  resetTypingState() {
     this._isTyping = false;
     if (this._typingStatusSent) {
       this.sendTypingMessage();
@@ -488,7 +488,7 @@ var RoomChatInputView = class RoomChatInputView {
       this._inputField.setSelection(this._inputField.text.length, this._inputField.text.length);
       this._lastInputText = this._inputField.text;
       if (this._lastInputText.startsWith(":")) {
-        this._rc34413288b56fd();
+        this.resetTypingState();
       }
     }
   }
@@ -506,7 +506,7 @@ var RoomChatInputView = class RoomChatInputView {
       this._bubblecont == null ||
       this.widget.floodBlocked ||
       this.widget.anotherFieldHasFocus ||
-      this._rdb7d24d0b36752()
+      this.isOtherTextFieldFocused()
     )
       return;
     this.setInputFieldFocus();
@@ -562,7 +562,7 @@ var RoomChatInputView = class RoomChatInputView {
       this._nuxIdleTimer = null;
     }
     if (this._lastInputText.startsWith(":")) {
-      this._rc34413288b56fd();
+      this.resetTypingState();
       return;
     }
     if (!this._isTyping) {
@@ -717,7 +717,7 @@ var RoomChatInputView = class RoomChatInputView {
     this._inputField.text = remainingInput;
     this._lastInputText = remainingInput;
   }
-  _rdb7d24d0b36752() {
+  isOtherTextFieldFocused() {
     return this._inputField?.focused === true
       ? false
       : this._bubblecont?.context?.getDesktopWindow().getDisplayObject()?.stage?.focus instanceof TextField;

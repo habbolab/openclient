@@ -10,7 +10,10 @@ var EvaWireFormat = class EvaWireFormat {
     byteArray.writeShort(messageId);
     for (let value of messageArray ?? [])
       // patch 065-protocol-file
-      if (typeof value == "string") byteArray.writeUTF(globalThis.__ocWords?.sent.get(messageId)?.get(value) ?? globalThis.__ocWords?.out.get(value) ?? value);
+      if (typeof value == "string")
+        byteArray.writeUTF(
+          globalThis.__ocWords?.sent.get(messageId)?.get(value) ?? globalThis.__ocWords?.out.get(value) ?? value,
+        );
       // end patch 065-protocol-file
       else if (typeof value == "number" && Number.isInteger(value)) byteArray.writeInt(value);
       else if (typeof value == "boolean") byteArray.writeBoolean(value);
@@ -57,7 +60,8 @@ var EvaWireFormat = class EvaWireFormat {
         byteArray.position = 0;
         messageLength = byteArray.readInt();
       } else messageLength = buffer.readInt();
-      if (messageLength < 2 || messageLength > EvaWireFormat.MAX_MESSAGE_LENGTH) throw new Error(`Invalid message length ${messageLength}`);
+      if (messageLength < 2 || messageLength > EvaWireFormat.MAX_MESSAGE_LENGTH)
+        throw new Error(`Invalid message length ${messageLength}`);
       if (buffer.bytesAvailable < messageLength) {
         buffer.position = position;
         connection?.reset();

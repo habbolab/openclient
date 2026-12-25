@@ -34,19 +34,19 @@ var WiredContextMenuContents = class {
     if (onBack != null) {
       this.addRow(0, backCaption, true, onClick);
     }
-    let maxRowWidth = this._rows.reduce((maxWidth, row) => Math.max(maxWidth, row._r5ea3087cf3bbf5), 0);
+    let maxRowWidth = this._rows.reduce((maxWidth, row) => Math.max(maxWidth, row.labelContentWidth), 0);
     let fitWidth = __name(
       (extraWidth) => Math.max(107, Math.min(198, Math.max(titleWidth, maxRowWidth + items.x * 2 + extraWidth))),
-      "_i5006ec67e9a732",
+      "fitWidth",
     );
     border.width = fitWidth(0);
     items.width = border.width - items.x * 2;
-    items.height = Math.min(360, this._rf4732f05d2968d(items.width));
+    items.height = Math.min(360, this.resizeRowsAndGetHeight(items.width));
     if (items.isScrollBarVisible) {
       border.width = fitWidth(items.width - items.visibleRegion.width);
       items.width = border.width - items.x * 2;
     }
-    items.height = Math.min(360, this._rf4732f05d2968d(items.visibleRegion.width));
+    items.height = Math.min(360, this.resizeRowsAndGetHeight(items.visibleRegion.width));
     titleText.wordWrap = true;
     titleText.autoSize = TextFieldAutoSize.CENTER;
     titleText.text = title;
@@ -55,7 +55,7 @@ var WiredContextMenuContents = class {
     border.height = items.y + items.height + 22;
     items.scrollV = 0;
   }
-  _rf4732f05d2968d(width) {
+  resizeRowsAndGetHeight(width) {
     let totalHeight = Math.max(0, this._rows.length - 1) * this._items.spacing;
     for (let row of this._rows) {
       row.resizeToWidth(width);
@@ -64,7 +64,7 @@ var WiredContextMenuContents = class {
     return totalHeight;
   }
   addRow(id, name, enabled, onClick) {
-    let row = WiredContextMenuButton._r75a476729c5627(this._template);
+    let row = WiredContextMenuButton.acquireFromPool(this._template);
     row.initialize(id, name, enabled, onClick);
     this._rows.push(row);
     this._items.addListItem(row.window);

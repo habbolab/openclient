@@ -116,7 +116,11 @@ var ocExtensions = (() => {
         const link = this[fieldOf(this, "#connection")];
         const address = String(link?.url ?? again[0]);
         link?.addEventListener?.("open", () => emit("connect", { address }), { once: true });
-        link?.addEventListener?.("close", (event) => emit("disconnect", { address, code: event.code, reason: event.reason }), { once: true });
+        link?.addEventListener?.(
+          "close",
+          (event) => emit("disconnect", { address, code: event.code, reason: event.reason }),
+          { once: true },
+        );
         return value;
       };
       return result;
@@ -148,12 +152,7 @@ var ocExtensions = (() => {
       const stored = payload.subarray(row.offset, row.offset + row.storedLength);
       const data =
         row.compression == "deflate" ? await through(stored, new DecompressionStream("deflate")) : stored.slice();
-      entries.push({
-        name: row.name,
-        mimeType: row.mimeType,
-        data,
-        ...(row.params ? { params: row.params } : {}),
-      });
+      entries.push({ name: row.name, mimeType: row.mimeType, data, ...(row.params ? { params: row.params } : {}) });
     }
     delete index.entries;
     return { index, entries };
@@ -199,7 +198,9 @@ var ocExtensions = (() => {
       fetching = true;
       ocFetch.add("assets", async (input, init, plain) => {
         const address = typeof input == "string" ? input : (input?.url ?? String(input));
-        const wanted = overrides.get(/([^/?#]+)\.hab(?:[?#]|$)/.exec(address)?.[1].toLowerCase())?.map((entry) => entry.change);
+        const wanted = overrides
+          .get(/([^/?#]+)\.hab(?:[?#]|$)/.exec(address)?.[1].toLowerCase())
+          ?.map((entry) => entry.change);
         if (!wanted?.length) return plain(input, init);
         const source = wanted.findLast((item) => typeof item == "string");
         const changes = wanted.filter((item) => typeof item == "function");
@@ -302,7 +303,18 @@ var ocExtensions = (() => {
       let { events, failed, bytes, reads, left, event } = read(this, data, observed, taps.length > 0);
       if (failed) {
         const id = data.getID();
-        const message = tapped({ name: messages().events[id]?.name ?? "", id, values: null, event: null, bytes, reads: null, left: null, failed: true, injected: injecting, connection: this });
+        const message = tapped({
+          name: messages().events[id]?.name ?? "",
+          id,
+          values: null,
+          event: null,
+          bytes,
+          reads: null,
+          left: null,
+          failed: true,
+          injected: injecting,
+          connection: this,
+        });
         for (const tap of taps.slice()) attempt("a packet tap", () => tap(message));
         if (message.blocked) return null;
         if (!message.replaced || repairing) {
@@ -345,17 +357,18 @@ var ocExtensions = (() => {
           }
           if (message.blocked) events = null;
         }
-        if (incoming.length) tell(incoming, {
-          name: nameOf(event),
-          id,
-          values: event?.parser ?? null,
-          event,
-          bytes,
-          reads,
-          left,
-          injected: injecting,
-          blocked: events == null,
-        });
+        if (incoming.length)
+          tell(incoming, {
+            name: nameOf(event),
+            id,
+            values: event?.parser ?? null,
+            event,
+            bytes,
+            reads,
+            left,
+            injected: injecting,
+            blocked: events == null,
+          });
       }
       if (names.length && events) tell(names, "in", nameOf(event) || String(data.getID()));
       return events;
@@ -448,7 +461,16 @@ var ocExtensions = (() => {
     const encryption = link[fieldOf(link, "#clientToServerEncryption")];
     if (link.disposed || !socket?.connected || (encryption == null && globalThis.__ocKey !== "")) return false;
     if (outTaps.length) {
-      const message = tapped({ name: messages().composers[id]?.name ?? "", id, values: null, composer: null, bytes: Uint8Array.from(bytes), injected: true, encrypted: true, connection: link });
+      const message = tapped({
+        name: messages().composers[id]?.name ?? "",
+        id,
+        values: null,
+        composer: null,
+        bytes: Uint8Array.from(bytes),
+        injected: true,
+        encrypted: true,
+        connection: link,
+      });
       for (const tap of outTaps.slice()) attempt("a packet tap", () => tap(message));
       if (message.blocked) return false;
       if (message.replaced) bytes = message.replaced;
@@ -533,7 +555,17 @@ var ocExtensions = (() => {
       parser[field ?? `_${key}`] = value;
     }
     if (inTaps.length) {
-      const message = tapped({ name: type.name, id, values: parser, event: events[0], bytes: null, reads: null, left: null, injected: true, connection });
+      const message = tapped({
+        name: type.name,
+        id,
+        values: parser,
+        event: events[0],
+        bytes: null,
+        reads: null,
+        left: null,
+        injected: true,
+        connection,
+      });
       for (const tap of inTaps.slice()) attempt("a packet tap", () => tap(message));
       if (message.blocked) {
         tell(incoming, { name: type.name, id, values: parser, event: events[0], injected: true, blocked: true });

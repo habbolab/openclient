@@ -234,7 +234,7 @@ var WiredMenuOverviewTab = class WiredMenuOverviewTab extends WiredMenuDefaultTa
     RoomEventsUtil.disableSection(this.manageButton, !this.canManageCurrentVariable);
     RoomEventsUtil.disableSection(this.deleteButton, !this.canDeleteCurrentVariable);
   }
-  onSelectVariable = __name((selectedObject) => {
+  onSelectVariable = __name((unused) => {
     this._textsTableView.resetScrollingNextUpdate();
     this.updatePropertiesTableUI();
     this.updateTextTableUI();
@@ -277,14 +277,14 @@ var WiredMenuOverviewTab = class WiredMenuOverviewTab extends WiredMenuDefaultTa
       selectedVariable.variableType === WiredVariableType.VARIABLE_TYPE_CUSTOM
     );
   }
-  onHighlightClick = __name((event) => {
+  onHighlightClick = __name((unused) => {
     if (this._highlightEnabled) {
       this.stopHighlight();
     } else {
       this.startHighlight();
     }
   }, "onHighlightClick");
-  onManageClick = __name((event) => {
+  onManageClick = __name((unused) => {
     let selectedVariable = this.getSelectedVariable();
     if (!(selectedVariable == null || !this.canManageCurrentVariable)) {
       this.controller.send(
@@ -298,7 +298,7 @@ var WiredMenuOverviewTab = class WiredMenuOverviewTab extends WiredMenuDefaultTa
       );
     }
   }, "onManageClick");
-  onDeleteClick = __name((event) => {
+  onDeleteClick = __name((unused) => {
     if (!this.canDeleteCurrentVariable) return;
     let confirmDialog = this.controller.windowManager.confirm(
       "${wiredmenu.variable_overview.delete_all.title}",
@@ -326,7 +326,7 @@ var WiredMenuOverviewTab = class WiredMenuOverviewTab extends WiredMenuDefaultTa
     this.highlightHoldersButton.caption = this.loc("wiredmenu.variable_overview.highlight_holders");
     this._highlighter.clear();
   }
-  onSelectVariableType = __name((variableType) => {
+  onSelectVariableType = __name((unused) => {
     this._variableListTableView.resetScrollingNextUpdate();
     this.initializeInterface();
   }, "onSelectVariableType");

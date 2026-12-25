@@ -1,8 +1,3 @@
-var gameIncomingMessagesDefineProperty = Object.defineProperty;
-var gameIncomingMessagesSetName = __name(
-  (target, value) => gameIncomingMessagesDefineProperty(target, "name", { value, configurable: true }),
-  "__name",
-);
 var GameIncomingMessages = class {
   static {
     __name(this, "IncomingMessages");
@@ -14,9 +9,6 @@ var GameIncomingMessages = class {
     communication?.addHabboConnectionMessageEvent(new InfoHotelClosedMessageEvent(this.onHotelClosed));
     communication?.addHabboConnectionMessageEvent(new MaintenanceStatusMessageEvent(this.onHotelClosed));
   }
-  static {
-    gameIncomingMessagesSetName(this, "IncomingMessages");
-  }
   _previewerDisposed = false;
   dispose() {
     this._gameManager = null;
@@ -25,7 +17,7 @@ var GameIncomingMessages = class {
   get disposed() {
     return this._previewerDisposed;
   }
-  onHotelClosed = gameIncomingMessagesSetName((event) => {
+  onHotelClosed = __name((event) => {
     if (this._gameManager != null) {
       this._gameManager.hotelClosed = true;
     }

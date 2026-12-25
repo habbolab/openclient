@@ -3,7 +3,7 @@ var HabbiconRewardPanelView = class {
     this._controller = controller;
     this._window = window;
     this._rewardTileClickCallback = rewardTileClickCallback;
-    this._r2bcc50037732f9 = this.rewardBuyCreditsAmount.fontSize;
+    this._creditsAmountFontSize = this.rewardBuyCreditsAmount.fontSize;
     this.rewardHabbicon.disposesBitmap = true;
     this.rewardActionButton.addEventListener(WindowMouseEvent.CLICK, this.onRewardClaimClicked);
     this.rewardBuyButton?.addEventListener(WindowMouseEvent.CLICK, this.onRewardBuyClicked);
@@ -18,7 +18,7 @@ var HabbiconRewardPanelView = class {
   _set = null;
   _rewardTileWindow = null;
   _disposed = false;
-  _r2bcc50037732f9;
+  _creditsAmountFontSize;
   refresh(habbiconSetModel, animate) {
     this._set = habbiconSetModel;
     if (this._set == null || this._set.rewardHabbicon == null) {
@@ -55,10 +55,10 @@ var HabbiconRewardPanelView = class {
       this.rewardBuyContainer.visible = buyable;
     }
     if (buyable) {
-      this._r642e70a4fd3645(this._set);
+      this.refreshBuyPrice(this._set);
     }
   }
-  _r642e70a4fd3645(habbiconSetModel) {
+  refreshBuyPrice(habbiconSetModel) {
     this.rewardBuyPrice.visible = habbiconSetModel.priceCredits > 0 || habbiconSetModel.priceActivityPoints <= 0;
     this.rewardBuyActivityPointsRow.visible = habbiconSetModel.priceActivityPoints > 0;
     this.rewardBuyCreditsAmount.text = Math.max(0, habbiconSetModel.priceCredits).toString();
@@ -68,9 +68,9 @@ var HabbiconRewardPanelView = class {
       this._controller.configuration,
       false,
     );
-    let rabfc77f35770f3 = this._rabfc77f35770f3;
+    let rewardBuyPricesContainer = this.rewardBuyPricesContainer;
     let priceRows = [
-      { group: this.rewardBuyPrice, amount: this.rewardBuyCreditsAmount, icon: this._r03d7dd67f252c3 },
+      { group: this.rewardBuyPrice, amount: this.rewardBuyCreditsAmount, icon: this.rewardBuyCreditsIcon },
       {
         group: this.rewardBuyActivityPointsRow,
         amount: this.rewardBuyCurrencyIcon,
@@ -80,7 +80,7 @@ var HabbiconRewardPanelView = class {
     let iconGap = 2;
     let rowGap = 6;
     for (let { icon: priceIcon } of priceRows) priceIcon.fitToSize();
-    let fontSize = this._r2bcc50037732f9;
+    let fontSize = this._creditsAmountFontSize;
     let totalWidth;
     do {
       totalWidth = rowGap * (priceRows.length - 1);
@@ -88,12 +88,12 @@ var HabbiconRewardPanelView = class {
         amountField.fontSize = fontSize;
         totalWidth += amountField.width + iconGap + priceIcon.width;
       }
-    } while (totalWidth > rabfc77f35770f3.width && --fontSize > 0);
-    let offsetX = Math.round((rabfc77f35770f3.width - totalWidth) / 2);
+    } while (totalWidth > rewardBuyPricesContainer.width && --fontSize > 0);
+    let offsetX = Math.round((rewardBuyPricesContainer.width - totalWidth) / 2);
     for (let { group: rowGroup, amount: amountField, icon } of priceRows) {
-      amountField.y = Math.round((rabfc77f35770f3.height - amountField.height) / 2);
+      amountField.y = Math.round((rewardBuyPricesContainer.height - amountField.height) / 2);
       icon.x = amountField.width + iconGap;
-      icon.y = Math.round((rabfc77f35770f3.height - icon.height) / 2);
+      icon.y = Math.round((rewardBuyPricesContainer.height - icon.height) / 2);
       rowGroup.x = offsetX;
       rowGroup.width = icon.x + icon.width;
       offsetX += rowGroup.width + rowGap;
@@ -189,7 +189,7 @@ var HabbiconRewardPanelView = class {
   get rewardBuyContainer() {
     return this._window.findChildByName("reward_buy_container");
   }
-  get _rabfc77f35770f3() {
+  get rewardBuyPricesContainer() {
     return this._window.findChildByName("reward_buy_prices");
   }
   get rewardBuyCreditsAmount() {
@@ -207,7 +207,7 @@ var HabbiconRewardPanelView = class {
   get rewardBuyActivityPointsIcon() {
     return this._window.findChildByName("reward_buy_activity_points_icon");
   }
-  get _r03d7dd67f252c3() {
+  get rewardBuyCreditsIcon() {
     return this._window.findChildByName("reward_buy_currency_icon");
   }
   get rewardBuyButton() {

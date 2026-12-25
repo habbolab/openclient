@@ -11,4 +11,4 @@ function bigIntExtendedGcd(first, second) {
   return { gcd: oldRemainder, x: oldCoefficient };
 }
 __name(bigIntExtendedGcd, "bigIntExtendedGcd");
-bigIntSetFunctionName(bigIntExtendedGcd, "bigIntExtendedGcd");
+__name(bigIntExtendedGcd, "bigIntExtendedGcd");

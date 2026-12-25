@@ -4,13 +4,13 @@ var requireCbc = __commonJS((wbt) => {
   var Syt = requireMinimalisticAssert();
   var Pyt = requireInherits();
   var nle = {};
-  function Lyt(initialVector) {
+  function CBCState(initialVector) {
     Syt.equal(initialVector.length, 8, "Invalid IV length");
     this.iv = new Array(8);
     for (var index = 0; index < this.iv.length; index++) this.iv[index] = initialVector[index];
   }
-  __name(Lyt, "CBCState");
-  function Dyt(Base) {
+  __name(CBCState, "CBCState");
+  function instantiate(Base) {
     function CBC(options) {
       Base.call(this, options);
       this._cbcInit();
@@ -26,10 +26,10 @@ var requireCbc = __commonJS((wbt) => {
     }, "create");
     return CBC;
   }
-  __name(Dyt, "instantiate");
-  wbt.instantiate = Dyt;
+  __name(instantiate, "instantiate");
+  wbt.instantiate = instantiate;
   nle._cbcInit = __name(function () {
-    var lyt = new Lyt(this.options.iv);
+    var lyt = new CBCState(this.options.iv);
     this._cbcState = lyt;
   }, "_cbcInit");
   nle._update = __name(function (input, inputOffset, output, outputOffset) {

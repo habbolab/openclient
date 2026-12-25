@@ -15,8 +15,8 @@ var MessengerHabbiconPicker = class MessengerHabbiconPicker {
     this.searchClearButton.addEventListener(WindowMouseEvent.CLICK, this.onSearchClearClicked);
     this.openHubButton.addEventListener(WindowMouseEvent.CLICK, this.onOpenHubClicked);
     if (this._controller != null) {
-      this._controller.addEventListener(HabbiconControllerEvent.OWNED_HABBICONS_UPDATED, this._rdce53354f5b907);
-      this._controller.addEventListener(HabbiconControllerEvent.SHOP_DATA_UPDATED, this._rdce53354f5b907);
+      this._controller.addEventListener(HabbiconControllerEvent.OWNED_HABBICONS_UPDATED, this.onHabbiconDataChanged);
+      this._controller.addEventListener(HabbiconControllerEvent.SHOP_DATA_UPDATED, this.onHabbiconDataChanged);
       this._controller.addEventListener(
         HabbiconControllerEvent.RECENT_HABBICONS_UPDATED,
         this.onRecentHabbiconsUpdated,
@@ -93,8 +93,11 @@ var MessengerHabbiconPicker = class MessengerHabbiconPicker {
   dispose() {
     if (!this._disposed) {
       if (this._controller != null) {
-        this._controller.removeEventListener(HabbiconControllerEvent.OWNED_HABBICONS_UPDATED, this._rdce53354f5b907);
-        this._controller.removeEventListener(HabbiconControllerEvent.SHOP_DATA_UPDATED, this._rdce53354f5b907);
+        this._controller.removeEventListener(
+          HabbiconControllerEvent.OWNED_HABBICONS_UPDATED,
+          this.onHabbiconDataChanged,
+        );
+        this._controller.removeEventListener(HabbiconControllerEvent.SHOP_DATA_UPDATED, this.onHabbiconDataChanged);
         this._controller.removeEventListener(
           HabbiconControllerEvent.RECENT_HABBICONS_UPDATED,
           this.onRecentHabbiconsUpdated,
@@ -127,7 +130,7 @@ var MessengerHabbiconPicker = class MessengerHabbiconPicker {
   get disposed() {
     return this._disposed;
   }
-  _rdce53354f5b907 = __name((value) => {
+  onHabbiconDataChanged = __name((value) => {
     let controllerEvent = TypeCast.as({ value, classType: HabbiconControllerEvent });
     if (controllerEvent != null && controllerEvent.habbiconId > 0 && !this._sectionsDirty && !this._layoutDirty) {
       if (this.visible) {
@@ -141,7 +144,7 @@ var MessengerHabbiconPicker = class MessengerHabbiconPicker {
     if (this.visible) {
       this.renderIfDirty();
     }
-  }, "_rdce53354f5b907");
+  }, "onHabbiconDataChanged");
   onRecentHabbiconsUpdated = __name((event) => {
     if (this.visible) {
       this._recentSectionUpdateDeferred = true;

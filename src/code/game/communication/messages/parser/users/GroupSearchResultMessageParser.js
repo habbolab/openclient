@@ -4,11 +4,11 @@ var GroupSearchResultMessageParser = class {
   }
   requestId = 0;
   resultCode = 0;
-  _r29479b22697430 = 0;
+  listType = 0;
   pageIndex = 0;
   pageSize = 0;
   normalizedQuery = null;
-  _r64bc5e13ca9876 = 0;
+  totalResultCount = 0;
   entries = null;
   flush() {
     this.entries = null;
@@ -18,14 +18,14 @@ var GroupSearchResultMessageParser = class {
   parse(wrapper) {
     this.requestId = wrapper.readInteger();
     this.resultCode = wrapper.readInteger();
-    this._r29479b22697430 = wrapper.readInteger();
+    this.listType = wrapper.readInteger();
     this.pageIndex = wrapper.readInteger();
     this.pageSize = wrapper.readInteger();
     this.normalizedQuery = wrapper.readString();
-    this._r64bc5e13ca9876 = wrapper.readInteger();
+    this.totalResultCount = wrapper.readInteger();
     let count = wrapper.readInteger();
     this.entries = [];
-    for (let i = 0; i < count; i++) this.entries.push(new HabboGroupBrowserEntryData(wrapper, this._r29479b22697430));
+    for (let i = 0; i < count; i++) this.entries.push(new HabboGroupBrowserEntryData(wrapper, this.listType));
     return true;
   }
 };

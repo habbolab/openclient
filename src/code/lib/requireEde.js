@@ -1,11 +1,11 @@
-var requireEde = __commonJS((uVi, xbt) => {
+var requireEde = __commonJS((unused, xbt) => {
   "use strict";
 
   var Nyt = requireMinimalisticAssert();
   var Oyt = requireInherits();
   var Ibt = requireCipher();
   var DesCipher = requireDesCipher();
-  function Fyt(type, key) {
+  function EDEState(type, key) {
     Nyt.equal(key.length, 24, "Invalid key length");
     var firstKey = key.slice(0, 8);
     var secondKey = key.slice(8, 16);
@@ -24,10 +24,10 @@ var requireEde = __commonJS((uVi, xbt) => {
       ];
     }
   }
-  __name(Fyt, "EDEState");
+  __name(EDEState, "EDEState");
   function Ede(options) {
     Ibt.call(this, options);
-    var fyt = new Fyt(this.type, this.options.key);
+    var fyt = new EDEState(this.type, this.options.key);
     this._edeState = fyt;
   }
   __name(Ede, "EDE");

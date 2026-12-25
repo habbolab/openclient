@@ -1,4 +1,4 @@
-var ___i = { ADVANCED: "advanced", NORMAL: "normal" };
+var AntiAliasType = { ADVANCED: "advanced", NORMAL: "normal" };
 initGlUboSystem();
 initGlShaderSystem();
 initGlUniformGroupSystem();

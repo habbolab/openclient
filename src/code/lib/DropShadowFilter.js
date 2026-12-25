@@ -43,7 +43,7 @@ var DropShadowFilter = class DropShadowFilter extends FilterExport {
     dropShadowPublicField(this, "_blurFilter");
     dropShadowPublicField(this, "_basePass");
     this.uniforms = this.resources.dropShadowUniforms.uniforms;
-    this._color = new ___a();
+    this._color = new ColorClass();
     this.color = options.color ?? 0;
     this._blurFilter = new KawaseBlurFilterExport({
       strength: options.kernels ?? options.blur,

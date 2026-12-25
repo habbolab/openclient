@@ -6,7 +6,7 @@ var RoomDesktop = class RoomDesktop {
     this.checkInterrupts();
     this._roomColorTransitioner = new ColorTransitioner();
     this._roomBackgroundColorTransitioner = new ColorTransitioner(0, 0);
-    this._r9465470edf2d2b = assets == null ? null : new CinematicController(this, assets);
+    this._cinematicController = assets == null ? null : new CinematicController(this, assets);
   }
   static {
     __name(this, "RoomDesktop");
@@ -69,7 +69,7 @@ var RoomDesktop = class RoomDesktop {
   _trackZooming = false;
   _zoomChangedMillis = 0;
   _pivot = null;
-  _r9465470edf2d2b;
+  _cinematicController;
   _targetZoomScale = Number.NaN;
   _lastZoomScrollMillis = 0;
   _botSkillListUpdateEvent = null;
@@ -323,18 +323,18 @@ var RoomDesktop = class RoomDesktop {
   requestInterstitial() {
     this._adManager?.showInterstitial?.();
   }
-  get _r4c33e80c8e6698() {
-    return this._r9465470edf2d2b?._r1aca1df93842e3 ?? false;
+  get isChatInputBlockedByCinematic() {
+    return this._cinematicController?.isChatInputSuppressed ?? false;
   }
-  _rc366822b81495c() {
-    return this._r9465470edf2d2b?._r7a39dd66504df3() ?? true;
+  allowsRoomZoom() {
+    return this._cinematicController?.resetCameraForRoomZoom() ?? true;
   }
-  _r6b58537781fc26() {
+  cancelAnimatedRoomZoom() {
     this._targetZoomScale = Number.NaN;
   }
   dispose() {
-    this._r9465470edf2d2b?.dispose();
-    this._r9465470edf2d2b = null;
+    this._cinematicController?.dispose();
+    this._cinematicController = null;
     this._desktopStage?.removeEventListener(FlashEvent.MOUSE_LEAVE, this.onDesktopStageMouseLeave);
     this._desktopStage?.removeEventListener(FlashMouseEvent.POINTER_CANCEL, this.onDesktopStageMouseLeave);
     this._desktopStage = null;
@@ -859,7 +859,7 @@ var RoomDesktop = class RoomDesktop {
     }
     this._layoutManager.addRoomView(roomView);
     this._canvasIds.push(canvasId);
-    this._r9465470edf2d2b?.initializeView(roomView, roomCanvas);
+    this._cinematicController?.initializeView(roomView, roomCanvas);
     if (this._desktopStage == null) {
       this._desktopStage = roomCanvas.stage;
       this._desktopStage?.addEventListener(FlashEvent.MOUSE_LEAVE, this.onDesktopStageMouseLeave);
@@ -926,7 +926,7 @@ var RoomDesktop = class RoomDesktop {
     }
   }
   animateRoomCanvasScale(scale, pivot = null) {
-    if (!(!this._rc366822b81495c() || !this.canUseAnimatedRoomZoom() || Number.isNaN(scale))) {
+    if (!(!this.allowsRoomZoom() || !this.canUseAnimatedRoomZoom() || Number.isNaN(scale))) {
       this._targetZoomScale = this.clampRoomCanvasZoomScale(scale);
       this._pivot = pivot;
     }
@@ -966,7 +966,7 @@ var RoomDesktop = class RoomDesktop {
       }
     }
     for (let listener of this._updateListeners) listener.update();
-    this._r9465470edf2d2b?.update(deltaTime);
+    this._cinematicController?.update(deltaTime);
     this.updateColor();
   }
   getWidgetState(widgetType) {
@@ -983,7 +983,7 @@ var RoomDesktop = class RoomDesktop {
       this._updateListeners.splice(index, 1);
     }
   }
-  showGamePlayerName(e, t, r, a) {}
+  showGamePlayerName(unused, unused2, unused3, unused4) {}
   mouseEventPositionHasInputEventWindow(mouseEvent, desktopIndexes) {
     let stageX =
       "stageX" in mouseEvent ? Number(mouseEvent.stageX) : "clientX" in mouseEvent ? Number(mouseEvent.clientX) : 0;
@@ -1230,7 +1230,7 @@ var RoomDesktop = class RoomDesktop {
     let window = event.window;
     if (window != null) {
       this._roomEngine.modifyRoomCanvas(this._roomSession.roomId, this._canvasIds[0] ?? 0, window.width, window.height);
-      this._r9465470edf2d2b?._r31068163e7e044(window.width, window.height);
+      this._cinematicController?.onViewportResized(window.width, window.height);
       this._events.dispatchEvent(
         new RoomWidgetRoomViewUpdateEvent(RoomWidgetRoomViewUpdateEvent.ROOM_VIEW_SIZE_CHANGED, window.rectangle),
       );
@@ -1610,7 +1610,7 @@ var RoomDesktop = class RoomDesktop {
   }
   toggleZoom() {
     if (
-      this._rc366822b81495c() &&
+      this.allowsRoomZoom() &&
       !(this._roomSession == null || this._roomSession.isGameSession || this._roomEngine == null)
     )
       if (this._roomEngine.getBoolean("zoom.enabled")) {
@@ -1650,7 +1650,7 @@ var RoomDesktop = class RoomDesktop {
   }
   canUseAnimatedRoomZoom() {
     return (
-      (this._r9465470edf2d2b?._r29f4509ffe27a1 ?? true) &&
+      (this._cinematicController?.isRoomZoomAllowed ?? true) &&
       this._roomSession != null &&
       !this._roomSession.isGameSession &&
       this._roomEngine != null &&

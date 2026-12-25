@@ -4,7 +4,7 @@ var inflateStateCheck = __name((stream) => {
   return !state || state.strm !== stream || state.mode < HEAD || state.mode > SYNC ? 1 : 0;
 }, "inflateStateCheck");
 var inflateResetKeep = __name((stream) => {
-  if (inflateStateCheck(stream)) return ju;
+  if (inflateStateCheck(stream)) return INFLATE_Z_STREAM_ERROR;
   let state = stream.state;
   stream.total_in = stream.total_out = state.total = 0;
   stream.msg = "";
@@ -23,10 +23,10 @@ var inflateResetKeep = __name((stream) => {
   state.distcode = state.distdyn = new Int32Array(INFLATE_ENOUGH_DISTS);
   state.sane = 1;
   state.back = -1;
-  return hI;
+  return INFLATE_Z_OK;
 }, "inflateResetKeep");
 var inflateReset = __name((stream) => {
-  if (inflateStateCheck(stream)) return ju;
+  if (inflateStateCheck(stream)) return INFLATE_Z_STREAM_ERROR;
   let state = stream.state;
   state.wsize = 0;
   state.whave = 0;
@@ -35,7 +35,7 @@ var inflateReset = __name((stream) => {
 }, "inflateReset");
 var inflateReset2 = __name((stream, windowBits) => {
   let wrap;
-  if (inflateStateCheck(stream)) return ju;
+  if (inflateStateCheck(stream)) return INFLATE_Z_STREAM_ERROR;
   let state = stream.state;
   if (windowBits < 0) {
     wrap = 0;
@@ -47,21 +47,21 @@ var inflateReset2 = __name((stream, windowBits) => {
     }
   }
   return windowBits && (windowBits < 8 || windowBits > 15)
-    ? ju
+    ? INFLATE_Z_STREAM_ERROR
     : (state.window !== null && state.wbits !== windowBits && (state.window = null),
       (state.wrap = wrap),
       (state.wbits = windowBits),
       inflateReset(stream));
 }, "inflateReset2");
 var inflateInit2 = __name((stream, windowBits) => {
-  if (!stream) return ju;
+  if (!stream) return INFLATE_Z_STREAM_ERROR;
   let inflateState = new InflateState();
   stream.state = inflateState;
   inflateState.strm = stream;
   inflateState.window = null;
   inflateState.mode = HEAD;
   let ret = inflateReset2(stream, windowBits);
-  if (ret !== hI) {
+  if (ret !== INFLATE_Z_OK) {
     stream.state = null;
   }
   return ret;
@@ -153,7 +153,8 @@ var inflateCore = __name((stream, flush) => {
   let opts;
   let need;
   let uint8Array2 = new Uint8Array([16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]);
-  if (inflateStateCheck(stream) || !stream.output || (!stream.input && stream.avail_in !== 0)) return ju;
+  if (inflateStateCheck(stream) || !stream.output || (!stream.input && stream.avail_in !== 0))
+    return INFLATE_Z_STREAM_ERROR;
   state = stream.state;
   if (state.mode === TYPE) {
     state.mode = TYPEDO;
@@ -168,7 +169,7 @@ var inflateCore = __name((stream, flush) => {
   bits = state.bits;
   inCount = availIn;
   outCount = availOut;
-  ret = hI;
+  ret = INFLATE_Z_OK;
   e: for (;;)
     switch (state.mode) {
       case HEAD:
@@ -203,7 +204,7 @@ var inflateCore = __name((stream, flush) => {
           state.mode = BAD;
           break;
         }
-        if ((hold & 15) !== Nct) {
+        if ((hold & 15) !== INFLATE_Z_DEFLATED) {
           stream.msg = "unknown compression method";
           state.mode = BAD;
           break;
@@ -234,7 +235,7 @@ var inflateCore = __name((stream, flush) => {
           bits += 8;
         }
         state.flags = hold;
-        if ((state.flags & 255) !== Nct) {
+        if ((state.flags & 255) !== INFLATE_Z_DEFLATED) {
           stream.msg = "unknown compression method";
           state.mode = BAD;
           break;
@@ -419,17 +420,17 @@ var inflateCore = __name((stream, flush) => {
           stream.avail_in = availIn;
           state.hold = hold;
           state.bits = bits;
-          return Rgt;
+          return INFLATE_Z_NEED_DICT;
         }
         stream.adler = state.check = 1;
         state.mode = TYPE;
       case TYPE:
-        if (flush === Agt || flush === Qce) break e;
+        if (flush === INFLATE_Z_BLOCK || flush === INFLATE_Z_TREES) break e;
       case TYPEDO:
         if (state.last) {
           hold >>>= bits & 7;
           bits -= bits & 7;
-          state.mode = ___Ve;
+          state.mode = CHECK;
           break;
         }
         for (; bits < 3;) {
@@ -445,7 +446,7 @@ var inflateCore = __name((stream, flush) => {
           case 1:
             fixedtables(state);
             state.mode = LEN_;
-            if (flush === Qce) {
+            if (flush === INFLATE_Z_TREES) {
               hold >>>= 2;
               bits -= 2;
               break e;
@@ -477,7 +478,7 @@ var inflateCore = __name((stream, flush) => {
         hold = 0;
         bits = 0;
         state.mode = COPY_;
-        if (flush === Qce) break e;
+        if (flush === INFLATE_Z_TREES) break e;
       case COPY_:
         state.mode = COPY;
       case COPY:
@@ -647,7 +648,7 @@ var inflateCore = __name((stream, flush) => {
           break;
         }
         state.mode = LEN_;
-        if (flush === Qce) break e;
+        if (flush === INFLATE_Z_TREES) break e;
       case LEN_:
         state.mode = LEN;
       case LEN:
@@ -737,8 +738,8 @@ var inflateCore = __name((stream, flush) => {
           state.back += state.extra;
         }
         state.was = state.length;
-        state.mode = ___ir;
-      case ___ir:
+        state.mode = DIST;
+      case DIST:
         for (
           ;
           (here = state.distcode[hold & ((1 << state.distbits) - 1)]),
@@ -842,7 +843,7 @@ var inflateCore = __name((stream, flush) => {
         availOut--;
         state.mode = LEN;
         break;
-      case ___Ve:
+      case CHECK:
         if (state.wrap) {
           for (; bits < 32;) {
             if (availIn === 0) break e;
@@ -886,16 +887,16 @@ var inflateCore = __name((stream, flush) => {
         }
         state.mode = DONE;
       case DONE:
-        ret = Tgt;
+        ret = INFLATE_Z_STREAM_END;
         break e;
       case BAD:
-        ret = Sft;
+        ret = INFLATE_Z_DATA_ERROR;
         break e;
       case MEM:
-        return Pft;
+        return INFLATE_Z_MEM_ERROR;
       case SYNC:
       default:
-        return ju;
+        return INFLATE_Z_STREAM_ERROR;
     }
   stream.next_out = nextOut;
   stream.avail_out = availOut;
@@ -903,7 +904,10 @@ var inflateCore = __name((stream, flush) => {
   stream.avail_in = availIn;
   state.hold = hold;
   state.bits = bits;
-  if (state.wsize || (outCount !== stream.avail_out && state.mode < BAD && (state.mode < ___Ve || flush !== Dct))) {
+  if (
+    state.wsize ||
+    (outCount !== stream.avail_out && state.mode < BAD && (state.mode < CHECK || flush !== INFLATE_Z_FINISH))
+  ) {
     updatewindow(stream, stream.output, stream.next_out, outCount - stream.avail_out);
   }
   inCount -= stream.avail_in;
@@ -921,24 +925,24 @@ var inflateCore = __name((stream, flush) => {
     (state.last ? 64 : 0) +
     (state.mode === TYPE ? 128 : 0) +
     (state.mode === LEN_ || state.mode === COPY_ ? 256 : 0);
-  if (((inCount === 0 && outCount === 0) || flush === Dct) && ret === hI) {
-    ret = kgt;
+  if (((inCount === 0 && outCount === 0) || flush === INFLATE_Z_FINISH) && ret === INFLATE_Z_OK) {
+    ret = INFLATE_Z_BUF_ERROR;
   }
   return ret;
 }, "inflate$2");
 var inflateEnd = __name((stream) => {
-  if (inflateStateCheck(stream)) return ju;
+  if (inflateStateCheck(stream)) return INFLATE_Z_STREAM_ERROR;
   let state = stream.state;
   if (state.window) {
     state.window = null;
   }
   stream.state = null;
-  return hI;
+  return INFLATE_Z_OK;
 }, "inflateEnd");
 var inflateGetHeader = __name((stream, head) => {
-  if (inflateStateCheck(stream)) return ju;
+  if (inflateStateCheck(stream)) return INFLATE_Z_STREAM_ERROR;
   let state = stream.state;
-  return (state.wrap & 2) === 0 ? ju : ((state.head = head), (head.done = false), hI);
+  return (state.wrap & 2) === 0 ? INFLATE_Z_STREAM_ERROR : ((state.head = head), (head.done = false), INFLATE_Z_OK);
 }, "inflateGetHeader");
 var inflateSetDictionary = __name((stream, dictionary) => {
   let length = dictionary.length;
@@ -946,11 +950,11 @@ var inflateSetDictionary = __name((stream, dictionary) => {
   let dictid;
   let ret;
   return inflateStateCheck(stream) || ((state = stream.state), state.wrap !== 0 && state.mode !== DICT)
-    ? ju
+    ? INFLATE_Z_STREAM_ERROR
     : state.mode === DICT && ((dictid = 1), (dictid = adler32_1(dictid, dictionary, length, 0)), dictid !== state.check)
-      ? Sft
+      ? INFLATE_Z_DATA_ERROR
       : ((ret = updatewindow(stream, dictionary, length, length)),
-        ret ? ((state.mode = MEM), Pft) : ((state.havedict = 1), hI));
+        ret ? ((state.mode = MEM), INFLATE_Z_MEM_ERROR) : ((state.havedict = 1), INFLATE_Z_OK));
 }, "inflateSetDictionary");
 var inflateReset_1 = inflateReset;
 var inflateReset2_1 = inflateReset2;

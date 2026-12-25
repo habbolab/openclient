@@ -107,7 +107,7 @@ var AvatarMenuView = class AvatarMenuView extends AvatarContextInfoButtonView {
       this.showButton("wired_inspect", widget?.handler?.container?.userDefinedRoomEvents?.showInspectButton() ?? false);
     }
     if (this._mode === AvatarMenuView.MODE_MODERATE) {
-      this.showButton("invite_to_group", this._rcece0eed624b3b());
+      this.showButton("invite_to_group", this.canInviteToGroup());
       this.showButton("kick", this._data.canBeKicked);
       this.showButton("ban_with_duration", this._data.canBeBanned);
       this.showButton("mute", this._data.canBeMuted);
@@ -213,7 +213,7 @@ var AvatarMenuView = class AvatarMenuView extends AvatarContextInfoButtonView {
             break;
           case "invite_to_group":
             this._data.canBeAskedAsFriend = false;
-            actionType = RoomWidgetUserActionMessage._r97897820fef649;
+            actionType = RoomWidgetUserActionMessage.INVITE_TO_GROUP;
             break;
           case "respect":
             this._data.respectLeft -= 1;
@@ -437,7 +437,7 @@ var AvatarMenuView = class AvatarMenuView extends AvatarContextInfoButtonView {
   }
   moderateMenuHasContent() {
     return (
-      this._rcece0eed624b3b() ||
+      this.canInviteToGroup() ||
       (this._data?.canBeKicked ?? false) ||
       (this._data?.canBeBanned ?? false) ||
       (this._data?.canBeMuted ?? false) ||
@@ -445,8 +445,8 @@ var AvatarMenuView = class AvatarMenuView extends AvatarContextInfoButtonView {
       this.isShowRemoveRights()
     );
   }
-  _rcece0eed624b3b() {
-    return this._data?.isBlocked === false && this.widget?.handler?._rbaf5374a35a1ec(this.userId) === true;
+  canInviteToGroup() {
+    return this._data?.isBlocked === false && this.widget?.handler?.canInviteUserToGroup(this.userId) === true;
   }
   isShowGiveRights() {
     return (

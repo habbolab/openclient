@@ -255,9 +255,9 @@ var AvatarStructure = class extends EventDispatcherWrapper {
               frames = part.frames;
             }
           }
-          let z = activeActionData.definition;
+          let actionDefinition = activeActionData.definition;
           if (!activeParts.includes(setPart.type)) {
-            z =
+            actionDefinition =
               activeActionData.definition.geometryType === GeometryType.HORIZONTAL
                 ? (this._defaultLayActionDefinition ?? activeActionData.definition)
                 : (this._defaultAction ?? activeActionData.definition);
@@ -278,7 +278,7 @@ var AvatarStructure = class extends EventDispatcherWrapper {
               String(setPart.id),
               color,
               frames,
-              z,
+              actionDefinition,
               setPart.colorLayerIndex > 0,
               setPart.paletteMap,
               flippedType,
@@ -340,12 +340,12 @@ var AvatarStructure = class extends EventDispatcherWrapper {
         partId = String(partDefinition.staticId);
       }
       let isBlended = false;
-      let z = 1;
+      let blend = 1;
       if (animation != null) {
         let addData = animation.getAddData(partType);
         if (addData != null) {
           isBlended = addData.isBlended;
-          z = addData.blend;
+          blend = addData.blend;
         }
       }
       let partFrames = defaultFrames;
@@ -367,7 +367,7 @@ var AvatarStructure = class extends EventDispatcherWrapper {
           -1,
           partType,
           isBlended,
-          z,
+          blend,
         ),
       );
     }

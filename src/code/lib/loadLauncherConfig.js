@@ -153,12 +153,12 @@ function installBrowserExternalInterfaces() {
     Array.from(navigator.plugins ?? [], (plugin) => plugin.name || plugin.filename || "");
   installDefaultWebNavigation(externalInterface, () => HabboWebTools.baseUrl, openWindow);
   externalInterface.closeWebPageAndRestoreClient ??= () => {};
-  externalInterface.closeHabblet ??= (o, d) => {
-    log("log", "closeHabblet", o, d);
+  externalInterface.closeHabblet ??= (habbletName, parameter) => {
+    log("log", "closeHabblet", habbletName, parameter);
     return true;
   };
-  externalInterface.openMinimail ??= (o) => {
-    log("log", "openMinimail", o);
+  externalInterface.openMinimail ??= (path) => {
+    log("log", "openMinimail", path);
     return true;
   };
   externalInterface.closeNews ??= () => true;

@@ -137,9 +137,9 @@ var HabboGameManager = class extends Component {
   initGameDirectoryConnection() {
     this.send(new Game2CheckGameDirectoryStatusMessageComposer());
   }
-  startSnowWarGame(e) {
+  startSnowWarGame(unknownArgument) {
     this.initGameDirectoryConnection();
-    this.send(new Game2StartSnowWarMessageComposer(e));
+    this.send(new Game2StartSnowWarMessageComposer(unknownArgument));
   }
   startQuickSnowWarGame(teamCount = 2, gameMode = snowStormModeFromTeamCount(teamCount)) {
     this.send(new Game2QuickJoinGameMessageComposer(teamCount, gameMode));

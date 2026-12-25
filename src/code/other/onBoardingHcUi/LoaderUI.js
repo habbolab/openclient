@@ -35,7 +35,7 @@ var LoaderUI = class LoaderUI {
     flashTextFormat.align = align;
     flashTextFormat.kerning = kerning;
     localizedTextField.embedFonts = true;
-    localizedTextField.antiAliasType = ___i.ADVANCED;
+    localizedTextField.antiAliasType = AntiAliasType.ADVANCED;
     localizedTextField.defaultTextFormat = flashTextFormat;
     localizedTextField.multiline = multiline;
     localizedTextField.wordWrap = multiline;
@@ -113,7 +113,7 @@ var LoaderUI = class LoaderUI {
       }
     }
   }
-  static createBalloon(width, height, pointerOffset, a, colour = 16777215, direction = "up") {
+  static createBalloon(width, height, pointerOffset, unused, colour = 16777215, direction = "up") {
     if (pointerOffset < 0) {
       pointerOffset = Math.trunc((width - 9) / 2);
     }

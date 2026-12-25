@@ -10,7 +10,7 @@ var GroupInvitationSettingsView = class {
     __name(this, "GroupInvitationSettingsView");
   }
   _window;
-  _rca72be8e37c03b = -1;
+  _currentMode = -1;
   _pendingRequest = false;
   _updating = false;
   _disposed = false;
@@ -24,28 +24,28 @@ var GroupInvitationSettingsView = class {
     this._updating = false;
     this._window.visible = false;
   }
-  _r37fe89f03964c1(pendingRequest) {
+  setPendingRequest(pendingRequest) {
     this._pendingRequest = pendingRequest;
-    WindowUtils.disableSection(this.mode, pendingRequest || this._rca72be8e37c03b < 0);
+    WindowUtils.disableSection(this.mode, pendingRequest || this._currentMode < 0);
   }
-  _r5b727feb4a44b0(resultCode, rca72be8e37c03b) {
+  applySettingsResult(resultCode, currentMode) {
     this._updating = true;
     if (resultCode === 0) {
-      this._rca72be8e37c03b = rca72be8e37c03b;
+      this._currentMode = currentMode;
     }
-    this.mode.selection = this._rca72be8e37c03b;
+    this.mode.selection = this._currentMode;
     this._updating = false;
-    this._r37fe89f03964c1(false);
+    this.setPendingRequest(false);
   }
   onClose = __name(() => this.hide(), "onClose");
   onModeChanged = __name(() => {
     if (!(
       this._updating ||
       this._pendingRequest ||
-      this._rca72be8e37c03b < 0 ||
-      this.mode.selection === this._rca72be8e37c03b
+      this._currentMode < 0 ||
+      this.mode.selection === this._currentMode
     )) {
-      this._controller._rc6c347809a8bf6(this.mode.selection);
+      this._controller.setInvitationSettingsMode(this.mode.selection);
     }
   }, "onModeChanged");
   dispose() {

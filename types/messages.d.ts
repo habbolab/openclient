@@ -2,7 +2,7 @@
 
 export interface IncomingMessages {
   AcceptFriendResult: { failures: unknown[]; };
-  AccountPreferences: { keyboardLayout: unknown; traxVolume: number; furniVolume: number; uiVolume: number; freeFlowChatDisabled: boolean; roomInvitesIgnored: boolean; roomCameraFollowDisabled: boolean; uiFlags: number; preferedChatStyle: number; wiredMenuButton: boolean; wiredInspectButton: boolean; playTestMode: boolean; wiredWhisperDisabled: boolean; wiredUiStyle: unknown; chatMode: unknown; chatBubbleWidth: unknown; chatScrollSpeed: unknown; onlineIndicatorPreference: number; };
+  AccountPreferences: { masterVolume: number; keyboardLayout: number; traxVolume: number; furniVolume: number; uiVolume: number; freeFlowChatDisabled: boolean; roomInvitesIgnored: boolean; roomCameraFollowDisabled: boolean; uiFlags: number; preferedChatStyle: number; wiredMenuButton: boolean; wiredInspectButton: boolean; playTestMode: boolean; wiredWhisperDisabled: boolean; wiredMenuUiStyle: unknown; wiredUiStyle: unknown; chatMode: unknown; chatBubbleWidth: unknown; chatScrollSpeed: unknown; onlineIndicatorPreference: number; };
   AccountSafetyLockStatusChange: Record<string, never>;
   Achievement: { achievement: unknown; };
   AchievementResolutionCompleted: { stuffCode: string; badgeCode: string; };
@@ -71,7 +71,7 @@ export interface IncomingMessages {
   CfhTopicsInit: Record<string, never>;
   ChangeEmailResult: Record<string, never>;
   ChangeUserNameResult: Record<string, never>;
-  Chat: { userId: number; text: string; links: unknown; gesture: number; trackingId: number; styleId: number; receiverRoomIndex: number; chatBubbleWidthOverride: unknown; hideUsername: boolean; location: unknown; };
+  Chat: { speechVisibility: number; userId: number; text: string; links: unknown; gesture: number; trackingId: number; styleId: number; receiverRoomIndex: number; chatBubbleWidthOverride: unknown; hideUsername: boolean; location: unknown; };
   ChatReviewSessionDetached: Record<string, never>;
   ChatReviewSessionOfferedToGuide: { acceptanceTimeout: number; };
   ChatReviewSessionResults: { winningVoteCode: number; ownVoteCode: number; finalStatus: unknown; };
@@ -102,7 +102,7 @@ export interface IncomingMessages {
   CompetitionVotingInfo: { goalId: number; goalCode: string; isVotingAllowedForUser: unknown; votesRemaining: number; resultCode: number; };
   CompleteDiffieHandshake: { encryptedPublicKey: string; serverClientEncryption: boolean; };
   ConcurrentUsersGoalProgress: { state: number; userCount: number; userCountGoal: number; };
-  ConfigurationItemStates: { isHanditemControlBlocked: boolean; chooserDisabled: boolean; invisibleFurni: boolean; };
+  ConfigurationItemStates: { isHanditemControlBlocked: boolean; roomHanditemControlBlocked: unknown; chooserDisabled: boolean; invisibleFurni: boolean; roomInvisibleFurni: unknown; };
   ConfirmBreedingRequest: { nestId: number; pet1: unknown; pet2: unknown; rarityCategories: unknown[]; resultPetType: number; };
   ConfirmBreedingResult: { breedingNestStuffId: number; result: number; };
   ConsoleMessageHistory: { chatId: number; historyFragment: unknown[]; };
@@ -121,6 +121,7 @@ export interface IncomingMessages {
   Dance: { userId: number; danceStyle: number; };
   DiceValue: { id: number; value: number; };
   DirectSMSClubBuyAvailable: Record<string, never>;
+  DisconnectReason: { reason: number; };
   DiscordPreferences: { preferences: unknown; };
   Doorbell: { userName: unknown; };
   ElementPointer: { key: string; };
@@ -294,6 +295,7 @@ export interface IncomingMessages {
   IssuePickFailed: { issues: unknown; retryEnabled: boolean; retryCount: number; };
   IsUserPartOfCompetition: { isPartOf: boolean; targetId: number; };
   ItemAdd: { data: unknown; };
+  ItemDataUpdate: { id: number; itemData: string; };
   ItemRemove: { itemId: number; pickerId: number; byInvisibleFurniManager: boolean; };
   ItemRemoveMultiple: { itemIds: unknown[]; pickerId: number; byInvisibleFurniManager: boolean; };
   Items: Record<string, never>;
@@ -501,7 +503,7 @@ export interface IncomingMessages {
   SelfDonationResult: { resultCode: number; };
   SellablePetPalettes: { sellablePalettes: unknown[]; };
   SendPetToHolidayResult: { petId: number; success: boolean; };
-  Shout: { userId: number; text: string; links: unknown; gesture: number; trackingId: number; styleId: number; receiverRoomIndex: number; chatBubbleWidthOverride: unknown; hideUsername: boolean; location: unknown; };
+  Shout: { speechVisibility: number; userId: number; text: string; links: unknown; gesture: number; trackingId: number; styleId: number; receiverRoomIndex: number; chatBubbleWidthOverride: unknown; hideUsername: boolean; location: unknown; };
   ShowEnforceRoomCategoryDialog: { selectionType: number; };
   ShowMysteryBoxWait: Record<string, never>;
   SilverBalance: { silverBalance: number; };
@@ -510,6 +512,7 @@ export interface IncomingMessages {
   SnowWarGameTokens: Record<string, never>;
   SpecialRoomEffect: { effectId: number; };
   SpecialSystemChat: { userIndex: number; specialSystemType: number; };
+  TalentLevelUp: { talentTrackName: unknown; level: number; rewardPerks: unknown; rewardProducts: unknown; };
   TalentTrack: Record<string, never>;
   TalentTrackLevel: { talentTrackName: unknown; level: number; maxLevel: number; };
   TargetedOffer: Record<string, never>;
@@ -583,16 +586,16 @@ export interface IncomingMessages {
   WeeklyCompetitiveLeaderboard: { year: number; week: number; maxOffset: number; currentOffset: number; minutesUntilReset: number; gameTypeId: number; leaderboard: unknown; totalListSize: number; };
   WeeklyGameReward: { gameTypeId: number; products: unknown[]; minutesUntilNextWeek: number; rewardingOn: boolean; };
   WeeklyGameRewardWinners: { gameTypeId: number; winners: unknown[]; };
-  Whisper: { userId: number; text: string; links: unknown; gesture: number; trackingId: number; styleId: number; receiverRoomIndex: number; chatBubbleWidthOverride: unknown; hideUsername: boolean; location: unknown; };
+  Whisper: { speechVisibility: number; userId: number; text: string; links: unknown; gesture: number; trackingId: number; styleId: number; receiverRoomIndex: number; chatBubbleWidthOverride: unknown; hideUsername: boolean; location: unknown; };
   WiredAllVariableHolders: { variableInfoAndHolders: unknown; };
   WiredAllVariablesDiffs: { isLastChunk: boolean; removedVariables: unknown; addedOrUpdated: unknown; allVariablesHash: number; };
   WiredAllVariablesHash: { allVariablesHash: unknown; };
-  WiredCinematicOperations: { roomId: number; operations: unknown; };
+  WiredCinematicOperations: { roomId: number; operations: unknown[]; };
   WiredClickSettings: { userOption: number; furniOption: number; };
   WiredClickUserResponse: { index: number; openMenu: boolean; };
   WiredContractContents: { contractId: number; contractType: number; definition: unknown; paymentMode: number; receiveText: unknown; layoutType: unknown; rewardCategory: number; showDialog: boolean; rewardText: unknown; };
   WiredContractUpdateResult: { contractId: number; isSuccess: boolean; failCode: unknown; };
-  WiredEnvironment: { enabledAchievements: unknown; hasClickUserWired: boolean; };
+  WiredEnvironment: { requiresSafetyWarning: boolean; enabledAchievements: unknown; hasClickUserWired: boolean; enabledAchievementNames: unknown; };
   WiredErrorLogs: { errors: unknown; };
   WiredFurniAction: { def: unknown; };
   WiredFurniAddon: { def: unknown; };
@@ -727,6 +730,7 @@ export interface OutgoingMessages {
   ClickFurni: { objectId: unknown; type: unknown; };
   ClientFocusGained: Record<string, never>;
   ClientFocusLost: Record<string, never>;
+  ClientHello: Record<string, never>;
   CloseChest: Record<string, never>;
   CloseIssueDefaultAction: Record<string, never>;
   CloseIssues: Record<string, never>;

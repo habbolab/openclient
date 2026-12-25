@@ -35,7 +35,7 @@ var FurniView = class FurniView {
   _roomPreviewer = null;
   _selectedMainFilter = InventoryFilterTypeHelper.MAIN_ALL;
   _selectedTypeFilter = InventoryFilterTypeHelper.FILTER_TYPE_ANY;
-  _r660aabd21c5751 = false;
+  _isRefreshingFilters = false;
   _imageUpdateTimer;
   _typeFilterIds = [];
   get disposed() {
@@ -136,13 +136,13 @@ var FurniView = class FurniView {
           ? selectedGroupFurni.stuffData.getJSONValue("m")
           : (selectedItem?.description ?? "");
     }
-    this._ra3b8d63c319a42(selectedGroupFurni);
-    this._r5611ae097f3a07();
+    this.updateRarityExtra(selectedGroupFurni);
+    this.updateRentExtra();
   }
-  _rfb5f839bcb1e5f() {
+  updatePosterItems() {
     this.updateFurniExtra((groupItem) => groupItem.category === FurniCategory.POSTER);
   }
-  _r55f8e518346ae7() {
+  updateRoomLayoutItems() {
     this.updateFurniExtra(InventoryFilterTypeHelper.isRoomLayout);
   }
   updateFurniExtra(isAffected) {
@@ -167,7 +167,7 @@ var FurniView = class FurniView {
       furniName.text = name;
     }
   }
-  _rbbd9e7fb8e046e(groupItem) {
+  previewGroupItem(groupItem) {
     let furnitureItem = groupItem.peek();
     if (furnitureItem != null) {
       this._roomPreviewer?.reset(false);
@@ -257,7 +257,7 @@ var FurniView = class FurniView {
       this.updateGridFilters();
     }
   }
-  _r5611ae097f3a07() {
+  updateRentExtra() {
     let furniExtra = this._view?.findChildByName("furni_extra");
     let furnitureItem = this._model?.getSelectedItem()?.peek() ?? null;
     if (!(furniExtra == null || furnitureItem == null || !furnitureItem.isRented)) {
@@ -288,7 +288,7 @@ var FurniView = class FurniView {
     let itemGrid = this._view.findChildByName("item_grid");
     let itemGridPages = this._view.findChildByName("item_grid_pages");
     this._grid = new FurniGrid(itemGrid, itemGridPages);
-    this._r93b0d6f4298217();
+    this.refreshFilterLabels();
     this.updateGridFilters();
     let widget = this._view.findChildByName("furni_preview_widget")?.widget;
     this._roomPreviewer = widget?.roomPreviewer ?? null;
@@ -455,7 +455,7 @@ var FurniView = class FurniView {
       recyclableNumber.filters = [];
     }
   }
-  _ra3b8d63c319a42(furnitureItem) {
+  updateRarityExtra(furnitureItem) {
     let furniExtra = this._view?.findChildByName("furni_extra");
     if (furniExtra != null) {
       if (furnitureItem != null && furnitureItem.stuffData.rarityLevel >= 0) {
@@ -770,7 +770,7 @@ var FurniView = class FurniView {
         }
       }
     }
-    if (windowEvent.type === WindowEvent.WINDOW_EVENT_SELECTED && !this._r660aabd21c5751)
+    if (windowEvent.type === WindowEvent.WINDOW_EVENT_SELECTED && !this._isRefreshingFilters)
       if (windowModel.name === "filter.options") {
         let selectedFilterId = this.getSelectedFilterId(windowModel, FurniView.MAIN_FILTER_IDS);
         this.populateTypeFilterOptions(selectedFilterId, this.getPreservedTypeFilter(selectedFilterId));
@@ -779,12 +779,12 @@ var FurniView = class FurniView {
         this.updateGridFilters();
       }
   }
-  _r93b0d6f4298217() {
+  refreshFilterLabels() {
     if (this._view == null || this._view.disposed || this._model == null) return;
     let filterOptions = this._view.findChildByName("filter.options");
     let sortOptions = this._view.findChildByName("sort.options");
     let localization = this._model.controller.localization;
-    this._r660aabd21c5751 = true;
+    this._isRefreshingFilters = true;
     try {
       if (filterOptions != null) {
         filterOptions.populate(FurniView.MAIN_FILTER_IDS.map((filterId) => this.getMainFilterLabel(filterId)));
@@ -796,13 +796,13 @@ var FurniView = class FurniView {
         sortOptions.populate(
           furniSortOptions.map(
             ([sortKey, defaultLabel]) =>
-              localization?._r3d86b014dec240(`inventory.sort.${sortKey}`, defaultLabel) ?? defaultLabel,
+              localization?.getLanguageLocalization(`inventory.sort.${sortKey}`, defaultLabel) ?? defaultLabel,
           ),
         );
         sortOptions.selection = selection;
       }
     } finally {
-      this._r660aabd21c5751 = false;
+      this._isRefreshingFilters = false;
     }
   }
   populateTypeFilterOptions(mainFilter, selectedTypeFilter) {
@@ -903,7 +903,7 @@ var FurniView = class FurniView {
     if (labelEntry != null) {
       let [labelKey, defaultLabel] = labelEntry;
       return (
-        this._model?.controller.localization?._r3d86b014dec240(`inventory.filter.${labelKey}`, defaultLabel) ??
+        this._model?.controller.localization?.getLanguageLocalization(`inventory.filter.${labelKey}`, defaultLabel) ??
         defaultLabel
       );
     }
@@ -916,7 +916,9 @@ var FurniView = class FurniView {
         let defaultLabel =
           InventoryFilterTypeHelper.OTHER_FILTER_OPTIONS.find(([optionId]) => optionId === typeFilter)?.[1] ??
           typeFilter;
-        return localization?._r3d86b014dec240(`inventory.filter.others.${typeFilter}`, defaultLabel) ?? defaultLabel;
+        return (
+          localization?.getLanguageLocalization(`inventory.filter.others.${typeFilter}`, defaultLabel) ?? defaultLabel
+        );
       }
       if (InventoryFilterTypeHelper.isAttributeFilter(mainFilter)) {
         let displayName = typeFilter.replaceAll("_", " ");
@@ -927,7 +929,9 @@ var FurniView = class FurniView {
             : mainFilter === InventoryFilterTypeHelper.MAIN_ENVIRONMENT
               ? "product.environment"
               : "product.type.plural";
-        return localization?._r3d86b014dec240(`${keyPrefix}.${typeFilter}`, capitalizedLabel) ?? capitalizedLabel;
+        return (
+          localization?.getLanguageLocalization(`${keyPrefix}.${typeFilter}`, capitalizedLabel) ?? capitalizedLabel
+        );
       }
     }
     return this._model?.controller.localization?.getLocalization(`inventory.furni.filter.type.${typeFilter}`) ?? "";

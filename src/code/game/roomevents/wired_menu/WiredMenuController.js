@@ -348,7 +348,7 @@ var WiredMenuController = class WiredMenuController extends Component {
       this._wiredInspectButton = parser.wiredInspectButton;
       this.setPlayTestMode(parser.playTestMode);
       this._wiredWhisperDisabled = parser.wiredWhisperDisabled;
-      this.uiStyle = parser._r1916d89907795e;
+      this.uiStyle = parser.wiredMenuUiStyle;
     }
   }
   onControllerMessageEvent(messageEvent) {

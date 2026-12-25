@@ -1,12 +1,12 @@
 var DeflateExport = PakoDeflate;
 var deflateExport = pakoDeflateBuffer;
-var ___5r = pakoDeflateRaw;
+var deflateRawFunction = pakoDeflateRaw;
 var gzipExport = pakoGzip;
 var deflateApiConstants = pakoZlibConstants;
 var deflateModule = {
   Deflate: DeflateExport,
   deflate: deflateExport,
-  deflateRaw: ___5r,
+  deflateRaw: deflateRawFunction,
   gzip: gzipExport,
   constants: deflateApiConstants,
 };
@@ -368,17 +368,17 @@ var INFLATE_CODES = 0;
 var INFLATE_LENS = 1;
 var INFLATE_DISTS = 2;
 var {
-  Z_FINISH: Dct,
-  Z_BLOCK: Agt,
-  Z_TREES: Qce,
-  Z_OK: hI,
-  Z_STREAM_END: Tgt,
-  Z_NEED_DICT: Rgt,
-  Z_STREAM_ERROR: ju,
-  Z_DATA_ERROR: Sft,
-  Z_MEM_ERROR: Pft,
-  Z_BUF_ERROR: kgt,
-  Z_DEFLATED: Nct,
+  Z_FINISH: INFLATE_Z_FINISH,
+  Z_BLOCK: INFLATE_Z_BLOCK,
+  Z_TREES: INFLATE_Z_TREES,
+  Z_OK: INFLATE_Z_OK,
+  Z_STREAM_END: INFLATE_Z_STREAM_END,
+  Z_NEED_DICT: INFLATE_Z_NEED_DICT,
+  Z_STREAM_ERROR: INFLATE_Z_STREAM_ERROR,
+  Z_DATA_ERROR: INFLATE_Z_DATA_ERROR,
+  Z_MEM_ERROR: INFLATE_Z_MEM_ERROR,
+  Z_BUF_ERROR: INFLATE_Z_BUF_ERROR,
+  Z_DEFLATED: INFLATE_Z_DEFLATED,
 } = pakoZlibConstants;
 var HEAD = 16180;
 var FLAGS = 16181;
@@ -402,11 +402,11 @@ var CODELENS = 16198;
 var LEN_ = 16199;
 var LEN = 16200;
 var LENEXT = 16201;
-var ___ir = 16202;
+var DIST = 16202;
 var DISTEXT = 16203;
 var MATCH = 16204;
 var LIT = 16205;
-var ___Ve = 16206;
+var CHECK = 16206;
 var LENGTH = 16207;
 var DONE = 16208;
 var BAD = 16209;

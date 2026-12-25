@@ -9,7 +9,7 @@ var WiredContextMenuButton = class WiredContextMenuButton {
   _callback = null;
   _id = 0;
   _enabled = false;
-  _r5ea3087cf3bbf5 = 0;
+  labelContentWidth = 0;
   constructor(template) {
     this.window = template.clone();
     this._button = this.window.findChildByName("button");
@@ -28,7 +28,7 @@ var WiredContextMenuButton = class WiredContextMenuButton {
       this._button.color = 4281286990;
     });
   }
-  static _r75a476729c5627(template) {
+  static acquireFromPool(template) {
     return this.POOL.pop() ?? new WiredContextMenuButton(template);
   }
   initialize(id, text, enabled, callback) {
@@ -38,7 +38,7 @@ var WiredContextMenuButton = class WiredContextMenuButton {
     this._label.autoSize = TextFieldAutoSize.NONE;
     this._label.wordWrap = false;
     this._label.text = text;
-    this._r5ea3087cf3bbf5 = Math.ceil(this._label.textWidth) + 14;
+    this.labelContentWidth = Math.ceil(this._label.textWidth) + 14;
     this._label.wordWrap = true;
     this._label.autoSize = TextFieldAutoSize.CENTER;
     this._label.text = text;
@@ -62,7 +62,7 @@ var WiredContextMenuButton = class WiredContextMenuButton {
     this._callback = null;
     this._id = 0;
     this._enabled = false;
-    this._r5ea3087cf3bbf5 = 0;
+    this.labelContentWidth = 0;
     WiredContextMenuButton.POOL.push(this);
   }
 };

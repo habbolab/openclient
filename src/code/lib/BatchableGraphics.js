@@ -1,11 +1,11 @@
-var ____r;
+var identityGroupTransform;
 var BatchableGraphics;
 var initBatchableGraphics = __esm(() => {
   "use strict";
 
   initMatrix();
   initMultiplyHexColors();
-  ____r = new Matrix();
+  identityGroupTransform = new Matrix();
   BatchableGraphics = class {
     static {
       __name(this, "BatchableGraphics");
@@ -40,7 +40,7 @@ var initBatchableGraphics = __esm(() => {
         : bgrColor + ((this.alpha * 255) << 24);
     }
     get transform() {
-      return this.renderable?.groupTransform || ____r;
+      return this.renderable?.groupTransform || identityGroupTransform;
     }
     copyTo(target) {
       target.indexOffset = this.indexOffset;

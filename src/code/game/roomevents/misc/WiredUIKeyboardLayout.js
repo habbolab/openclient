@@ -2,9 +2,9 @@ var WiredUIKeyboardLayout = class {
   static {
     __name(this, "WiredUIKeyboardLayout");
   }
-  static _reb7d29ce41f437 = 84;
-  static _rc3db095599e7a1 = [87, 65, 83, 68];
-  static _rff3a15b3ae1621 = [38, 37, 40, 39];
+  static CHAT_KEY_CODE = 84;
+  static WASD_KEY_CODES = [87, 65, 83, 68];
+  static ARROW_KEY_CODES = [38, 37, 40, 39];
   static ROWS = [
     [49, 50, 51, 52, 53, 54, 55, 56, 57, 48],
     [81, 87, 69, 82, 84, 89, 85, 73, 79, 80],
@@ -12,25 +12,25 @@ var WiredUIKeyboardLayout = class {
     [90, 88, 67, 86, 66, 78, 77, 38],
     [32, 37, 40, 39],
   ];
-  static _re23f97f8de203c = { 13: "enter", 32: "space", 37: "left", 38: "up", 39: "right", 40: "down" };
-  static _r38b0c371819688 = { 13: "Enter", 32: "Space", 37: "\u2190", 38: "\u2191", 39: "\u2192", 40: "\u2193" };
-  static _rae37d8d4b335ac(code) {
-    return code === this._reb7d29ce41f437
+  static KEY_NAMES = { 13: "enter", 32: "space", 37: "left", 38: "up", 39: "right", 40: "down" };
+  static KEY_LABELS = { 13: "Enter", 32: "Space", 37: "\u2190", 38: "\u2191", 39: "\u2192", 40: "\u2193" };
+  static inputKey(code) {
+    return code === this.CHAT_KEY_CODE
       ? null
       : (code >= 65 && code <= 90) || (code >= 48 && code <= 57)
         ? "key_" + String.fromCharCode(code).toLowerCase()
-        : this._re23f97f8de203c[code]
-          ? "key_" + this._re23f97f8de203c[code]
+        : this.KEY_NAMES[code]
+          ? "key_" + this.KEY_NAMES[code]
           : null;
   }
   static label(code) {
-    return this._r38b0c371819688[code] ?? String.fromCharCode(code);
+    return this.KEY_LABELS[code] ?? String.fromCharCode(code);
   }
-  static _re51c43460001af(code) {
-    return this._rff3a15b3ae1621[this._rc3db095599e7a1.indexOf(code)] ?? code;
+  static toArrowKeyCode(code) {
+    return this.ARROW_KEY_CODES[this.WASD_KEY_CODES.indexOf(code)] ?? code;
   }
-  static _r58c2b118c0f1c3(code, layout) {
-    if (layout === KeyboardLayoutEnum._r7af31ccb1bbcce)
+  static mapKeyForLayout(code, layout) {
+    if (layout === KeyboardLayoutEnum.AZERTY)
       switch (code) {
         case 87:
           return 90;

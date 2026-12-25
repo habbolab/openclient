@@ -70,9 +70,9 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
   _waitingBreedRequestRoomObjectId = -1;
   _waitingBreedTargetRoomObjectId = -1;
   _buttonsSetupRoomIndex = -1;
-  _r43c33017e0df21 = null;
-  _ra92b77b915b24d = null;
-  _r37bcc5e93a3469 = null;
+  wiredContextMenuEvent = null;
+  buttonsSetupBeforeWiredMenu = null;
+  wiredMenuView = null;
   _buttonsSetup = null;
   get mainWindow() {
     return this._view?.window ?? null;
@@ -176,9 +176,9 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
   dispose() {
     if (!this.disposed) {
       this.removeAvatarHighlightTimer();
-      this._r37bcc5e93a3469?.dispose();
-      this._r37bcc5e93a3469 = null;
-      this._r43c33017e0df21 = this._ra92b77b915b24d = this._buttonsSetup = null;
+      this.wiredMenuView?.dispose();
+      this.wiredMenuView = null;
+      this.wiredContextMenuEvent = this.buttonsSetupBeforeWiredMenu = this._buttonsSetup = null;
       this._buttonsSetupRoomIndex = -1;
       this._roomEvents?.events?.removeEventListener?.(
         WiredUserClickHandledEvent.WIRED_USER_CLICK_HANDLED,
@@ -543,7 +543,7 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
         }
         break;
       case RoomWidgetRoomObjectUpdateEvent.OBJECT_DESELECTED:
-        this._r43c33017e0df21 = this._buttonsSetup = null;
+        this.wiredContextMenuEvent = this._buttonsSetup = null;
         this._buttonsSetupRoomIndex = -1;
         if (this._view != null && !(this._view instanceof NewUserHelpView)) {
           this.removeView(this._view, false);
@@ -652,7 +652,7 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
       this._ownAvatarHighlighted = false;
       this.removeAvatarHighlightTimer();
       if (contextInfoView instanceof WiredAvatarMenuView) {
-        this._ra92b77b915b24d = null;
+        this.buttonsSetupBeforeWiredMenu = null;
       }
       if (this._hideViewsOnRemove || contextInfoView instanceof WiredAvatarMenuView) {
         contextInfoView.hide(delayed);
@@ -685,7 +685,7 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
       this.updateContextViewLocation(this._decorateModeView, time);
     }
     for (let bubble of [...this._avatarNameBubbles.getValues()].reverse())
-      if (this._rb96376ed09d9e7(bubble.objectId)) {
+      if (this.isWiredUserVisible(bubble.objectId)) {
         this.updateContextViewLocation(bubble, time, bubble.isGameRoomMode);
       } else {
         this.removeView(bubble, false);
@@ -776,7 +776,7 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
     this._breedPetBubbles.reset();
     this.checkUpdateNeed();
   }
-  _rb96376ed09d9e7(roomObjectId) {
+  isWiredUserVisible(roomObjectId) {
     let roomObject = this.handler?.roomEngine?.getRoomObject(
       this.handler.roomSession?.roomId ?? 0,
       roomObjectId,
@@ -787,7 +787,7 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
     return Number.isNaN(number) || number < 100;
   }
   showUserName(userData, roomObjectId) {
-    if (!this._avatarNameBubbles.hasKey(userData.name) && this._rb96376ed09d9e7(roomObjectId)) {
+    if (!this._avatarNameBubbles.hasKey(userData.name) && this.isWiredUserVisible(roomObjectId)) {
       let userNameView = new UserNameView(this);
       UserNameView.setup(
         userNameView,
@@ -1112,8 +1112,8 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
   }
   maybeSetupMenuView(roomIndex) {
     if (this._roomEvents?.enabledAchievements()) {
-      if (this._r43c33017e0df21?.index === roomIndex) {
-        this._rbbb52067225a82();
+      if (this.wiredContextMenuEvent?.index === roomIndex) {
+        this.applyPendingWiredContextMenu();
       }
       return;
     }
@@ -1439,26 +1439,30 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
         this.removeView(bubble, false);
     }
   }, "onRoomObjectRemoved");
-  onUserClickHandledEvent = __name((r43c33017e0df21) => {
-    if (!(this.disposed || this.handler?.roomEngine?.getSelectedAvatarId() !== r43c33017e0df21.index)) {
-      if (this._view instanceof WiredAvatarMenuView && this._view.roomIndex === r43c33017e0df21.index) {
-        this._buttonsSetup = this._ra92b77b915b24d;
-        this._buttonsSetupRoomIndex = r43c33017e0df21.index;
+  onUserClickHandledEvent = __name((wiredContextMenuEvent) => {
+    if (!(this.disposed || this.handler?.roomEngine?.getSelectedAvatarId() !== wiredContextMenuEvent.index)) {
+      if (this._view instanceof WiredAvatarMenuView && this._view.roomIndex === wiredContextMenuEvent.index) {
+        this._buttonsSetup = this.buttonsSetupBeforeWiredMenu;
+        this._buttonsSetupRoomIndex = wiredContextMenuEvent.index;
         this.removeView(this._view, false);
       }
-      this._r43c33017e0df21 = r43c33017e0df21;
-      this._rbbb52067225a82();
+      this.wiredContextMenuEvent = wiredContextMenuEvent;
+      this.applyPendingWiredContextMenu();
     }
   }, "onUserClickHandledEvent");
-  _rbbb52067225a82() {
-    let r43c33017e0df21 = this._r43c33017e0df21;
+  applyPendingWiredContextMenu() {
+    let wiredContextMenuEvent = this.wiredContextMenuEvent;
     let buttonsSetup = this._buttonsSetup;
-    if (r43c33017e0df21 == null || buttonsSetup == null || this._buttonsSetupRoomIndex !== r43c33017e0df21.index)
+    if (
+      wiredContextMenuEvent == null ||
+      buttonsSetup == null ||
+      this._buttonsSetupRoomIndex !== wiredContextMenuEvent.index
+    )
       return;
-    this._r43c33017e0df21 = null;
-    if (r43c33017e0df21.menu.length === 0) {
-      if (r43c33017e0df21.openMenu) {
-        this.setupMenuView(r43c33017e0df21.index);
+    this.wiredContextMenuEvent = null;
+    if (wiredContextMenuEvent.menu.length === 0) {
+      if (wiredContextMenuEvent.openMenu) {
+        this.setupMenuView(wiredContextMenuEvent.index);
       } else {
         this._buttonsSetup = null;
         this._buttonsSetupRoomIndex = -1;
@@ -1466,39 +1470,45 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
       this.checkUpdateNeed();
       return;
     }
-    this.setupMenuView(r43c33017e0df21.index);
+    this.setupMenuView(wiredContextMenuEvent.index);
     let view = this._view;
     if (view == null) return;
     let canGoBack =
-      r43c33017e0df21.openMenu &&
+      wiredContextMenuEvent.openMenu &&
       view !== this._cachedContextInfoButtonView &&
-      (!(view instanceof RentableBotMenuView) || view._rc7622869ff6dc1());
+      (!(view instanceof RentableBotMenuView) || view.hasVisibleButtons());
     view.hide(false);
     this._view = null;
-    this._ra92b77b915b24d = buttonsSetup;
-    if (this._r37bcc5e93a3469 == null || this._r37bcc5e93a3469.disposed) {
-      this._r37bcc5e93a3469 = new WiredAvatarMenuView(this);
+    this.buttonsSetupBeforeWiredMenu = buttonsSetup;
+    if (this.wiredMenuView == null || this.wiredMenuView.disposed) {
+      this.wiredMenuView = new WiredAvatarMenuView(this);
     }
-    this._r37bcc5e93a3469.initialize(
+    this.wiredMenuView.initialize(
       view.userName,
-      r43c33017e0df21.menu,
+      wiredContextMenuEvent.menu,
       (menuItem) => {
-        this._roomEvents?._r245e8ba13f7abd(true, r43c33017e0df21.index, menuItem);
+        this._roomEvents?.sendContextMenuOptionSelected(true, wiredContextMenuEvent.index, menuItem);
         this.removeView(this._view, false);
         this.checkUpdateNeed();
       },
       canGoBack
         ? () => {
-            let ra92b77b915b24d = this._ra92b77b915b24d;
+            let buttonsSetupBeforeWiredMenu = this.buttonsSetupBeforeWiredMenu;
             this.removeView(this._view, false);
-            ra92b77b915b24d?.();
+            buttonsSetupBeforeWiredMenu?.();
             this.checkUpdateNeed();
           }
         : null,
       this.localizations?.getLocalization("wired.context_menu.normal") ?? "",
     );
-    this._view = this._r37bcc5e93a3469;
-    AvatarContextInfoButtonView.setup(this._view, view.userId, view.userName, r43c33017e0df21.index, view.userType);
+    this._view = this.wiredMenuView;
+    AvatarContextInfoButtonView.setup(
+      this._view,
+      view.userId,
+      view.userName,
+      wiredContextMenuEvent.index,
+      view.userType,
+    );
     this.checkUpdateNeed();
   }
   onWaitingConfirmationAlert = __name((alert, event) => {

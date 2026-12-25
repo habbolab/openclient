@@ -57,7 +57,7 @@ var OfferController = class {
       );
     }
   }
-  minimizeMallOffer(mallOffer, t = false) {
+  minimizeMallOffer(mallOffer, unused = false) {
     this.destroyView();
     this._extension = new MallOfferMinimizedView(this, mallOffer);
   }

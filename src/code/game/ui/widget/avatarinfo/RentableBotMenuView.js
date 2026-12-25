@@ -66,19 +66,19 @@ var RentableBotMenuView = class extends AvatarContextInfoButtonView {
         this.activeView = this.getMinimizedView();
         return;
       }
-      this._ree875ca32449ff();
+      this.createButtonsWindow();
       this.activeView = this._window;
     }
   }
-  _rc7622869ff6dc1() {
+  hasVisibleButtons() {
     if (this.isMinimized) {
-      this._ree875ca32449ff();
+      this.createButtonsWindow();
     }
     for (let i = 0; i < (this._buttons?.numListItems ?? 0); i++)
       if (this._buttons?.getListItemAt(i)?.visible) return true;
     return false;
   }
-  _ree875ca32449ff() {
+  createButtonsWindow() {
     let widget = this.widget;
     if (!(!widget?.assets || !widget.windowManager)) {
       if (this._window == null) {

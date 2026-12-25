@@ -19,7 +19,7 @@ var AvatarInfoWidgetHandler = class {
   get container() {
     return this._container;
   }
-  _rbaf5374a35a1ec(userId) {
+  canInviteUserToGroup(userId) {
     let roomSession = this.roomSession;
     if (!roomSession?.isGuildRoom) return false;
     let userDataByIndex = roomSession.userDataManager.getUserDataByIndex(roomSession.ownUserRoomId);
@@ -29,9 +29,9 @@ var AvatarInfoWidgetHandler = class {
       userData != null &&
       userDataByIndex.webID !== userData.webID &&
       !userData.isBlocked &&
-      userData._r4bf070f206f77c === UserMessageData._rfab19b1ad74680 &&
-      (userDataByIndex._r4bf070f206f77c === UserMessageData._read5a1b42a25bf ||
-        userDataByIndex._r4bf070f206f77c === UserMessageData._r094155ca4c5f55)
+      userData.groupRank === UserMessageData.GROUP_RANK_REGULAR &&
+      (userDataByIndex.groupRank === UserMessageData.GROUP_RANK_MODERATOR ||
+        userDataByIndex.groupRank === UserMessageData.GROUP_RANK_ADMIN)
     );
   }
   get roomEngine() {

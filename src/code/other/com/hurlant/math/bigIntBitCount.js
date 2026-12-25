@@ -10,4 +10,4 @@ function bigIntBitCount(value) {
   return count;
 }
 __name(bigIntBitCount, "bigIntBitCount");
-bigIntSetFunctionName(bigIntBitCount, "bigIntBitCount");
+__name(bigIntBitCount, "bigIntBitCount");

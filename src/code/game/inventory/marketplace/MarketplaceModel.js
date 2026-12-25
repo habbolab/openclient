@@ -198,7 +198,7 @@ var MarketplaceModel = class MarketplaceModel {
     }
   }
   releaseItems() {
-    this._view?._r96d92c9a324430();
+    this._view?.closeBuyTokensWindow();
     if (this._controller?.furniModel != null && this._offerItems != null && this._offerGroup != null) {
       let itemIds = new Set();
       for (let furnitureItem of this._offerItems) itemIds.add(furnitureItem.id);
@@ -299,7 +299,7 @@ var MarketplaceModel = class MarketplaceModel {
           );
           break;
         case 4:
-          this._view?._r89fe87adf7598a(this._tokenBatchPrice, this._tokenBatchSize);
+          this._view?.showBuyTokensWindow(this._tokenBatchPrice, this._tokenBatchSize);
           break;
         case 5:
           this.releaseItems();

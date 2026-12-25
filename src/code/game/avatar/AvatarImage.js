@@ -475,7 +475,7 @@ var AvatarImage = class AvatarImage {
       container.destroy({ children: true });
     }
   }
-  getHeadRegPoints(e) {
+  getHeadRegPoints(unused) {
     let imageContainer = this._cache?.getImageContainer(AvatarBodyPartType.HEAD, this._frameCounter) ?? null;
     return imageContainer == null
       ? new FlashPoint(0, 0)
@@ -486,10 +486,10 @@ var AvatarImage = class AvatarImage {
       this._effectAnimationId == null ? null : this._avatarStructure?.getAnimation(this._effectAnimationId);
     if (animation == null) return 0;
     let action = this._cache?.getBodyPartCache(AvatarBodyPartType.HEAD)?.getAction() ?? null;
-    let offset = animation._rec31441fc2bca5(action, this._mainDirection, cannotStandUp);
+    let offset = animation.getFaceOffsetY(action, this._mainDirection, cannotStandUp);
     return this._scale === AvatarScaleType.LARGE ? offset : offset / 2;
   }
-  _rfd9d83285a55e6(e) {
+  getFaceOffsetPoint(unused) {
     let imageContainer = this._cache?.getImageContainer(AvatarBodyPartType.HEAD, this._frameCounter) ?? null;
     return imageContainer == null || imageContainer.faceOffset == null
       ? new FlashPoint(0, 0)

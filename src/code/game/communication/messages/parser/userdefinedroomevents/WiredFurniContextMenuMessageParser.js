@@ -11,7 +11,7 @@ var WiredFurniContextMenuMessageParser = class {
   }
   parse(wrapper) {
     this.id = wrapper.readInteger();
-    this.menu = WiredContextMenuParser._r1dc2661cafc9e2(wrapper);
+    this.menu = WiredContextMenuParser.parseMenuItems(wrapper);
     return true;
   }
 };

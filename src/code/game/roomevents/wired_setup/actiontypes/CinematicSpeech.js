@@ -4,15 +4,15 @@ var CinematicSpeech = class CinematicSpeech extends CinematicFollow {
   }
   static NOTIFICATION_INFO = 211;
   _text;
-  _r0c27ea2717f060;
-  _r4b21ba29e80717;
+  _timeoutOption;
+  _timeoutDuration;
   _showNext;
-  _r2fe26330fdf5bc;
-  _r8e0a0548b62a7b;
-  _rbb9ed2429d57b6;
+  _showNextDelay;
+  _revealOption;
+  _speakerSideDropdown;
   _toolCompletionFlags;
   get code() {
-    return ActionTypeCodes._r30273c955f6cfc;
+    return ActionTypeCodes.CINEMATIC_SPEECH;
   }
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;
@@ -31,38 +31,36 @@ var CinematicSpeech = class CinematicSpeech extends CinematicFollow {
       () => 0,
       () => "",
     );
-    this._r4b21ba29e80717 = presetManager.createNumberInput(new NumberInputParam(4e3, 1e3, 6e4, 65));
-    this._r2fe26330fdf5bc = presetManager.createNumberInput(new NumberInputParam(1e3, 0, 6e4, 65));
+    this._timeoutDuration = presetManager.createNumberInput(new NumberInputParam(4e3, 1e3, 6e4, 65));
+    this._showNextDelay = presetManager.createNumberInput(new NumberInputParam(1e3, 0, 6e4, 65));
     this._showNext = presetManager.createCheckboxOption(
-      new CheckboxOptionParam(this.l("cinematic.speech.show_next"), -1, this._r2fe26330fdf5bc),
+      new CheckboxOptionParam(this.l("cinematic.speech.show_next"), -1, this._showNextDelay),
     );
-    this._r0c27ea2717f060 = presetManager.createCheckboxOption(
-      new CheckboxOptionParam(this.l("cinematic.speech.timeout"), -1, this._r4b21ba29e80717),
+    this._timeoutOption = presetManager.createCheckboxOption(
+      new CheckboxOptionParam(this.l("cinematic.speech.timeout"), -1, this._timeoutDuration),
     );
-    this._r8e0a0548b62a7b = presetManager.createCheckboxOption(
-      new CheckboxOptionParam(this.l("cinematic.speech.reveal")),
-    );
+    this._revealOption = presetManager.createCheckboxOption(new CheckboxOptionParam(this.l("cinematic.speech.reveal")));
     let speakerSideLabel = this.l("cinematic.speech.speaker_side");
-    this._rbb9ed2429d57b6 = presetManager.createDropdown(
+    this._speakerSideDropdown = presetManager.createDropdown(
       new DropdownParam(speakerSideLabel, [
         new ExpandableDropdownOption(0, this.l("cinematic.speech.speaker_side.0")),
         new ExpandableDropdownOption(1, this.l("cinematic.speech.speaker_side.1")),
       ]),
     );
-    this._toolCompletionFlags = presetManager._r36f7f842f08afe(this.mergedSourceOptions(2));
+    this._toolCompletionFlags = presetManager.createCinematicSpeechCompletionPreset(this.mergedSourceOptions(2));
     wiredUIBuilder.addElements(
       presetManager.createUsageInfoSection(this.l("cinematic.speech.usage"), true),
       presetManager.createSection(this.l("message"), this._text),
       presetManager.createSection(
         this.l("cinematic.speech.lifetime"),
-        presetManager.createSimpleListView(true, [this._showNext, this._r0c27ea2717f060]),
+        presetManager.createSimpleListView(true, [this._showNext, this._timeoutOption]),
       ),
       presetManager.createSection(
         this.l("cinematic.speech.visual_settings"),
         presetManager.createSimpleListView(true, [
-          this._r8e0a0548b62a7b,
+          this._revealOption,
           presetManager.createText(speakerSideLabel),
-          this._rbb9ed2429d57b6,
+          this._speakerSideDropdown,
         ]),
       ),
       presetManager.createSection(
@@ -76,13 +74,13 @@ var CinematicSpeech = class CinematicSpeech extends CinematicFollow {
     super.onEditStart(event);
     this._text.text = event.stringParam;
     this._text.setTextReferences(event.wiredContext.textPlaceholders);
-    this._r0c27ea2717f060.selected = event.getBoolean(1);
-    this._r4b21ba29e80717.value = event.getInt(2);
-    this._r8e0a0548b62a7b.selected = event.getBoolean(3);
+    this._timeoutOption.selected = event.getBoolean(1);
+    this._timeoutDuration.value = event.getInt(2);
+    this._revealOption.selected = event.getBoolean(3);
     this._showNext.selected = event.getBoolean(4);
-    this._r2fe26330fdf5bc.value = event.getInt(5);
+    this._showNextDelay.value = event.getInt(5);
     this._toolCompletionFlags.init(event);
-    this._rbb9ed2429d57b6.selectedId = event.getInt(10);
+    this._speakerSideDropdown.selectedId = event.getInt(10);
   }
   onEditInitialized() {
     this._toolCompletionFlags.onEditInitialized();
@@ -98,14 +96,14 @@ var CinematicSpeech = class CinematicSpeech extends CinematicFollow {
   readIntParamsFromForm() {
     return [
       ...super.readIntParamsFromForm(),
-      Number(this._r0c27ea2717f060.selected),
-      this._r4b21ba29e80717.value,
-      Number(this._r8e0a0548b62a7b.selected),
+      Number(this._timeoutOption.selected),
+      this._timeoutDuration.value,
+      Number(this._revealOption.selected),
       Number(this._showNext.selected),
-      this._r2fe26330fdf5bc.value,
+      this._showNextDelay.value,
       ...this._toolCompletionFlags.intParams,
-      this._rbb9ed2429d57b6.selectedId,
-      this._toolCompletionFlags._r1f1295eb5c828f,
+      this._speakerSideDropdown.selectedId,
+      this._toolCompletionFlags.completionFlags,
     ];
   }
   readVariableIdsFromForm() {

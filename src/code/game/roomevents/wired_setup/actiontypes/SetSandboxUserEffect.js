@@ -4,7 +4,7 @@ var SetSandboxUserEffect = class extends DefaultActionType {
   }
   _effectId;
   get code() {
-    return ActionTypeCodes._r0cf336a04d1fd9;
+    return ActionTypeCodes.SET_SANDBOX_USER_EFFECT;
   }
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;

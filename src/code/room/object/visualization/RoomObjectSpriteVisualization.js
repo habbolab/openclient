@@ -89,7 +89,7 @@ var RoomObjectSpriteVisualization = class RoomObjectSpriteVisualization {
   get image() {
     return this.getImage(0, -1);
   }
-  getImage(fillColor, t) {
+  getImage(fillColor, unused) {
     let flashRectangle = new FlashRectangle();
     let spriteImages = [];
     let hasBounds = false;

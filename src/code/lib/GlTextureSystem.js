@@ -1,4 +1,4 @@
-var __n_r;
+var GL_TEXTURE_BYTES_PER_PIXEL;
 var GlTextureSystem;
 var GlTextureSystemExport;
 var initGlTextureSystem = __esm(() => {
@@ -20,7 +20,7 @@ var initGlTextureSystem = __esm(() => {
   initMapFormatToGlInternalFormat();
   initMapFormatToGlType();
   initMapViewDimensionToGlTarget();
-  __n_r = 4;
+  GL_TEXTURE_BYTES_PER_PIXEL = 4;
   GlTextureSystem = class GlTextureSystem {
     static {
       __name(this, "_GlTextureSystem");
@@ -41,7 +41,7 @@ var initGlTextureSystem = __esm(() => {
         name: "glTexture",
       });
       let uploads = {
-        image: ___ne,
+        image: glUploadImageResource,
         buffer: glUploadBufferImageResource,
         video: glUploadVideoResource,
         compressed: glUploadCompressedTextureResource,
@@ -375,7 +375,7 @@ var initGlTextureSystem = __esm(() => {
       let frame = texture.frame;
       let width = Math.max(Math.round(frame.width * resolution), 1);
       let height = Math.max(Math.round(frame.height * resolution), 1);
-      let uint8Array = new Uint8Array(__n_r * width * height);
+      let uint8Array = new Uint8Array(GL_TEXTURE_BYTES_PER_PIXEL * width * height);
       let renderer = this._renderer;
       let renderTarget = renderer.renderTarget.getRenderTarget(texture);
       let gpuRenderTarget = renderer.renderTarget.getGpuRenderTarget(renderTarget);

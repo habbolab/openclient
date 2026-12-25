@@ -5,7 +5,7 @@ var CinematicShake = class extends DefaultActionType {
   _duration;
   _strength;
   get code() {
-    return ActionTypeCodes._r8725410074f2ea;
+    return ActionTypeCodes.CINEMATIC_SHAKE;
   }
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;

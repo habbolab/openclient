@@ -35,7 +35,7 @@ var initGenerateTextureSystem = __esm(() => {
         clearColor =
           Array.isArray(clearColor) && clearColor.length === 4
             ? clearColor
-            : ___a.shared.setValue(clearColor).toArray();
+            : ColorClass.shared.setValue(clearColor).toArray();
       } else {
         clearColor = noColor;
       }

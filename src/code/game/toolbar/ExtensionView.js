@@ -8,7 +8,7 @@ var ExtensionView = class ExtensionView {
   _extensionListWindow = null;
   _items = new HabboMap();
   _disposed = false;
-  _r6dee69d7c3cacc = true;
+  _isExtensionListVisible = true;
   _landingView = false;
   _extensionWindows = [];
   _windowManager;
@@ -35,13 +35,13 @@ var ExtensionView = class ExtensionView {
   get visible() {
     return this._extensionListWindow?.visible ?? false;
   }
-  set visible(r6dee69d7c3cacc) {
-    this._r6dee69d7c3cacc = r6dee69d7c3cacc;
+  set visible(isExtensionListVisible) {
+    this._isExtensionListVisible = isExtensionListVisible;
     this.refreshVisibility();
   }
   refreshVisibility() {
     if (this._extensionListWindow != null) {
-      this._extensionListWindow.visible = this._r6dee69d7c3cacc;
+      this._extensionListWindow.visible = this._isExtensionListVisible;
       this.refreshItemWindow();
       this.queueResizeEvent();
     }
@@ -120,11 +120,11 @@ var ExtensionView = class ExtensionView {
     if (this._extensionListWindow == null) return;
     this._extensionListWindow.removeListItems();
     this._extensionListWindow.y = ExtensionView.MARGIN;
-    let rcd3705bdcee63e = this._toolbar?.roomEngine?._rcd3705bdcee63e ?? false;
+    let isCinematicCameraActive = this._toolbar?.roomEngine?.isCinematicCameraActive ?? false;
     for (let extensionWindow of this._extensionWindows) {
       let keyForWindow = this.getKeyForWindow(extensionWindow);
       if (!(
-        rcd3705bdcee63e &&
+        isCinematicCameraActive &&
         keyForWindow !== ToolbarDisplayExtensionIds.PURSE &&
         keyForWindow !== ToolbarDisplayExtensionIds.SETTINGS_EXTENSION_ID
       )) {
@@ -155,7 +155,7 @@ var ExtensionView = class ExtensionView {
           case ToolbarDisplayExtensionIds.PURSE:
             this._extensionListWindow.addListItem(extensionWindow);
             this._extensionListWindow.y =
-              ExtensionView.MARGIN + (rcd3705bdcee63e ? 0 : ExtensionView.PURSE_EXTENSION_OFFSET);
+              ExtensionView.MARGIN + (isCinematicCameraActive ? 0 : ExtensionView.PURSE_EXTENSION_OFFSET);
             break;
           default:
             if (!this._landingView) {

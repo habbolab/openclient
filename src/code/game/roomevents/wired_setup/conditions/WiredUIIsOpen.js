@@ -4,10 +4,10 @@ var WiredUIIsOpen = class extends DefaultConditionType {
   }
   _option;
   get code() {
-    return ConditionCodes._r9a2dd7470b72bd;
+    return ConditionCodes.WIRED_UI_IS_OPEN;
   }
   get negativeCode() {
-    return ConditionCodes._r7432f685d52897;
+    return ConditionCodes.NOT_WIRED_UI_IS_OPEN;
   }
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;

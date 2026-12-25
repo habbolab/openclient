@@ -16,7 +16,7 @@ var ChatItem = class {
   _forcedUserName = null;
   _extraParam = 0;
   _chatBubbleWidthOverride;
-  _re501caddaed1ec;
+  speechVisibility;
   _tableTabMarkupEnabled = false;
   _hideUsername;
   _hasCustomLocation;
@@ -46,7 +46,7 @@ var ChatItem = class {
     this._forcedUserName = forcedUserName;
     this._extraParam = extraParam;
     this._chatBubbleWidthOverride = roomSessionChatEvent.chatBubbleWidthOverride;
-    this._re501caddaed1ec = roomSessionChatEvent._re501caddaed1ec;
+    this.speechVisibility = roomSessionChatEvent.speechVisibility;
     this._hideUsername = roomSessionChatEvent.hideUsername || roomSessionChatEvent.userId < 0;
     this._hasCustomLocation = roomSessionChatEvent.location != null;
   }

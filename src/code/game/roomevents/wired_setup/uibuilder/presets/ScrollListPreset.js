@@ -8,7 +8,7 @@ var ScrollListPreset = class ScrollListPreset extends WiredUIPreset {
   _elements;
   _center = false;
   _scrollParams;
-  _rfe78b61691549d = null;
+  _resizeTimeout = null;
   _ignoreListeners = false;
   constructor(roomEvents, presetManager, presetWiredStyle) {
     super(roomEvents, presetManager, presetWiredStyle);
@@ -75,9 +75,9 @@ var ScrollListPreset = class ScrollListPreset extends WiredUIPreset {
     );
   }
   onScrollableWindowResized = __name((...args) => {
-    if (!(this._ignoreListeners || this.disposing || this._rfe78b61691549d !== null)) {
-      this._rfe78b61691549d = setTimeout(() => {
-        this._rfe78b61691549d = null;
+    if (!(this._ignoreListeners || this.disposing || this._resizeTimeout !== null)) {
+      this._resizeTimeout = setTimeout(() => {
+        this._resizeTimeout = null;
         this.resize();
       }, 0);
     }
@@ -95,10 +95,10 @@ var ScrollListPreset = class ScrollListPreset extends WiredUIPreset {
         WindowEvent.WINDOW_EVENT_RESIZED,
         this.onScrollableWindowResized,
       );
-      if (this._rfe78b61691549d !== null) {
-        clearTimeout(this._rfe78b61691549d);
+      if (this._resizeTimeout !== null) {
+        clearTimeout(this._resizeTimeout);
       }
-      this._rfe78b61691549d = null;
+      this._resizeTimeout = null;
       super.dispose();
       this._container.dispose();
       this._container = null;

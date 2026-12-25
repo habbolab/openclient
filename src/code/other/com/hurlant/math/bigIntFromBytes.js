@@ -7,4 +7,4 @@ function bigIntFromBytes(bytes, unsigned) {
   return result;
 }
 __name(bigIntFromBytes, "bigIntFromBytes");
-bigIntSetFunctionName(bigIntFromBytes, "bigIntFromBytes");
+__name(bigIntFromBytes, "bigIntFromBytes");

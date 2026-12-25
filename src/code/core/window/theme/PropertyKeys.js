@@ -91,7 +91,7 @@ var PropertyKeys = class {
   static SPACING = "spacing";
   static THICKNESS = "thickness";
   static UNDERLINE = "underline";
-  static ANTIALIAS_TYPE_RANGE = [___i.NORMAL, ___i.ADVANCED];
+  static ANTIALIAS_TYPE_RANGE = [AntiAliasType.NORMAL, AntiAliasType.ADVANCED];
   static ETCHING_POSITION_RANGE = [
     TextStyle.TOP_LEFT,
     TextStyle.TOP,

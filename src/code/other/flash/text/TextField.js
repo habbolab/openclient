@@ -2,7 +2,7 @@ var TextField = class TextField extends DisplayObject {
   static {
     __name(this, "TextField");
   }
-  _r50f488a3218447 = true;
+  _isKeyboardFocusable = true;
   static defaultStageQuality = "high";
   static LOG_FONT_METRICS = false;
   static _hoveredField = null;
@@ -237,7 +237,7 @@ var TextField = class TextField extends DisplayObject {
     return this._text;
   }
   set text(text) {
-    let previousScroll = this._rb95fa6edd5c267();
+    let previousScroll = this.captureScrollExtents();
     this._appliedTextFormat = null;
     this._inlineImages.clear();
     this._htmlText = "";
@@ -250,7 +250,7 @@ var TextField = class TextField extends DisplayObject {
     return this._htmlText;
   }
   set htmlText(htmlText) {
-    let previousScroll = this._rb95fa6edd5c267();
+    let previousScroll = this.captureScrollExtents();
     this._appliedTextFormat = null;
     this._htmlText = htmlText ?? "";
     let parsed = HtmlTextParser.parseHtmlText(this._htmlText, this._styleSheet);
@@ -416,7 +416,7 @@ var TextField = class TextField extends DisplayObject {
   replaceRangeWithText() {
     return this.selectable && this.isMouseInteractive();
   }
-  _r48648951991421(beginIndex, endIndex, text) {
+  replaceSelectionRange(beginIndex, endIndex, text) {
     return this.canEditSelection()
       ? (this.setSelection(beginIndex, endIndex), text.length > 0 ? this.insertText(text) : this.deleteSelectedText())
       : false;
@@ -824,7 +824,7 @@ var TextField = class TextField extends DisplayObject {
     }
   }, "onStageDoubleClick");
   onPointerDown = __name((event) => {
-    if (!TextField._r5e01667e27f8b9(event)) return;
+    if (!TextField.isPrimaryPointerButton(event)) return;
     let pointerGlobalPosition = TextField.getPointerGlobalPosition(event);
     if (pointerGlobalPosition == null) return;
     let localPoint = this.getPixiContainer().toLocal(pointerGlobalPosition);
@@ -895,7 +895,7 @@ var TextField = class TextField extends DisplayObject {
     );
   }, "onPointerUp");
   onPointerDoubleClick = __name((event) => {
-    if (!TextField._r5e01667e27f8b9(event)) return;
+    if (!TextField.isPrimaryPointerButton(event)) return;
     let pointerGlobalPosition = TextField.getPointerGlobalPosition(event);
     if (pointerGlobalPosition == null) return;
     let localPoint = this.getPixiContainer().toLocal(pointerGlobalPosition);
@@ -1763,7 +1763,7 @@ var TextField = class TextField extends DisplayObject {
         canvasSurface);
   }
   onPointerTap = __name((event) => {
-    if (!TextField._r5e01667e27f8b9(event) || this._linkRanges.length === 0) return;
+    if (!TextField.isPrimaryPointerButton(event) || this._linkRanges.length === 0) return;
     let pointerGlobalPosition = TextField.getPointerGlobalPosition(event);
     if (pointerGlobalPosition == null) return;
     let localPoint = this.getPixiContainer().toLocal(pointerGlobalPosition);
@@ -1776,7 +1776,7 @@ var TextField = class TextField extends DisplayObject {
         }
     }
   }, "onPointerTap");
-  static _r5e01667e27f8b9(event) {
+  static isPrimaryPointerButton(event) {
     let mouseEvent = event;
     return (mouseEvent?.button ?? 0) === 0 && !isMacControlClick(mouseEvent);
   }
@@ -2152,9 +2152,9 @@ var TextField = class TextField extends DisplayObject {
       this._textWidthCache.delete(value);
     }
   }
-  _rb95fa6edd5c267() {
+  captureScrollExtents() {
     return this._scrollH > 0 || this._scrollV > 1
-      ? { _reb14f6651129bb: this.maxScrollH, _rfe0437ee73e83e: this.maxScrollV }
+      ? { previousMaxScrollH: this.maxScrollH, previousMaxScrollV: this.maxScrollV }
       : null;
   }
   setHtmlPlainText(text, previousScroll) {
@@ -2199,8 +2199,8 @@ var TextField = class TextField extends DisplayObject {
       }
       scrollChanged =
         scrollClamped ||
-        maxScrollH !== previousScroll._reb14f6651129bb ||
-        maxScrollV !== previousScroll._rfe0437ee73e83e;
+        maxScrollH !== previousScroll.previousMaxScrollH ||
+        maxScrollV !== previousScroll.previousMaxScrollV;
     }
     this.updateStyle();
     if (scrollChanged) {

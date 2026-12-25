@@ -8,7 +8,7 @@ var SeasonalCurrencyIndicator = class SeasonalCurrencyIndicator extends Currency
   _balance = -1;
   _displayedActivityPointType;
   _toolbar;
-  _r37d3cdc6ab5614 = null;
+  _catalogEvents = null;
   constructor(
     toolbar,
     windowManagerComponent,
@@ -35,16 +35,16 @@ var SeasonalCurrencyIndicator = class SeasonalCurrencyIndicator extends Currency
   get displayedActivityPointType() {
     return this._displayedActivityPointType;
   }
-  registerUpdateEvents(r37d3cdc6ab5614) {
-    if (!(r37d3cdc6ab5614 == null || this._r37d3cdc6ab5614 === r37d3cdc6ab5614)) {
-      this._r37d3cdc6ab5614?.removeEventListener?.(PurseEvent.ACTIVITY_POINT_BALANCE, this.onBalance);
-      this._r37d3cdc6ab5614 = r37d3cdc6ab5614;
-      r37d3cdc6ab5614.addEventListener?.(PurseEvent.ACTIVITY_POINT_BALANCE, this.onBalance);
+  registerUpdateEvents(catalogEvents) {
+    if (!(catalogEvents == null || this._catalogEvents === catalogEvents)) {
+      this._catalogEvents?.removeEventListener?.(PurseEvent.ACTIVITY_POINT_BALANCE, this.onBalance);
+      this._catalogEvents = catalogEvents;
+      catalogEvents.addEventListener?.(PurseEvent.ACTIVITY_POINT_BALANCE, this.onBalance);
     }
   }
   dispose() {
-    this._r37d3cdc6ab5614?.removeEventListener?.(PurseEvent.ACTIVITY_POINT_BALANCE, this.onBalance);
-    this._r37d3cdc6ab5614 = null;
+    this._catalogEvents?.removeEventListener?.(PurseEvent.ACTIVITY_POINT_BALANCE, this.onBalance);
+    this._catalogEvents = null;
     super.dispose();
   }
   onContainerClick(windowMouseEvent) {

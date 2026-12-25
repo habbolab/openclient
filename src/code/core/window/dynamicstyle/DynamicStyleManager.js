@@ -104,7 +104,7 @@ var DynamicStyleManager = class {
     this._styles.set(DynamicStyle.BRIGHTNESS_AND_SHADOW_UNDER_GENTLE, shadowUnderGentleStyle);
     this._styles.set(DynamicStyle.REWARD_TRACK_ITEM, rewardTrackItemStyle);
     this._styles.set(DynamicStyle.BUTTON, buttonStyle);
-    let groupButtonStyle = new DynamicStyle(DynamicStyle._rf4b379939ea5bc);
+    let groupButtonStyle = new DynamicStyle(DynamicStyle.GROUP_BUTTON);
     groupButtonStyle.defaultStyles = {};
     let groupButtonIconStyle = new DynamicStyle();
     groupButtonIconStyle.defaultStyles = { etchingColor: 1207959552, etchingPoint: [0, 0] };
@@ -121,6 +121,6 @@ var DynamicStyleManager = class {
     };
     groupButtonIconStyle.disabledStyles = { colorTransform: [1, 1, 1, 1, 0, 0, 0, 0] };
     groupButtonStyle.childDynamicStyles.set("#icon", groupButtonIconStyle);
-    this._styles.set(DynamicStyle._rf4b379939ea5bc, groupButtonStyle);
+    this._styles.set(DynamicStyle.GROUP_BUTTON, groupButtonStyle);
   }
 };

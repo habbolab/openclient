@@ -1,11 +1,11 @@
-var __u_r;
+var emptyHoleIndices;
 var buildPolygon;
 var initBuildPolygon = __esm(() => {
   "use strict";
 
   initExtensions();
   initTriangulateWithHoles();
-  __u_r = [];
+  emptyHoleIndices = [];
   buildPolygon = {
     extension: { type: ExtensionType.ShapeBuilder, name: "polygon" },
     build(shape, points) {
@@ -13,7 +13,7 @@ var initBuildPolygon = __esm(() => {
       return true;
     },
     triangulate(points, vertices, verticesStride, verticesOffset, indices, indicesOffset) {
-      triangulateWithHoles(points, __u_r, vertices, verticesStride, verticesOffset, indices, indicesOffset);
+      triangulateWithHoles(points, emptyHoleIndices, vertices, verticesStride, verticesOffset, indices, indicesOffset);
     },
   };
 });

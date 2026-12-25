@@ -3,8 +3,8 @@ var GetWeeklyGameRewardComposer = class {
     __name(this, "GetWeeklyGameRewardComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(gameTypeId) {
+    this._data.push(gameTypeId);
   }
   getMessageArray() {
     return this._data ?? [];

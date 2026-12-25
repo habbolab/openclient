@@ -168,8 +168,8 @@ var Component = class Component {
   getProperty(key, parameters = null) {
     return this._context.configuration?.getProperty(key, parameters) ?? "";
   }
-  setProperty(key, value, lockKey = false, a = false) {
-    this._context.configuration?.setProperty(key, value, lockKey, a);
+  setProperty(key, value, lockKey = false, unused = false) {
+    this._context.configuration?.setProperty(key, value, lockKey, unused);
   }
   getBoolean(key) {
     return this._context.configuration?.getBoolean(key) ?? false;

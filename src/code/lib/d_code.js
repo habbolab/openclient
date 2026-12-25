@@ -558,26 +558,32 @@ var pakoZlibConstants = {
   Z_UNKNOWN: 2,
   Z_DEFLATED: 8,
 };
-var { _tr_init: dmt, _tr_stored_block: MYe, _tr_flush_block: cmt, _tr_tally: p4, _tr_align: fmt } = trees;
 var {
-  Z_NO_FLUSH: m4,
-  Z_PARTIAL_FLUSH: lmt,
-  Z_FULL_FLUSH: bmt,
-  Z_FINISH: zu,
-  Z_BLOCK: Act,
-  Z_OK: bf,
-  Z_STREAM_END: Tct,
-  Z_STREAM_ERROR: C2,
-  Z_DATA_ERROR: _mt,
-  Z_BUF_ERROR: uYe,
-  Z_DEFAULT_COMPRESSION: umt,
-  Z_FILTERED: hmt,
-  Z_HUFFMAN_ONLY: zce,
-  Z_RLE: pmt,
-  Z_FIXED: mmt,
-  Z_DEFAULT_STRATEGY: gmt,
-  Z_UNKNOWN: vmt,
-  Z_DEFLATED: Jce,
+  _tr_init: initTrees,
+  _tr_stored_block: storeTreesBlock,
+  _tr_flush_block: flushTreesBlock,
+  _tr_tally: tallyTrees,
+  _tr_align: alignTrees,
+} = trees;
+var {
+  Z_NO_FLUSH: DEFLATE_Z_NO_FLUSH,
+  Z_PARTIAL_FLUSH: DEFLATE_Z_PARTIAL_FLUSH,
+  Z_FULL_FLUSH: DEFLATE_Z_FULL_FLUSH,
+  Z_FINISH: DEFLATE_Z_FINISH,
+  Z_BLOCK: DEFLATE_Z_BLOCK,
+  Z_OK: DEFLATE_Z_OK,
+  Z_STREAM_END: DEFLATE_Z_STREAM_END,
+  Z_STREAM_ERROR: DEFLATE_Z_STREAM_ERROR,
+  Z_DATA_ERROR: DEFLATE_Z_DATA_ERROR,
+  Z_BUF_ERROR: DEFLATE_Z_BUF_ERROR,
+  Z_DEFAULT_COMPRESSION: DEFLATE_Z_DEFAULT_COMPRESSION,
+  Z_FILTERED: DEFLATE_Z_FILTERED,
+  Z_HUFFMAN_ONLY: DEFLATE_Z_HUFFMAN_ONLY,
+  Z_RLE: DEFLATE_Z_RLE,
+  Z_FIXED: DEFLATE_Z_FIXED,
+  Z_DEFAULT_STRATEGY: DEFLATE_Z_DEFAULT_STRATEGY,
+  Z_UNKNOWN: DEFLATE_Z_UNKNOWN,
+  Z_DEFLATED: DEFLATE_Z_DEFLATED,
 } = pakoZlibConstants;
 var MAX_MEM_LEVEL = 9;
 var DEFLATE_MAX_WBITS = 15;
@@ -657,7 +663,7 @@ var flushPending = __name((strm) => {
   }
 }, "flush_pending");
 var flushBlockOnly = __name((state, last) => {
-  cmt(state, state.block_start >= 0 ? state.block_start : -1, state.strstart - state.block_start, last);
+  flushTreesBlock(state, state.block_start >= 0 ? state.block_start : -1, state.strstart - state.block_start, last);
   state.block_start = state.strstart;
   flushPending(state.strm);
 }, "flush_block_only");
@@ -793,11 +799,14 @@ var deflate_stored = __name((state, flush) => {
       (left = state.strstart - state.block_start),
       length > left + state.strm.avail_in && (length = left + state.strm.avail_in),
       length > have && (length = have),
-      length < minBlock && ((length === 0 && flush !== zu) || flush === m4 || length !== left + state.strm.avail_in))
+      length < minBlock &&
+        ((length === 0 && flush !== DEFLATE_Z_FINISH) ||
+          flush === DEFLATE_Z_NO_FLUSH ||
+          length !== left + state.strm.avail_in))
     )
       break;
-    last = flush === zu && length === left + state.strm.avail_in ? 1 : 0;
-    MYe(state, 0, 0, last);
+    last = flush === DEFLATE_Z_FINISH && length === left + state.strm.avail_in ? 1 : 0;
+    storeTreesBlock(state, 0, 0, last);
     state.pending_buf[state.pending - 4] = length;
     state.pending_buf[state.pending - 3] = length >> 8;
     state.pending_buf[state.pending - 2] = ~length;
@@ -850,7 +859,10 @@ var deflate_stored = __name((state, flush) => {
   }
   return last
     ? BS_FINISH_DONE
-    : flush !== m4 && flush !== zu && state.strm.avail_in === 0 && state.strstart === state.block_start
+    : flush !== DEFLATE_Z_NO_FLUSH &&
+        flush !== DEFLATE_Z_FINISH &&
+        state.strm.avail_in === 0 &&
+        state.strstart === state.block_start
       ? BS_BLOCK_DONE
       : ((have = state.window_size - state.strstart),
         state.strm.avail_in > have &&
@@ -871,10 +883,14 @@ var deflate_stored = __name((state, flush) => {
         (have = state.pending_buf_size - have > 65535 ? 65535 : state.pending_buf_size - have),
         (minBlock = have > state.w_size ? state.w_size : have),
         (left = state.strstart - state.block_start),
-        (left >= minBlock || ((left || flush === zu) && flush !== m4 && state.strm.avail_in === 0 && left <= have)) &&
+        (left >= minBlock ||
+          ((left || flush === DEFLATE_Z_FINISH) &&
+            flush !== DEFLATE_Z_NO_FLUSH &&
+            state.strm.avail_in === 0 &&
+            left <= have)) &&
           ((length = left > have ? have : left),
-          (last = flush === zu && state.strm.avail_in === 0 && length === left ? 1 : 0),
-          MYe(state, state.block_start, length, last),
+          (last = flush === DEFLATE_Z_FINISH && state.strm.avail_in === 0 && length === left ? 1 : 0),
+          storeTreesBlock(state, state.block_start, length, last),
           (state.block_start += length),
           flushPending(state.strm)),
         last ? BS_FINISH_STARTED : BS_NEED_MORE);
@@ -885,7 +901,7 @@ var deflate_fast = __name((state, flush) => {
   for (;;) {
     if (state.lookahead < MIN_LOOKAHEAD) {
       fill_window(state);
-      if (state.lookahead < MIN_LOOKAHEAD && flush === m4) return BS_NEED_MORE;
+      if (state.lookahead < MIN_LOOKAHEAD && flush === DEFLATE_Z_NO_FLUSH) return BS_NEED_MORE;
       if (state.lookahead === 0) break;
     }
     hashHead = 0;
@@ -899,7 +915,7 @@ var deflate_fast = __name((state, flush) => {
     }
     if (state.match_length >= DEFLATE_MIN_MATCH) {
       if (
-        ((bflush = p4(state, state.strstart - state.match_start, state.match_length - DEFLATE_MIN_MATCH)),
+        ((bflush = tallyTrees(state, state.strstart - state.match_start, state.match_length - DEFLATE_MIN_MATCH)),
         (state.lookahead -= state.match_length),
         state.match_length <= state.max_lazy_match && state.lookahead >= DEFLATE_MIN_MATCH)
       ) {
@@ -918,14 +934,14 @@ var deflate_fast = __name((state, flush) => {
         state.ins_h = HASH(state, state.ins_h, state.window[state.strstart + 1]);
       }
     } else {
-      bflush = p4(state, 0, state.window[state.strstart]);
+      bflush = tallyTrees(state, 0, state.window[state.strstart]);
       state.lookahead--;
       state.strstart++;
     }
     if (bflush && (flushBlockOnly(state, false), state.strm.avail_out === 0)) return BS_NEED_MORE;
   }
   state.insert = state.strstart < DEFLATE_MIN_MATCH - 1 ? state.strstart : DEFLATE_MIN_MATCH - 1;
-  return flush === zu
+  return flush === DEFLATE_Z_FINISH
     ? (flushBlockOnly(state, true), state.strm.avail_out === 0 ? BS_FINISH_STARTED : BS_FINISH_DONE)
     : state.sym_next && (flushBlockOnly(state, false), state.strm.avail_out === 0)
       ? BS_NEED_MORE
@@ -938,7 +954,7 @@ var deflate_slow = __name((state, flush) => {
   for (;;) {
     if (state.lookahead < MIN_LOOKAHEAD) {
       fill_window(state);
-      if (state.lookahead < MIN_LOOKAHEAD && flush === m4) return BS_NEED_MORE;
+      if (state.lookahead < MIN_LOOKAHEAD && flush === DEFLATE_Z_NO_FLUSH) return BS_NEED_MORE;
       if (state.lookahead === 0) break;
     }
     hashHead = 0;
@@ -958,7 +974,7 @@ var deflate_slow = __name((state, flush) => {
       state.match_length = longest_match(state, hashHead);
       if (
         state.match_length <= 5 &&
-        (state.strategy === hmt ||
+        (state.strategy === DEFLATE_Z_FILTERED ||
           (state.match_length === DEFLATE_MIN_MATCH && state.strstart - state.match_start > 4096))
       ) {
         state.match_length = DEFLATE_MIN_MATCH - 1;
@@ -966,7 +982,7 @@ var deflate_slow = __name((state, flush) => {
     }
     if (state.prev_length >= DEFLATE_MIN_MATCH && state.match_length <= state.prev_length) {
       maxInsert = state.strstart + state.lookahead - DEFLATE_MIN_MATCH;
-      bflush = p4(state, state.strstart - 1 - state.prev_match, state.prev_length - DEFLATE_MIN_MATCH);
+      bflush = tallyTrees(state, state.strstart - 1 - state.prev_match, state.prev_length - DEFLATE_MIN_MATCH);
       state.lookahead -= state.prev_length - 1;
       state.prev_length -= 2;
       do
@@ -981,7 +997,7 @@ var deflate_slow = __name((state, flush) => {
       state.strstart++;
       if (bflush && (flushBlockOnly(state, false), state.strm.avail_out === 0)) return BS_NEED_MORE;
     } else if (state.match_available) {
-      bflush = p4(state, 0, state.window[state.strstart - 1]);
+      bflush = tallyTrees(state, 0, state.window[state.strstart - 1]);
       if (bflush) {
         flushBlockOnly(state, false);
       }
@@ -995,11 +1011,11 @@ var deflate_slow = __name((state, flush) => {
     }
   }
   if (state.match_available) {
-    bflush = p4(state, 0, state.window[state.strstart - 1]);
+    bflush = tallyTrees(state, 0, state.window[state.strstart - 1]);
     state.match_available = 0;
   }
   state.insert = state.strstart < DEFLATE_MIN_MATCH - 1 ? state.strstart : DEFLATE_MIN_MATCH - 1;
-  return flush === zu
+  return flush === DEFLATE_Z_FINISH
     ? (flushBlockOnly(state, true), state.strm.avail_out === 0 ? BS_FINISH_STARTED : BS_FINISH_DONE)
     : state.sym_next && (flushBlockOnly(state, false), state.strm.avail_out === 0)
       ? BS_NEED_MORE
@@ -1014,7 +1030,7 @@ var deflate_rle = __name((state, flush) => {
   for (;;) {
     if (state.lookahead <= DEFLATE_MAX_MATCH) {
       fill_window(state);
-      if (state.lookahead <= DEFLATE_MAX_MATCH && flush === m4) return BS_NEED_MORE;
+      if (state.lookahead <= DEFLATE_MAX_MATCH && flush === DEFLATE_Z_NO_FLUSH) return BS_NEED_MORE;
       if (state.lookahead === 0) break;
     }
     state.match_length = 0;
@@ -1044,19 +1060,19 @@ var deflate_rle = __name((state, flush) => {
       }
     }
     if (state.match_length >= DEFLATE_MIN_MATCH) {
-      bflush = p4(state, 1, state.match_length - DEFLATE_MIN_MATCH);
+      bflush = tallyTrees(state, 1, state.match_length - DEFLATE_MIN_MATCH);
       state.lookahead -= state.match_length;
       state.strstart += state.match_length;
       state.match_length = 0;
     } else {
-      bflush = p4(state, 0, state.window[state.strstart]);
+      bflush = tallyTrees(state, 0, state.window[state.strstart]);
       state.lookahead--;
       state.strstart++;
     }
     if (bflush && (flushBlockOnly(state, false), state.strm.avail_out === 0)) return BS_NEED_MORE;
   }
   state.insert = 0;
-  return flush === zu
+  return flush === DEFLATE_Z_FINISH
     ? (flushBlockOnly(state, true), state.strm.avail_out === 0 ? BS_FINISH_STARTED : BS_FINISH_DONE)
     : state.sym_next && (flushBlockOnly(state, false), state.strm.avail_out === 0)
       ? BS_NEED_MORE
@@ -1066,17 +1082,17 @@ var deflate_huff = __name((state, flush) => {
   let bflush;
   for (;;) {
     if (state.lookahead === 0 && (fill_window(state), state.lookahead === 0)) {
-      if (flush === m4) return BS_NEED_MORE;
+      if (flush === DEFLATE_Z_NO_FLUSH) return BS_NEED_MORE;
       break;
     }
     state.match_length = 0;
-    bflush = p4(state, 0, state.window[state.strstart]);
+    bflush = tallyTrees(state, 0, state.window[state.strstart]);
     state.lookahead--;
     state.strstart++;
     if (bflush && (flushBlockOnly(state, false), state.strm.avail_out === 0)) return BS_NEED_MORE;
   }
   state.insert = 0;
-  return flush === zu
+  return flush === DEFLATE_Z_FINISH
     ? (flushBlockOnly(state, true), state.strm.avail_out === 0 ? BS_FINISH_STARTED : BS_FINISH_DONE)
     : state.sym_next && (flushBlockOnly(state, false), state.strm.avail_out === 0)
       ? BS_NEED_MORE

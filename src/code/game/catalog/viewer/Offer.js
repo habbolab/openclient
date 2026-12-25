@@ -190,7 +190,9 @@ var Offer = class Offer {
   }
   get localizationName() {
     let furnitureName =
-      this._pricingModel === Offer.PRICING_MODEL_SINGLE ? this.product?.furnitureData?._r3852e66cb6df46 : void 0;
+      this._pricingModel === Offer.PRICING_MODEL_SINGLE
+        ? this.product?.furnitureData?.localizedNameTranslation
+        : void 0;
     return furnitureName ?? this._catalog.getProductData(this._localizationId)?.name ?? `\${${this._localizationId}}`;
   }
   get localizationDescription() {

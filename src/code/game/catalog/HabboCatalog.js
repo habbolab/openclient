@@ -74,7 +74,7 @@ var HabboCatalog = class HabboCatalog extends Component {
           this._sessionDataManager = sessionDataManager;
         },
         true,
-        [{ type: SessionDataEvent._rdafd2ce947d42d, callback: this._rf895dd3dc85e72.bind(this) }],
+        [{ type: SessionDataEvent.FURNITURE_NAMES_CHANGED, callback: this.onFurnitureNamesChanged.bind(this) }],
       ),
       new ComponentDependency(
         new IIDRoomEngine(),
@@ -594,7 +594,7 @@ var HabboCatalog = class HabboCatalog extends Component {
           ? this._sessionDataManager.getWallItemData(furniId)
           : null;
   }
-  getFurnitureDataByName(furniName, productType, r = 0) {
+  getFurnitureDataByName(furniName, productType, unused = 0) {
     return this._sessionDataManager == null
       ? null
       : productType === ProductTypeEnum.PRODUCT_TYPE_STUFF
@@ -782,8 +782,8 @@ var HabboCatalog = class HabboCatalog extends Component {
     extraParameter,
     quantity,
     stuffData,
-    o = null,
-    d = true,
+    unused = null,
+    unused2 = true,
     giftReceiverName = null,
     bitmapData = null,
   ) {
@@ -1115,26 +1115,26 @@ var HabboCatalog = class HabboCatalog extends Component {
     this._searchEntriesDirty = true;
     this._furniSearchIndex = null;
   }
-  _rf895dd3dc85e72() {
+  onFurnitureNamesChanged() {
     this.furniDataReady();
     for (let stateEntry of this._catalogStates?.values() ?? []) {
       let currentPage = stateEntry.catalogViewer?.currentPage;
       if (currentPage?.mode === CatalogPage.MODE_SEARCH) {
-        stateEntry._rdaeb5ced385e2f = true;
+        stateEntry.isSearchRefreshPending = true;
       } else {
-        currentPage?._r1755c172046b2c();
+        currentPage?.refreshProductNames();
       }
     }
     let catalogState = this.getCatalogState(this._catalogType);
     if (catalogState != null && this.isMainWindowVisible(catalogState)) {
-      this._r9d57c93c84027c(catalogState);
+      this.refreshPendingSearch(catalogState);
     }
   }
-  _r9d57c93c84027c(catalogState) {
-    if (catalogState._rdaeb5ced385e2f) {
-      catalogState._rdaeb5ced385e2f = false;
+  refreshPendingSearch(catalogState) {
+    if (catalogState.isSearchRefreshPending) {
+      catalogState.isSearchRefreshPending = false;
       if (catalogState.catalogViewer?.currentPage?.mode === CatalogPage.MODE_SEARCH) {
-        this.performSearch(this._r06859b1836b24b(), true);
+        this.performSearch(this.getSearchInputText(), true);
       }
     }
   }
@@ -1457,7 +1457,7 @@ var HabboCatalog = class HabboCatalog extends Component {
       (this.applyCatalogWindowPosition(catalogWindowState.mainContainer),
       (catalogWindowState.mainContainer.visible = true),
       this._windowManager.getDesktop(HabboCatalog.DESKTOP_WINDOW_LAYER)?.addChild(catalogWindowState.mainContainer),
-      this._r9d57c93c84027c(catalogWindowState));
+      this.refreshPendingSearch(catalogWindowState));
   }
   hideMainWindow(catalogWindowState = null, closePage = true) {
     catalogWindowState ??= this.getCatalogState(this._catalogType);
@@ -1848,9 +1848,9 @@ var HabboCatalog = class HabboCatalog extends Component {
     }
   }
   onKeyUpSearchTimer = __name(() => {
-    this.performSearch(this._r06859b1836b24b());
+    this.performSearch(this.getSearchInputText());
   }, "onKeyUpSearchTimer");
-  _r06859b1836b24b() {
+  getSearchInputText() {
     return this._mainContainer?.findChildByName("search.input")?.text ?? "";
   }
   performSearch(searchText, productCode = false) {
@@ -1863,7 +1863,7 @@ var HabboCatalog = class HabboCatalog extends Component {
       catalogState.mainContainer == null
     )
       return;
-    catalogState._rdaeb5ced385e2f = false;
+    catalogState.isSearchRefreshPending = false;
     this.ensureSearchEntries();
     let furniLines = [];
     let searchResults = [];
@@ -1915,12 +1915,12 @@ var HabboCatalog = class HabboCatalog extends Component {
           }
           let searchTerms = [];
           let localizedName = furniData.localizedName;
-          let isTurkish = furniData._rbfe288ce7df3d7 === "tr";
+          let isTurkish = furniData.translationLanguage === "tr";
           if (!isTurkish) {
             HabboCatalog.addSearchTerm(searchTerms, localizedName);
           }
-          if (isTurkish || furniData._r7a595823f57f08 !== localizedName) {
-            HabboCatalog.addSearchTerm(searchTerms, furniData._r7a595823f57f08);
+          if (isTurkish || furniData.defaultLocalizedName !== localizedName) {
+            HabboCatalog.addSearchTerm(searchTerms, furniData.defaultLocalizedName);
           }
           HabboCatalog.addSearchTerm(searchTerms, productName);
           let alphaNumericName = isTurkish ? StringUtil.toAlphaNumericLow(localizedName, "tr") : "";
@@ -1965,7 +1965,7 @@ var HabboCatalog = class HabboCatalog extends Component {
     if (nodesByOfferId != null) for (let node of nodesByOfferId) pageIds.set(node.pageId, true);
   }
   static matchesSearchEntry(searchEntry, normalizedText, alphaNumericText) {
-    if (searchEntry._rfec6300c003a9c.includes(alphaNumericText)) return true;
+    if (searchEntry._alphaNumericName.includes(alphaNumericText)) return true;
     for (let searchTerm of searchEntry.searchTerms) if (searchTerm.indexOf(normalizedText) >= 0) return true;
     return false;
   }

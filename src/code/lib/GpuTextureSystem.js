@@ -60,7 +60,7 @@ var initGpuTextureSystem = __esm(() => {
       });
       let uploads = {
         image: gpuUploadImageResource,
-        buffer: ___$e,
+        buffer: gpuUploadBufferImageResource,
         video: gpuUploadVideoResource,
         compressed: gpuUploadCompressedTextureResource,
         ...GpuTextureSystem.uploadExtensions,

@@ -21,7 +21,7 @@ var FramePreset = class FramePreset extends WiredUIPreset {
   _leftRightMargin = 0;
   _topBottomMargin = 0;
   _ignoreEvents = false;
-  _rfdc16e3fde3751 = null;
+  _observedParent = null;
   _scrollParams = null;
   constructor(roomEvents, presetManager, presetWiredStyle) {
     super(roomEvents, presetManager, presetWiredStyle);
@@ -51,7 +51,7 @@ var FramePreset = class FramePreset extends WiredUIPreset {
       this._frame.setParamFlag(WindowParam.WINDOW_PARAM_MOUSE_SCALING_TARGET, true);
       this._frame.addEventListener(WindowEvent.WINDOW_EVENT_PARENT_ADDED, this.onFrameResized);
       this._frame.addEventListener(WindowEvent.WINDOW_EVENT_PARENT_REMOVED, this.onFrameResized);
-      this._r8833e4068d3942(this._frame.parent);
+      this.observeParent(this._frame.parent);
     }
     if (this._frame.menuButton != null && menuEnabled) {
       this._frame.menuButtonVisible = true;
@@ -199,21 +199,24 @@ var FramePreset = class FramePreset extends WiredUIPreset {
   }
   onFrameResized = __name(() => {
     if (!this.disposed) {
-      this._r8833e4068d3942(this._frame.parent);
+      this.observeParent(this._frame.parent);
     }
   }, "onFrameResized");
-  _r8833e4068d3942(rfdc16e3fde3751) {
-    if (this._rfdc16e3fde3751 !== rfdc16e3fde3751) {
-      this._rfdc16e3fde3751?.removeEventListener(WindowEvent.WINDOW_EVENT_CHILD_RESIZED, this._r871cf73160dc00);
-      this._rfdc16e3fde3751 = rfdc16e3fde3751;
-      rfdc16e3fde3751?.addEventListener(WindowEvent.WINDOW_EVENT_CHILD_RESIZED, this._r871cf73160dc00);
+  observeParent(observedParent) {
+    if (this._observedParent !== observedParent) {
+      this._observedParent?.removeEventListener(
+        WindowEvent.WINDOW_EVENT_CHILD_RESIZED,
+        this.onObservedParentChildResized,
+      );
+      this._observedParent = observedParent;
+      observedParent?.addEventListener(WindowEvent.WINDOW_EVENT_CHILD_RESIZED, this.onObservedParentChildResized);
     }
   }
-  _r871cf73160dc00 = __name((event) => {
+  onObservedParentChildResized = __name((event) => {
     if (!this._ignoreEvents && event instanceof WindowEvent && event.related === this._frame) {
       this.resizeToWidth(this._frame.width);
     }
-  }, "_r871cf73160dc00");
+  }, "onObservedParentChildResized");
   onContentsResized = __name((event) => {
     if (!this._ignoreEvents) {
       this.fixHeight();
@@ -257,7 +260,7 @@ var FramePreset = class FramePreset extends WiredUIPreset {
   }
   dispose() {
     if (!this.disposed) {
-      this._r8833e4068d3942(null);
+      this.observeParent(null);
       this._listViewPreset.window.removeEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.onContentsResized);
       this._frame.removeEventListener(WindowEvent.WINDOW_EVENT_PARENT_ADDED, this.onFrameResized);
       this._frame.removeEventListener(WindowEvent.WINDOW_EVENT_PARENT_REMOVED, this.onFrameResized);

@@ -50,7 +50,11 @@ var ocBadges = (() => {
         own();
         if (!clientAsked) message.block();
         const byId = (list) => new Map(list.map((item) => [item.id, item]));
-        done({ bases: [...data.baseParts].sort((a, b) => a.id - b.id), parts: byId([...data.baseParts, ...data.layerParts]), colors: byId(data.badgeColors) });
+        done({
+          bases: [...data.baseParts].sort((a, b) => a.id - b.id),
+          parts: byId([...data.baseParts, ...data.layerParts]),
+          colors: byId(data.badgeColors),
+        });
       });
       try {
         asking = true;
@@ -90,15 +94,21 @@ var ocBadges = (() => {
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = SIZE;
     const context = canvas.getContext("2d");
-    for (const [, kind, id, color, position] of code.replace(/[0-9a-f]{32}$/, "").matchAll(/([bst])(\d{2})(\d{2})(\w)/g)) {
+    for (const [, kind, id, color, position] of code
+      .replace(/[0-9a-f]{32}$/, "")
+      .matchAll(/([bst])(\d{2})(\d{2})(\w)/g)) {
       const number = Number(id) + (kind === "t" ? T_SYMBOL_OFFSET : 0);
       const part = kind === "b" ? data.bases[number - 1] : data.parts.get(symbolId(number));
       if (!part?.fileName) {
-        if (!missing.has(`${kind}${number}`)) console.warn(`[badges] no part for ${kind === "b" ? "base" : "symbol"} ${number}`);
+        if (!missing.has(`${kind}${number}`))
+          console.warn(`[badges] no part for ${kind === "b" ? "base" : "symbol"} ${number}`);
         missing.add(`${kind}${number}`);
         continue;
       }
-      const [picture, mask] = await Promise.all([image(part.fileName), part.maskFileName ? image(part.maskFileName) : null]);
+      const [picture, mask] = await Promise.all([
+        image(part.fileName),
+        part.maskFileName ? image(part.maskFileName) : null,
+      ]);
       const [x, y] = place(picture, /\d/.test(position) ? Number(position) : 4);
       const layer = document.createElement("canvas");
       layer.width = picture.width;
@@ -131,7 +141,11 @@ var ocBadges = (() => {
       const found = BADGE.exec(url.pathname);
       if (!found || !HABBO.test(url.hostname) || url.origin === location.origin) return Promise.resolve(address);
       const code = found[1].toLowerCase();
-      if (!made.has(code)) made.set(code, compose(code).catch(() => (made.delete(code), address)));
+      if (!made.has(code))
+        made.set(
+          code,
+          compose(code).catch(() => (made.delete(code), address)),
+        );
       return made.get(code);
     },
   };

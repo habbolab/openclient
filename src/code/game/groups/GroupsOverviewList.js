@@ -7,65 +7,63 @@ var GroupsOverviewList = class GroupsOverviewList {
   static {
     __name(this, "GroupsOverviewList");
   }
-  static _r88860856850bc9 = [];
+  static _recycledRows = [];
   _rows = [];
   _template;
   _disposed = false;
   getRow(entry) {
-    let row = GroupsOverviewList._r88860856850bc9.pop() ?? new GroupsOverviewListItem(this._template);
+    let row = GroupsOverviewList._recycledRows.pop() ?? new GroupsOverviewListItem(this._template);
     row.initialize(this._controller, entry);
     return row;
   }
-  _r0ac601c0d7e5f9(entries) {
+  setEntries(entries) {
     this.clear();
     for (let entry of entries) {
       let row = this.getRow(entry);
       this._rows.push(row);
       this.list.addListItem(row.window);
     }
-    this._r50f1d8da258b80();
+    this.updateRowWidths();
     this.list.scrollV = 0;
   }
-  _r1a725ed4733423(entry) {
+  addEntry(entry) {
     let row = this.getRow(entry);
     this._rows.unshift(row);
     this.list.addListItemAt(row.window, 0);
-    this._r50f1d8da258b80();
+    this.updateRowWidths();
   }
   recycle(row) {
     this.list.removeListItem(row.window);
     row.recycle();
-    GroupsOverviewList._r88860856850bc9.push(row);
+    GroupsOverviewList._recycledRows.push(row);
   }
   clear() {
     this._rows.forEach((row) => this.recycle(row));
     this._rows.length = 0;
   }
-  _rde1a57a0731286(groupId) {
-    let index = this._rows.findIndex((row) => row._reaf86645649809 === groupId);
+  removeInvitation(groupId) {
+    let index = this._rows.findIndex((row) => row.invitationId === groupId);
     if (!(index < 0)) {
       this.recycle(this._rows[index]);
       this._rows.splice(index, 1);
-      this._r50f1d8da258b80();
+      this.updateRowWidths();
     }
   }
-  _r50f1d8da258b80() {
+  updateRowWidths() {
     let rowWidth = this._template.width + (this.list.isScrollBarVisible ? 0 : 10);
     for (let row of this._rows) row.window.width = rowWidth;
   }
-  _rc89e32e6426729(groupId, disabled) {
+  setActionsDisabled(groupId, disabled) {
     this._rows
-      .find((row) => row._reaf86645649809 === groupId)
-      ?._rc89e32e6426729(disabled || this._controller._re290057eafffdf);
+      .find((row) => row.invitationId === groupId)
+      ?.setActionsDisabled(disabled || this._controller.isRejectingAll);
   }
-  _r4c8bc238756907() {
+  updateActionsDisabled() {
     for (let row of this._rows)
-      row._rc89e32e6426729(
-        this._controller._re290057eafffdf || this._controller._r1e2c504e096f51(row._reaf86645649809),
-      );
+      row.setActionsDisabled(this._controller.isRejectingAll || this._controller.isActionPending(row.invitationId));
   }
-  _ra95c81d45e15ff(summary) {
-    this._rows.find((row) => row.groupId === summary.groupId)?._ra95c81d45e15ff(summary);
+  updateGroupSummary(summary) {
+    this._rows.find((row) => row.groupId === summary.groupId)?.updateGroupSummary(summary);
   }
   dispose() {
     if (!this._disposed) {

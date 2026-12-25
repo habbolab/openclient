@@ -3,7 +3,7 @@ var DynamicStyle = class DynamicStyle {
     __name(this, "DynamicStyle");
   }
   static STYLE_LIFTED_HOVER = "lifted_hover";
-  static _rf4b379939ea5bc = "group_button";
+  static GROUP_BUTTON = "group_button";
   static BUTTON = "button";
   static BRIGHTNESS_AND_SHADOW_UNDER = "brightness_and_shadow_under";
   static BRIGHTNESS_AND_SHADOW_UNDER_GENTLE = "brightness_and_shadow_under_gentle";

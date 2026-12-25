@@ -1,21 +1,13 @@
-var gameLobbyPlayerDataDefineProperty = Object.defineProperty;
-var gameLobbyPlayerDataSetName = __name(
-  (target, value) => gameLobbyPlayerDataDefineProperty(target, "name", { value, configurable: true }),
-  "__name",
-);
 var GameLobbyPlayerData = class {
   static {
     __name(this, "GameLobbyPlayerData");
   }
-  static {
-    gameLobbyPlayerDataSetName(this, "GameLobbyPlayerData");
-  }
-  static comparePlayersByTotalScore = gameLobbyPlayerDataSetName((playerA, playerB) => {
+  static comparePlayersByTotalScore = __name((playerA, playerB) => {
     let totalScore = playerA.totalScore;
     let otherTotalScore = playerB.totalScore;
     return totalScore < otherTotalScore ? 1 : totalScore === otherTotalScore ? 0 : -1;
   }, "comparePlayersByTotalScore");
-  static comparePlayersBySkillLevel = gameLobbyPlayerDataSetName((playerA, playerB) => {
+  static comparePlayersBySkillLevel = __name((playerA, playerB) => {
     let skillLevel = playerA.skillLevel;
     let otherSkillLevel = playerB.skillLevel;
     return skillLevel < otherSkillLevel ? 1 : skillLevel === otherSkillLevel ? 0 : -1;

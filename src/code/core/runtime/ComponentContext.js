@@ -50,7 +50,9 @@ var ComponentContext = class extends Component {
   }
   error(lastError, critical, category = -1, error = null) {
     this._lastError = lastError;
-    this.events.dispatchEvent?.(new CoreErrorEvent(Component.COMPONENT_EVENT_ERROR, lastError, critical, category, error));
+    this.events.dispatchEvent?.(
+      new CoreErrorEvent(Component.COMPONENT_EVENT_ERROR, lastError, critical, category, error),
+    );
     return false;
   }
   getLastErrorMessage() {
@@ -112,7 +114,8 @@ var ComponentContext = class extends Component {
       for (let interfaceXml of interfacesXml.toArray()) {
         let interfaceId = String(interfaceXml.attribute("iid"));
         let definition = domain.getDefinition(interfaceId) ?? getDefinitionByName(interfaceId);
-        if (definition == null) throw new InvalidComponentException(`Identifier class defined in manifest not found: ${interfaceId}`);
+        if (definition == null)
+          throw new InvalidComponentException(`Identifier class defined in manifest not found: ${interfaceId}`);
         let identifier = new definition();
         if (component.interfaceStructList.find(identifier) == null) {
           component.interfaceStructList.insert(new InterfaceStruct(identifier, component));
@@ -162,7 +165,8 @@ var ComponentContext = class extends Component {
   queueInterface(identifier, callback = null) {
     let structByInterface = this.interfaceStructList.getStructByInterface(identifier);
     if (structByInterface != null) {
-      if (structByInterface.unknown === this && structByInterface.iis === getQualifiedClassName(identifier)) return super.queueInterface(identifier, callback);
+      if (structByInterface.unknown === this && structByInterface.iis === getQualifiedClassName(identifier))
+        return super.queueInterface(identifier, callback);
       let unknown = structByInterface.unknown?.queueInterface(identifier, callback);
       if (unknown != null) return unknown;
     }
@@ -189,7 +193,11 @@ var ComponentContext = class extends Component {
       // patch 079-ticket-later
       for (; this._components.length > 0;) {
         let disposedComponent = this._components.pop();
-        if (disposedComponent?.allRequiredDependenciesInjected === false && !(disposedComponent instanceof ComponentContext)) Component.prototype.dispose.call(disposedComponent);
+        if (
+          disposedComponent?.allRequiredDependenciesInjected === false &&
+          !(disposedComponent instanceof ComponentContext)
+        )
+          Component.prototype.dispose.call(disposedComponent);
         else disposedComponent?.dispose();
       }
       // end patch 079-ticket-later
@@ -264,7 +272,11 @@ var ComponentContext = class extends Component {
         let receiver = queueForInterface.receivers.pop();
         let unknown = component.queueInterface(identifier);
         if (unknown == null) {
-          this.error(`Interface ${String(identifier)} still unavailable!`, true, Core.ERROR_CATEGORY_INTERFACE_AVAILABILITY);
+          this.error(
+            `Interface ${String(identifier)} still unavailable!`,
+            true,
+            Core.ERROR_CATEGORY_INTERFACE_AVAILABILITY,
+          );
         }
         receiver?.(identifier, unknown);
       }
@@ -330,7 +342,10 @@ var ComponentContext = class extends Component {
     }
     if (!this.disposed && unknown != null) {
       let structs = [];
-      for (this.interfaceStructList.mapStructsByImplementor(unknown, structs); structs.length > 0 && !unknown.disposed && !this.disposed;) {
+      for (
+        this.interfaceStructList.mapStructsByImplementor(unknown, structs);
+        structs.length > 0 && !unknown.disposed && !this.disposed;
+      ) {
         let struct = structs.pop();
         this.announceInterfaceAvailability(struct.iid, unknown);
       }

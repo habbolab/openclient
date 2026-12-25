@@ -3,8 +3,8 @@ var Game2StartSnowWarMessageComposer = class {
     __name(this, "Game2StartSnowWarMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(unknownArgument) {
+    this._data.push(unknownArgument);
   }
   getMessageArray() {
     return this._data;

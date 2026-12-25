@@ -18,9 +18,9 @@ var UserUpdateMessageData = class {
     actions,
     skipPositionUpdate,
     jumpingPower,
-    r4bf070f206f77c,
+    groupRank,
   ) {
-    this._r4bf070f206f77c = r4bf070f206f77c;
+    this.groupRank = groupRank;
     this._id = id;
     this._x = x;
     this._y = y;

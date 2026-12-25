@@ -101,7 +101,7 @@ var initCanvasUtils = __esm(() => {
     }, "getCanvasSource"),
     getTintedCanvas: __name((textureHolder, tint) => {
       let texture = textureHolder.texture;
-      let tintHex = ___a.shared.setValue(tint).toHex();
+      let tintHex = ColorClass.shared.setValue(tint).toHex();
       let tintCache = texture.tintCache || (texture.tintCache = {});
       let cachedTint = tintCache[tintHex];
       let resourceId = texture.source._resourceId;
@@ -118,7 +118,7 @@ var initCanvasUtils = __esm(() => {
       return tintCache[tintHex];
     }, "getTintedCanvas"),
     getTintedPattern: __name((texture, tint) => {
-      let tintHex = ___a.shared.setValue(tint).toHex();
+      let tintHex = ColorClass.shared.setValue(tint).toHex();
       let patternCache = texture.patternCache || (texture.patternCache = {});
       let resourceId = texture.source._resourceId;
       let pattern = patternCache[tintHex];
@@ -155,7 +155,7 @@ var initCanvasUtils = __esm(() => {
       canvas.height = Math.ceil(targetHeight);
       context.save();
       if (tint !== 16777215) {
-        context.fillStyle = ___a.shared.setValue(tint).toHex();
+        context.fillStyle = ColorClass.shared.setValue(tint).toHex();
         context.fillRect(0, 0, targetWidth, targetHeight);
         context.globalCompositeOperation = "multiply";
       }
@@ -190,7 +190,7 @@ var initCanvasUtils = __esm(() => {
       canvas.height = Math.ceil(targetHeight);
       context.save();
       context.globalCompositeOperation = "copy";
-      context.fillStyle = ___a.shared.setValue(tint).toHex();
+      context.fillStyle = ColorClass.shared.setValue(tint).toHex();
       context.fillRect(0, 0, targetWidth, targetHeight);
       context.globalCompositeOperation = "destination-atop";
       let canvasSource = canvasUtils.getCanvasSource(texture);

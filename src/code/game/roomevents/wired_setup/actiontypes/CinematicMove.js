@@ -3,9 +3,9 @@ var CinematicMove = class extends CinematicFollow {
     __name(this, "CinematicMove");
   }
   _duration;
-  _rc20edaceefa568;
+  _movementEasingDropdown;
   get code() {
-    return ActionTypeCodes._rff57c85a52fd57;
+    return ActionTypeCodes.CINEMATIC_MOVE;
   }
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;
@@ -21,20 +21,20 @@ var CinematicMove = class extends CinematicFollow {
       FurniTransparencyEasingMode.EASE_OUT,
       FurniTransparencyEasingMode.EASE_IN_OUT,
     ].map((easingMode) => new ExpandableDropdownOption(easingMode, this.l(`cinematic.easing.${easingMode}`)));
-    this._rc20edaceefa568 = presetManager.createDropdown(
+    this._movementEasingDropdown = presetManager.createDropdown(
       new DropdownParam(this.l("cinematic.movement"), easingOptions),
     );
     wiredUIBuilder.addElements(
       presetManager.createSection(
         this.l("cinematic.movement"),
-        presetManager.createSimpleListView(true, [this._rc20edaceefa568, this._duration]),
+        presetManager.createSimpleListView(true, [this._movementEasingDropdown, this._duration]),
       ),
     );
   }
   onEditStart(event) {
     this._duration.value = Math.max(100, Math.min(2e4, event.getInt(0)));
     let int = event.getInt(1);
-    this._rc20edaceefa568.selectedId =
+    this._movementEasingDropdown.selectedId =
       int === FurniTransparencyEasingMode.INSTANT ? FurniTransparencyEasingMode.LINEAR : int;
     this.setMergedType(
       0,
@@ -44,7 +44,7 @@ var CinematicMove = class extends CinematicFollow {
   readIntParamsFromForm() {
     return [
       this._duration.value,
-      this._rc20edaceefa568.selectedId,
+      this._movementEasingDropdown.selectedId,
       +(this.getMergedType(0) === WiredInputSourcePicker.USER_SOURCE),
     ];
   }

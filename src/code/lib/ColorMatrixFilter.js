@@ -83,7 +83,7 @@ var ColorMatrixFilter = class extends FilterExport {
     this._loadMatrix(matrix, multiply);
   }
   tint(color, multiply) {
-    let [red, green, blue] = ___a.shared.setValue(color).toArray();
+    let [red, green, blue] = ColorClass.shared.setValue(color).toArray();
     let matrix = [red, 0, 0, 0, 0, 0, green, 0, 0, 0, 0, 0, blue, 0, 0, 0, 0, 0, 1, 0];
     this._loadMatrix(matrix, multiply);
   }
@@ -217,7 +217,7 @@ var ColorMatrixFilter = class extends FilterExport {
     if (!darkColor) {
       darkColor = 3375104;
     }
-    let shared = ___a.shared;
+    let shared = ColorClass.shared;
     let [lightRed, lightGreen, lightBlue] = shared.setValue(lightColor).toArray();
     let [darkRed, darkGreen, darkBlue] = shared.setValue(darkColor).toArray();
     let matrix = [

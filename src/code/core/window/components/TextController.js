@@ -45,7 +45,7 @@ var TextController = class TextController extends WindowController {
         this._field.width = rectangle.width;
         this._field.height = rectangle.height;
       }
-      this._field.antiAliasType = ___i.ADVANCED;
+      this._field.antiAliasType = AntiAliasType.ADVANCED;
       this._field.gridFitType = GridFitType.PIXEL;
       this._field.mouseWheelEnabled = false;
     }
@@ -70,7 +70,7 @@ var TextController = class TextController extends WindowController {
     this._field.addEventListener(FlashEvent.SCROLL, this._textFieldScrolledListener);
     TextController.setTextFormatting(this);
     TextStyleManager.events?.addEventListener?.(FlashEvent.CHANGE, this.onTextStyleChanged);
-    this.antiAliasType = ___i.ADVANCED;
+    this.antiAliasType = AntiAliasType.ADVANCED;
     this.gridFitType = GridFitType.PIXEL;
     if (this._field.autoSize === TextFieldAutoSize.NONE) {
       this._field.width = this._modelWidth;
@@ -427,7 +427,7 @@ var TextController = class TextController extends WindowController {
     let clone = super.clone();
     clone._field.backgroundColor = this.color;
     clone._field.background = this.background;
-    clone._field.antiAliasType = ___i.ADVANCED;
+    clone._field.antiAliasType = AntiAliasType.ADVANCED;
     clone._field.gridFitType = GridFitType.PIXEL;
     clone._scrollH = this._scrollH;
     clone._scrollV = this._scrollV;
@@ -884,10 +884,10 @@ var TextController = class TextController extends WindowController {
       textFormat.letterSpacing = style.letterSpacing;
     }
     if (!explicitStyle.antiAliasType) {
-      if (style.antiAliasType === ___i.NORMAL) {
-        field.antiAliasType = ___i.NORMAL;
+      if (style.antiAliasType === AntiAliasType.NORMAL) {
+        field.antiAliasType = AntiAliasType.NORMAL;
       } else {
-        field.antiAliasType = ___i.ADVANCED;
+        field.antiAliasType = AntiAliasType.ADVANCED;
         field.gridFitType = GridFitType.PIXEL;
       }
     }
@@ -925,7 +925,7 @@ var TextController = class TextController extends WindowController {
       textFormat.letterSpacing = 0;
     }
     if (!style.antiAliasType && !explicitStyle.antiAliasType) {
-      field.antiAliasType = ___i.ADVANCED;
+      field.antiAliasType = AntiAliasType.ADVANCED;
       field.gridFitType = GridFitType.PIXEL;
     }
     if (!style.sharpness && !explicitStyle.sharpness) {
@@ -1006,7 +1006,7 @@ var TextController = class TextController extends WindowController {
     return flashTextFormat;
   }
   static setAntiAliasType(textController, value) {
-    let antiAliasType = value === ___i.NORMAL ? ___i.NORMAL : ___i.ADVANCED;
+    let antiAliasType = value === AntiAliasType.NORMAL ? AntiAliasType.NORMAL : AntiAliasType.ADVANCED;
     textController._explicitStyle.antiAliasType = antiAliasType;
     textController._field.antiAliasType = antiAliasType;
     textController.refreshTextImage();

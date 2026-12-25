@@ -21,7 +21,7 @@ var InfoStandBotView = class {
     this._window = null;
     this._infostandElementList = null;
     this._border = null;
-    this._re3c3095a67286b();
+    this.disposeBotBadgeDetails();
   }
   get window() {
     return this._window;
@@ -148,7 +148,7 @@ var InfoStandBotView = class {
     )
       throw new Error("Failed to construct window from XML!");
   }
-  _re3c3095a67286b() {
+  disposeBotBadgeDetails() {
     this._badgeDetails?.dispose();
     this._badgeDetails = null;
   }
@@ -184,6 +184,6 @@ var InfoStandBotView = class {
     badgeDetails.y = flashRectangle.top + (flashRectangle.height - badgeDetails.height) / 2;
   }, "showBadgeInfo");
   hideBadgeInfo = __name((event) => {
-    this._re3c3095a67286b();
+    this.disposeBotBadgeDetails();
   }, "hideBadgeInfo");
 };

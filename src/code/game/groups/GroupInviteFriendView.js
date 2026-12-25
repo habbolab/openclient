@@ -15,12 +15,12 @@ var GroupInviteFriendView = class {
   initialize(controller, groupId, friend) {
     this._controller = controller;
     this._groupId = groupId;
-    this._rcee9042fc6cc1a(friend);
+    this.setFriend(friend);
     this.profileRegion.addEventListener(WindowMouseEvent.CLICK, this.onProfile);
-    this._rf70e53fc7f80f5.addEventListener(WindowMouseEvent.CLICK, this.onInvite);
+    this.inviteButton.addEventListener(WindowMouseEvent.CLICK, this.onInvite);
     this.updateState();
   }
-  _rcee9042fc6cc1a(friend) {
+  setFriend(friend) {
     this._friend = friend;
     this.nameText.text = friend.name;
     if (this._figure !== friend.figure || this.faceBitmap.bitmap == null) {
@@ -59,21 +59,21 @@ var GroupInviteFriendView = class {
     }
   }
   updateState() {
-    let inviteState = this._controller._r5d16e4091959c5(this._groupId, this.userId);
-    WindowUtils.disableSection(this._rf70e53fc7f80f5, inviteState !== 0);
-    this._rf70e53fc7f80f5.caption =
+    let inviteState = this._controller.getInviteState(this._groupId, this.userId);
+    WindowUtils.disableSection(this.inviteButton, inviteState !== 0);
+    this.inviteButton.caption =
       inviteState === 2
         ? "${groups.invite_friends.sent}"
         : inviteState === 1
           ? "${groups.invite_friends.sending}"
           : "${groups.invite_friends.invite}";
   }
-  onInvite = __name(() => this._controller?._r72e6a022792ad8(this._groupId, this.userId), "onInvite");
+  onInvite = __name(() => this._controller?.inviteFriend(this._groupId, this.userId), "onInvite");
   onProfile = __name(() => this._controller?.openProfile(this.userId), "onProfile");
   recycle() {
-    this._rf70e53fc7f80f5.removeEventListener(WindowMouseEvent.CLICK, this.onInvite);
+    this.inviteButton.removeEventListener(WindowMouseEvent.CLICK, this.onInvite);
     this.profileRegion.removeEventListener(WindowMouseEvent.CLICK, this.onProfile);
-    WindowUtils.disableSection(this._rf70e53fc7f80f5, false);
+    WindowUtils.disableSection(this.inviteButton, false);
     this.clearFace();
     this._figure = null;
     this._friend = null;
@@ -105,7 +105,7 @@ var GroupInviteFriendView = class {
   get faceBitmap() {
     return this._window.findChildByName("face_bitmap");
   }
-  get _rf70e53fc7f80f5() {
+  get inviteButton() {
     return this._window.findChildByName("invite");
   }
 };

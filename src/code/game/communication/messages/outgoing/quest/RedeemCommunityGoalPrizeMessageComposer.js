@@ -3,8 +3,8 @@ var RedeemCommunityGoalPrizeMessageComposer = class {
     __name(this, "RedeemCommunityGoalPrizeMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(communityGoalId) {
+    this._data.push(communityGoalId);
   }
   getMessageArray() {
     return this._data ?? [];

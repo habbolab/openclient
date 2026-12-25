@@ -3,7 +3,7 @@ var UIClosed = class extends DefaultTriggerConf {
     __name(this, "UIClosed");
   }
   get code() {
-    return TriggerConfCodes._raaf232e06112c0;
+    return TriggerConfCodes.UI_CLOSED;
   }
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;

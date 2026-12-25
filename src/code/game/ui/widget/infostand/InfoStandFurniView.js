@@ -22,13 +22,13 @@ var InfoStandFurniView = class InfoStandFurniView {
   _pickupMode = InfoStandFurniView.PICKUP_MODE_NONE;
   _ownerId = 0;
   _data = null;
-  _r5e8c555484ae94 = null;
+  _nameLocalizationSubscription = null;
   constructor(widget, windowName) {
     this._widget = widget;
     this.createWindow(windowName);
   }
   dispose() {
-    this._r64b021c4d07c05();
+    this.clearNameLocalizationSubscription();
     this._catalogButton = null;
     this._bcPlaceButton = null;
     this._rentButton = null;
@@ -48,23 +48,27 @@ var InfoStandFurniView = class InfoStandFurniView {
     return this._window;
   }
   set name(name) {
-    let r7ced132d56b321 = this._r7ced132d56b321;
-    if (r7ced132d56b321 == null) return;
+    let nameTextField = this.nameTextField;
+    if (nameTextField == null) return;
     let localizations = this._widget?.localizations ?? null;
     let closingBraceIndex = name.startsWith("${") ? name.indexOf("}", 2) : -1;
     if (localizations != null && closingBraceIndex !== -1) {
       let localizationKey = name.slice(2, closingBraceIndex);
-      if (this._r5e8c555484ae94?.key === localizationKey && this._r5e8c555484ae94.manager === localizations) return;
-      this._r64b021c4d07c05();
+      if (
+        this._nameLocalizationSubscription?.key === localizationKey &&
+        this._nameLocalizationSubscription.manager === localizations
+      )
+        return;
+      this.clearNameLocalizationSubscription();
       if (localizationKey.startsWith("poster_")) {
         let updateName = __name(() => {
-          this.localization = localizations._r3d86b014dec240(
+          this.localization = localizations.getLanguageLocalization(
             localizationKey,
-            localizations._r003f477508e8e2(localizationKey, localizationKey),
+            localizations.getDefaultLocalization(localizationKey, localizationKey),
           );
         }, "updateName");
         localizations.events.addEventListener?.(HabboLocalizationEventType.LANGUAGE_CHANGED, updateName);
-        this._r5e8c555484ae94 = {
+        this._nameLocalizationSubscription = {
           manager: localizations,
           key: localizationKey,
           unsubscribe: __name(
@@ -74,7 +78,7 @@ var InfoStandFurniView = class InfoStandFurniView {
         };
         updateName();
       } else {
-        this._r5e8c555484ae94 = {
+        this._nameLocalizationSubscription = {
           manager: localizations,
           key: localizationKey,
           unsubscribe: __name(() => localizations.removeListener(localizationKey, this), "unsubscribe"),
@@ -83,27 +87,27 @@ var InfoStandFurniView = class InfoStandFurniView {
       }
       return;
     }
-    this._r64b021c4d07c05();
-    r7ced132d56b321.text = name;
-    this._re88e1024edb5c9(r7ced132d56b321);
+    this.clearNameLocalizationSubscription();
+    nameTextField.text = name;
+    this.updateNameTextHeight(nameTextField);
   }
   set localization(localization) {
-    let r7ced132d56b321 = this._r7ced132d56b321;
-    if (!(localization == null || r7ced132d56b321 == null)) {
-      if (r7ced132d56b321.text !== localization) {
-        r7ced132d56b321.localization = localization;
+    let nameTextField = this.nameTextField;
+    if (!(localization == null || nameTextField == null)) {
+      if (nameTextField.text !== localization) {
+        nameTextField.localization = localization;
       }
-      this._re88e1024edb5c9(r7ced132d56b321);
+      this.updateNameTextHeight(nameTextField);
     }
   }
-  get _r7ced132d56b321() {
+  get nameTextField() {
     return this._infostandElementList?.getListItemByName("name_text") ?? null;
   }
-  _r64b021c4d07c05() {
-    this._r5e8c555484ae94?.unsubscribe();
-    this._r5e8c555484ae94 = null;
+  clearNameLocalizationSubscription() {
+    this._nameLocalizationSubscription?.unsubscribe();
+    this._nameLocalizationSubscription = null;
   }
-  _re88e1024edb5c9(nameText) {
+  updateNameTextHeight(nameText) {
     let height = Math.ceil(nameText.textHeight + 5);
     if (!nameText.visible || nameText.height !== height) {
       nameText.visible = true;

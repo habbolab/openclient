@@ -28,7 +28,7 @@ var FurniGrid = class FurniGrid {
   _currentPage = -1;
   _currentPageItems = [];
   _filter = "";
-  _rbca498831edd3c = "";
+  _turkishNormalizedFilter = "";
   _furniSortOrder = "classic";
   _showingRentedItems = false;
   _mergeRentedItems = false;
@@ -72,7 +72,7 @@ var FurniGrid = class FurniGrid {
     this._mergeRentedItems = mergeRentedItems;
     this._showingNfts = showingNfts;
     this._furniSortOrder = furniSortOrder;
-    this._rb6b68b9b05d803(searchText);
+    this.setSearchFilter(searchText);
     this._wiredTradeRequirements = null;
     this.update();
   }
@@ -83,13 +83,13 @@ var FurniGrid = class FurniGrid {
     this._mergeRentedItems = true;
     this._showingNfts = false;
     this._furniSortOrder = "classic";
-    this._rb6b68b9b05d803(searchText);
+    this.setSearchFilter(searchText);
     this._wiredTradeRequirements = wiredTradeRequirements;
     this.update();
   }
-  _rb6b68b9b05d803(searchText) {
+  setSearchFilter(searchText) {
     this._filter = searchText.toLowerCase();
-    this._rbca498831edd3c = StringUtil.toAlphaNumericLow(searchText, "tr");
+    this._turkishNormalizedFilter = StringUtil.toAlphaNumericLow(searchText, "tr");
   }
   itemWasUpdated(item) {
     if (this.passFilter(item) || this._passedItems.includes(item)) {
@@ -121,7 +121,7 @@ var FurniGrid = class FurniGrid {
     let affectedPassedItems = affectedItems.filter((item) => this.passFilter(item));
     let map = new Map();
     for (let [index, item] of this._items.entries()) map.set(item, index);
-    let sortComparator = this._rd8dba04ba34c94();
+    let sortComparator = this.getSortComparator();
     let compare = __name(
       (itemA, itemB) => (sortComparator?.(itemA, itemB) ?? 0) || map.get(itemA) - map.get(itemB),
       "compare",
@@ -144,30 +144,30 @@ var FurniGrid = class FurniGrid {
       mergedItems.push(affectedItem);
     }
     for (; mergeIndex < unaffectedPassedItems.length;) mergedItems.push(unaffectedPassedItems[mergeIndex++]);
-    return this._rdfa980bae89878(mergedItems);
+    return this.setPassedItems(mergedItems);
   }
   update() {
     let filteredItems = this._items.filter((item) => this.passFilter(item));
-    let sortComparator = this._rd8dba04ba34c94();
+    let sortComparator = this.getSortComparator();
     if (sortComparator != null) {
       filteredItems.sort(sortComparator);
     }
-    this._rdfa980bae89878(filteredItems);
+    this.setPassedItems(filteredItems);
   }
-  _rdfa980bae89878(passedItems) {
+  setPassedItems(passedItems) {
     return passedItems.length === this._passedItems.length &&
       passedItems.every((item, index) => item === this._passedItems[index])
       ? false
       : ((this._passedItems = passedItems), this.changeToPage(this._currentPage, true), this.updatePaging(), true);
   }
-  _rd8dba04ba34c94() {
+  getSortComparator() {
     return !this._mergeRentedItems && this._showingRentedItems
-      ? FurniGrid._r717d57619d4c35
+      ? FurniGrid.compareRentedItems
       : this._furniSortOrder === "classic"
         ? null
         : (itemA, itemB) => this.compareItems(itemA, itemB);
   }
-  static _r717d57619d4c35(itemA, itemB) {
+  static compareRentedItems(itemA, itemB) {
     let furnitureA = itemA.peek();
     let furnitureB = itemB.peek();
     if (furnitureA == null || furnitureB == null) return 0;
@@ -284,16 +284,16 @@ var FurniGrid = class FurniGrid {
     )
       return false;
     if (this._filter.length > 0) {
-      let r56a2bcad0104c3 = item._r56a2bcad0104c3;
-      let searchableName = StringUtil.toAlphaNumericLow(item.name, r56a2bcad0104c3);
-      let nameQuery = r56a2bcad0104c3 === "tr" ? this._rbca498831edd3c : this._filter;
+      let nameLanguageCode = item.nameLanguageCode;
+      let searchableName = StringUtil.toAlphaNumericLow(item.name, nameLanguageCode);
+      let nameQuery = nameLanguageCode === "tr" ? this._turkishNormalizedFilter : this._filter;
       let description = item.description.toLowerCase();
       let chestName = item.stuffData.chestName.toLowerCase();
       if (
         !searchableName.includes(nameQuery) &&
         !description.includes(this._filter) &&
         !chestName.includes(this._filter) &&
-        !item.furniData?._r7a595823f57f08?.toLowerCase().includes(this._filter)
+        !item.furniData?.defaultLocalizedName?.toLowerCase().includes(this._filter)
       )
         return false;
     }

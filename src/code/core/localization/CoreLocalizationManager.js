@@ -2,10 +2,10 @@ var CoreLocalizationManager = class CoreLocalizationManager extends Component {
   static {
     __name(this, "CoreLocalizationManager");
   }
-  _rf32b138476ed91 = null;
-  _rd9885c21859e6c = null;
-  _ra3f4ef8c34b432 = null;
-  _rbfa8ff060207cf = 0;
+  _activeGameDataResources = null;
+  _languageLocalizations = null;
+  _defaultLocalizations = null;
+  _loadRequestId = 0;
   static INTERPOLATION_DEPTH_LIMIT = 3;
   constructor(context, flags = 0, assetLibraryCollection = null) {
     super(context, flags, assetLibraryCollection);
@@ -29,9 +29,9 @@ var CoreLocalizationManager = class CoreLocalizationManager extends Component {
     this._localizationDefinitions?.dispose();
     this._localizationDefinitions = null;
     this._nonExistingKeys = null;
-    this._rf32b138476ed91 = null;
-    this._rd9885c21859e6c = null;
-    this._ra3f4ef8c34b432 = null;
+    this._activeGameDataResources = null;
+    this._languageLocalizations = null;
+    this._defaultLocalizations = null;
     super.dispose();
   }
   registerLocalizationDefinition(definitionId, name, url, localeId) {
@@ -62,17 +62,17 @@ var CoreLocalizationManager = class CoreLocalizationManager extends Component {
   getActiveLocalizationDefinition() {
     return this.getLocalizationDefinition(this._activeLocalizationDefinitionId);
   }
-  _r199f2e8da05a52() {
-    return this._rf32b138476ed91;
+  getActiveGameDataResources() {
+    return this._activeGameDataResources;
   }
   loadLocalizationFromURL(hashesUrl, acceptEmptyMap, acceptEmpty = false, activeLocalizationDefinitionId = "") {
-    let requestId = ++this._rbfa8ff060207cf;
-    let isCurrent = __name(() => !this.disposed && requestId === this._rbfa8ff060207cf, "_ic81c806dd56643");
+    let requestId = ++this._loadRequestId;
+    let isCurrent = __name(() => !this.disposed && requestId === this._loadRequestId, "isCurrent_");
     let onFailed = __name(() => {
       if (isCurrent()) {
         this.events.dispatchEvent?.(new FlashEvent(LocalizationEventType.LOCALIZATION_FAILED));
       }
-    }, "_i266ab50e913e63");
+    }, "onFailed");
     if (!hashesUrl) {
       onFailed();
       return;
@@ -86,15 +86,15 @@ var CoreLocalizationManager = class CoreLocalizationManager extends Component {
         }
         this._acceptEmptyMap = acceptEmptyMap;
         this._activeLocalizationDefinitionId = activeLocalizationDefinitionId;
-        this._rf32b138476ed91 = resources;
+        this._activeGameDataResources = resources;
         if (activeLocalizationDefinitionId === "") {
           this._gameDataResources = resources;
         }
         let parsedLocalizations = this.parseLocalizationData(data);
         if (activeLocalizationDefinitionId === "") {
-          this._ra3f4ef8c34b432 = parsedLocalizations;
+          this._defaultLocalizations = parsedLocalizations;
         }
-        this._rd9885c21859e6c = activeLocalizationDefinitionId === "" ? null : parsedLocalizations;
+        this._languageLocalizations = activeLocalizationDefinitionId === "" ? null : parsedLocalizations;
         this.events.dispatchEvent?.(new FlashEvent(LocalizationEventType.LOCALIZATION_LOADED));
         if (activeLocalizationDefinitionId !== "" && isCurrent()) {
           this.events.dispatchEvent?.(new FlashEvent(LocalizationEventType.LANGUAGE_CHANGED));
@@ -106,7 +106,7 @@ var CoreLocalizationManager = class CoreLocalizationManager extends Component {
       } catch {
         onFailed();
       }
-    }, "_ic2f30c3f112d9c");
+    }, "onResourcesLoaded");
     let fetchResources = __name((url, onFail) => {
       let urlLoader = new URLLoader();
       urlLoader.addEventListener(FlashEvent.COMPLETE, () => {
@@ -130,7 +130,7 @@ var CoreLocalizationManager = class CoreLocalizationManager extends Component {
         }
       });
       urlLoader.load(new URLRequest(url));
-    }, "_i1f93d2f765bf37");
+    }, "fetchResources");
     let requestUrl =
       activeLocalizationDefinitionId === ""
         ? hashesUrl
@@ -150,13 +150,13 @@ var CoreLocalizationManager = class CoreLocalizationManager extends Component {
       ? (this._nonExistingKeys?.push(key), defaultValue)
       : (localization.value ?? defaultValue);
   }
-  _r3d86b014dec240(key, defaultValue) {
-    return this._rd9885c21859e6c == null
+  getLanguageLocalization(key, defaultValue) {
+    return this._languageLocalizations == null
       ? this.getLocalization(key, defaultValue)
-      : (this._rd9885c21859e6c.get(key) ?? defaultValue);
+      : (this._languageLocalizations.get(key) ?? defaultValue);
   }
-  _r003f477508e8e2(key, defaultValue = "") {
-    return this._ra3f4ef8c34b432?.get(key) ?? defaultValue;
+  getDefaultLocalization(key, defaultValue = "") {
+    return this._defaultLocalizations?.get(key) ?? defaultValue;
   }
   updateLocalization(key, value) {
     let localization = this._localizations?.get(key) ?? null;

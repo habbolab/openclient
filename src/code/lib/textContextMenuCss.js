@@ -1,4 +1,4 @@
-var __NGr = `
+var textContextMenuCss = `
   .text-context-menu {
     position: fixed;
     inset: auto;

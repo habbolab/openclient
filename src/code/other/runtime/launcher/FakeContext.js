@@ -127,7 +127,7 @@ var FakeContext = class {
   getProperty(key, parameters = null) {
     return "";
   }
-  setProperty(key, value, lockKey = false, a = false) {}
+  setProperty(key, value, lockKey = false, unused = false) {}
   getBoolean(key) {
     return false;
   }

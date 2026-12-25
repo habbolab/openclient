@@ -27,7 +27,7 @@ var HabboToolbar = class extends Component {
         (offerGroups) => {
           this._offerGroups = offerGroups;
           if (this._offerGroups) {
-            this._r438bd078d28591(this._offerGroups._ra190b485157f6d);
+            this.updateGroupInvitationsCount(this._offerGroups.unseenGroupInvitationsCount);
           }
         },
         false,
@@ -36,7 +36,7 @@ var HabboToolbar = class extends Component {
             type: GroupInvitationCountUpdatedEvent.UPDATED,
             callback: __name((event) => {
               if (event instanceof GroupInvitationCountUpdatedEvent) {
-                this._r438bd078d28591(event.count);
+                this.updateGroupInvitationsCount(event.count);
               }
             }, "callback"),
           },
@@ -50,9 +50,9 @@ var HabboToolbar = class extends Component {
         false,
         [
           {
-            type: RoomEngineEvent._r9d043af42ab042,
+            type: RoomEngineEvent.CINEMATIC_CAMERA_CONTROL,
             callback: __name(() => {
-              this._purseExtension?._r640fa8c1e63732(this._roomEngine?._rcd3705bdcee63e ?? false);
+              this._purseExtension?.setClubAreaVisible(this._roomEngine?.isCinematicCameraActive ?? false);
               this._extensionView?.refreshVisibility();
             }, "callback"),
           },
@@ -194,7 +194,7 @@ var HabboToolbar = class extends Component {
       new ComponentDependency(new IIDHabboGroupForumController(), null, false, [
         {
           type: UnseenForumsCountUpdatedEvent.TYPE,
-          callback: __name((...args) => this._r309203853f316d(...args), "callback"),
+          callback: __name((...args) => this.onUnseenForumsCountUpdate(...args), "callback"),
         },
       ]),
       new ComponentDependency(new IIDHabboNavigator(), (navigator) => {
@@ -240,7 +240,7 @@ var HabboToolbar = class extends Component {
     this._view = new BottomBarLeft(this, this._windowManager, this.assets, this.events);
     this._view.window.visible = false;
     if (this._offerGroups) {
-      this._r438bd078d28591(this._offerGroups._ra190b485157f6d);
+      this.updateGroupInvitationsCount(this._offerGroups.unseenGroupInvitationsCount);
     }
     this.initRoomEnterEffect();
     this._extensionView = new ExtensionView(this._windowManager, this);
@@ -565,9 +565,9 @@ var HabboToolbar = class extends Component {
       this._view.setUnseenItemCount(HabboToolbarIconEnum.MEMENU, this._view.unseenMeMenuCount);
     }
   }, "onMiniMailUpdate");
-  _r438bd078d28591(count) {
+  updateGroupInvitationsCount(count) {
     if (this._view != null) {
-      this._view._ra190b485157f6d = this._view.memenu._ra190b485157f6d = count;
+      this._view.unseenGroupInvitationsCount = this._view.memenu.unseenGroupInvitationsCount = count;
       this._view.setUnseenItemCount(HabboToolbarIconEnum.MEMENU, this._view.unseenMeMenuCount);
     }
   }
@@ -592,7 +592,7 @@ var HabboToolbar = class extends Component {
       this._view.setUnseenItemCount(HabboToolbarIconEnum.PROGRESSION, this._view.unseenProgMenuCount);
     }
   }
-  _r309203853f316d(event) {
+  onUnseenForumsCountUpdate(event) {
     if (this._view != null) {
       this._view.unseenForumsCount = event.unseenForumsCount;
       this._view.memenu.unseenForumsCount = event.unseenForumsCount;

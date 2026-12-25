@@ -11,4 +11,4 @@ function parseWornCollectibles(wrapper) {
   return { wornFigure, wornCollectibles };
 }
 __name(parseWornCollectibles, "parseWornCollectibles");
-nameFunctionHelper(parseWornCollectibles, "parseWornCollectibles");
+__name(parseWornCollectibles, "parseWornCollectibles");

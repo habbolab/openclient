@@ -31,9 +31,9 @@ var NameChangePreview = class {
   _border;
   _figure = "";
   _name = "";
-  _r8bdd52f43d133a;
-  _r1cebab90c9ddcf;
-  _rb45ab5d51360c8 = false;
+  _renderedFigure;
+  _renderedRoomId;
+  _hasNewAvatarImage = false;
   _style = null;
   _disposed = false;
   name = "";
@@ -45,7 +45,7 @@ var NameChangePreview = class {
     this._manager.removeUpdateReceiver(this);
   }
   avatarImageReady() {
-    this._rb45ab5d51360c8 = true;
+    this._hasNewAvatarImage = true;
   }
   update() {
     let sessionData = this._manager.sessionData;
@@ -64,20 +64,20 @@ var NameChangePreview = class {
     let roomUI = this._manager.roomUI;
     let currentChatStyle = roomUI?.currentChatStyle ?? null;
     let roomId = roomUI?.desktop?.roomSession?.roomId;
-    let figureChanged = figure !== this._r8bdd52f43d133a;
+    let figureChanged = figure !== this._renderedFigure;
     if (
       name === this._name &&
       currentChatStyle === this._style &&
-      roomId === this._r1cebab90c9ddcf &&
+      roomId === this._renderedRoomId &&
       !figureChanged &&
-      !this._rb45ab5d51360c8
+      !this._hasNewAvatarImage
     )
       return;
     this._name = name;
     this._style = currentChatStyle;
-    this._r8bdd52f43d133a = figure;
-    this._r1cebab90c9ddcf = roomId;
-    this._rb45ab5d51360c8 = false;
+    this._renderedFigure = figure;
+    this._renderedRoomId = roomId;
+    this._hasNewAvatarImage = false;
     if (figureChanged && figure) {
       let avatarRenderManager_ = this._manager.avatarRenderManager_;
       let figureContainer = avatarRenderManager_.createFigureContainer(figure);

@@ -13,8 +13,8 @@ var GuildMembersWindowCtrl = class GuildMembersWindowCtrl {
   _loadingIcon = null;
   _currentPage = -1;
   _pendingPageIndex = -1;
-  _rec63ce17b57835 = [0, 1];
-  _r51b633e6d181bf = false;
+  _searchTypes = [0, 1];
+  _isRefreshRequested = false;
   _lastPageRequestTime = 0;
   constructor(manager) {
     this._manager = manager;
@@ -42,9 +42,9 @@ var GuildMembersWindowCtrl = class GuildMembersWindowCtrl {
     return this._manager == null;
   }
   onGuildMembers(messageEvent) {
-    let previousGroupId = this._r51b633e6d181bf ? this._data?.groupId : 0;
+    let previousGroupId = this._isRefreshRequested ? this._data?.groupId : 0;
     let userNameFilter = this._data?.userNameFilter ?? "";
-    this._r51b633e6d181bf = false;
+    this._isRefreshRequested = false;
     this._data = messageEvent.data;
     this.show();
     this.populateSearchTypes();
@@ -54,41 +54,41 @@ var GuildMembersWindowCtrl = class GuildMembersWindowCtrl {
       this._data.searchType === 4 &&
       userNameFilter === this._data.userNameFilter
     ) {
-      this._r115f6ac955067f();
+      this.scheduleMembersRefresh();
     }
   }
-  _rd7154aa8614d1f(groupId, userId) {
+  onInvitationCancelled(groupId, userId) {
     let data = this._data;
     if (!(
       !this._window?.visible ||
       !data ||
       data.groupId !== groupId ||
       data.searchType !== 4 ||
-      (data._rde1a57a0731286(userId) &&
-        (this._r6e0a5f3c6c56c1(),
-        this._r5423746e370a98(),
+      (data.removeInvitation(userId) &&
+        (this.refreshEntries(),
+        this.refreshPageInfo(),
         data.pageIndex < data.totalPages && (data.pageIndex + 1) * data.pageSize > data.totalEntries))
     )) {
-      this._r115f6ac955067f();
+      this.scheduleMembersRefresh();
     }
   }
-  _r16f86373b69fdc() {
-    this._r51b633e6d181bf = false;
+  closeInvitedMembersWindow() {
+    this._isRefreshRequested = false;
     if (this._data?.searchType === 4) {
       this._searchTimer?.reset();
       this.close();
     }
   }
-  _r115f6ac955067f() {
-    if (!(this._searchTimer?.running && !this._r51b633e6d181bf)) {
-      this._r51b633e6d181bf = true;
+  scheduleMembersRefresh() {
+    if (!(this._searchTimer?.running && !this._isRefreshRequested)) {
+      this._isRefreshRequested = true;
       this._searchTimer?.reset();
       this._searchTimer?.start();
     }
   }
-  _r09ea3d71a1ee68(userId, disabled) {
+  setRemoveRegionDisabled(userId, disabled) {
     if (!this._window || this._data?.searchType !== 4) return;
-    let index = this._data.entries.findIndex((entry) => entry._reaf86645649809 === userId);
+    let index = this._data.entries.findIndex((entry) => entry.invitationId === userId);
     let membersContainer = this._window.findChildByName("members_cont");
     let removeRegion = index >= 0 ? membersContainer.getChildAt(index)?.findChildByName("remove_region") : null;
     if (removeRegion) {
@@ -171,7 +171,7 @@ var GuildMembersWindowCtrl = class GuildMembersWindowCtrl {
       "groupName",
       this._data.groupName,
     );
-    this._r6e0a5f3c6c56c1();
+    this.refreshEntries();
     let widget = this._window.findChildByName("group_logo")?.widget;
     if (widget != null) {
       widget.badgeId = this._data.badgeCode;
@@ -181,16 +181,16 @@ var GuildMembersWindowCtrl = class GuildMembersWindowCtrl {
     if (this._data.pageIndex === this._pendingPageIndex) {
       this._pendingPageIndex = -1;
     }
-    this._r5423746e370a98();
+    this.refreshPageInfo();
   }
-  _r6e0a5f3c6c56c1() {
+  refreshEntries() {
     if (!this._window || !this._data) return;
     let membersContainer = this._window.findChildByName("members_cont");
     if (membersContainer != null)
       for (let i = 0; i < this._data.pageSize; i++)
         this.refreshEntry(membersContainer, i, this._data.entries[i] ?? null);
   }
-  _r5423746e370a98() {
+  refreshPageInfo() {
     if (!this._data || !this._manager || !this._window) return;
     let parts = this._manager.localization.getLocalization("group.members.pageinfo").split("%page%");
     if (parts.length === 2 && this.pageTextStart != null && this.pageTextEnd != null && this.pageNumberInput != null) {
@@ -273,7 +273,7 @@ var GuildMembersWindowCtrl = class GuildMembersWindowCtrl {
       this.setRemoveState(false, removeRegion);
       WindowUtils.disableSection(
         removeRegion,
-        memberData.invited && (this._manager._rffaf8018ec8d7c?._r1e2c504e096f51(memberData._reaf86645649809) ?? false),
+        memberData.invited && (this._manager.groupBrowser?.isActionPending(memberData.invitationId) ?? false),
       );
     }
     let blockRegion = entryWindow.findChildByName("block_region");
@@ -389,7 +389,7 @@ var GuildMembersWindowCtrl = class GuildMembersWindowCtrl {
           this._data.groupId,
           pendingPageIndex,
           this._searchInfoText.getText(),
-          this._rec63ce17b57835[this.getTypeDropMenu()?.selection ?? 0] ?? 0,
+          this._searchTypes[this.getTypeDropMenu()?.selection ?? 0] ?? 0,
         ),
       );
     }
@@ -407,23 +407,23 @@ var GuildMembersWindowCtrl = class GuildMembersWindowCtrl {
   }
   populateSearchTypes() {
     if (this._data == null) return;
-    this._rec63ce17b57835 = [0, 1];
+    this._searchTypes = [0, 1];
     let labels = ["${group.members.search.all}", "${group.members.search.admins}"];
     if (this._data.allowedToManage) {
-      this._rec63ce17b57835.push(2);
+      this._searchTypes.push(2);
       labels.push("${group.members.search.pending}");
       if (this._manager?.getBoolean("group.blocking.enabled")) {
-        this._rec63ce17b57835.push(3);
+        this._searchTypes.push(3);
         labels.push("${group.members.search.blocked}");
       }
-      this._rec63ce17b57835.push(4);
+      this._searchTypes.push(4);
       labels.push("${group.members.search.invited}");
     }
     let typeDropMenu = this.getTypeDropMenu();
     if (typeDropMenu != null) {
       typeDropMenu.procedure = null;
       typeDropMenu.populate(labels);
-      typeDropMenu.selection = Math.max(0, this._rec63ce17b57835.indexOf(this._data.searchType));
+      typeDropMenu.selection = Math.max(0, this._searchTypes.indexOf(this._data.searchType));
       typeDropMenu.procedure = this.onTypeDropmenu;
     }
   }
@@ -496,7 +496,7 @@ var GuildMembersWindowCtrl = class GuildMembersWindowCtrl {
         this._manager?.handleUserKick(target.id, this._data.groupId);
       } else {
         if (user.invited) {
-          this._manager?._rffaf8018ec8d7c?.cancel(this._data.groupId, user._reaf86645649809);
+          this._manager?.groupBrowser?.cancel(this._data.groupId, user.invitationId);
         } else {
           this._manager?.send(new RejectMembershipRequestMessageComposer(this._data.groupId, user.userId));
         }
@@ -555,7 +555,7 @@ var GuildMembersWindowCtrl = class GuildMembersWindowCtrl {
   }, "onBg");
   onFilterMembers = __name((event, target) => {
     if (event.type === WindowEvent.WINDOW_EVENT_CHANGE) {
-      this._r51b633e6d181bf = false;
+      this._isRefreshRequested = false;
       this._searchTimer?.reset();
       this._searchTimer?.start();
       this.setSearchingIcon(true);
@@ -573,9 +573,9 @@ var GuildMembersWindowCtrl = class GuildMembersWindowCtrl {
   }, "onAcceptAll");
   onSearchTimer = __name((event) => {
     if (this._window?.visible) {
-      this.doSearch(this._r51b633e6d181bf && this._data ? this.limitPageIndex(this._data.pageIndex) : 0);
+      this.doSearch(this._isRefreshRequested && this._data ? this.limitPageIndex(this._data.pageIndex) : 0);
     }
-    this._r51b633e6d181bf = false;
+    this._isRefreshRequested = false;
   }, "onSearchTimer");
   onNextPage = __name((event, target) => {
     if (event.type === WindowMouseEvent.CLICK && this._data != null) {

@@ -1,5 +1,5 @@
 var Color;
-var ___a;
+var ColorClass;
 var initColor = __esm(() => {
   "use strict";
 
@@ -267,5 +267,5 @@ var initColor = __esm(() => {
   Color.shared = new Color();
   Color._temp = new Color();
   Color.HEX_PATTERN = /^(#|0x)?(([a-f0-9]{3}){1,2}([a-f0-9]{2})?)$/i;
-  ___a = Color;
+  ColorClass = Color;
 });

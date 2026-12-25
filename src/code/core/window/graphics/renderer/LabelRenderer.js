@@ -26,7 +26,7 @@ var LabelRenderer = class LabelRenderer extends SkinRenderer {
     cachedTextField.text = labelWindow.text;
     let defaultTextColor = Number(textStyle.color);
     cachedTextField.textColor = labelWindow.hasTextColor ? labelWindow.textColor : defaultTextColor;
-    cachedTextField.antiAliasType = ___i.ADVANCED;
+    cachedTextField.antiAliasType = AntiAliasType.ADVANCED;
     cachedTextField.gridFitType = GridFitType.PIXEL;
     if (labelWindow.vertical) {
       this._matrix.a = 0;

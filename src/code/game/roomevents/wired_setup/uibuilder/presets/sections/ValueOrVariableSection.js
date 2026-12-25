@@ -16,8 +16,8 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
   _literalValue = 0;
   _selectedVariable = null;
   _variableTarget = 0;
-  _r3423639e7008b1 = [];
-  _rc33f587ba8d9ef = [];
+  _baseTargets = [];
+  _activeTargets = [];
   _legacyTarget = ValueOrVariableSection.NO_LEGACY_TARGET;
   _referenceOnTargetSupported = false;
   _referenceOnTargetSelected = false;
@@ -45,8 +45,8 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
     referenceOnTargetSupported = !!referenceOnTargetSupported;
     this._claimedSourceId = claimedSourceId | 0;
     this._referenceOnTargetSupported = referenceOnTargetSupported;
-    this._r3423639e7008b1 = targets == null ? [] : targets.concat();
-    this._rc33f587ba8d9ef = this._r3423639e7008b1.concat();
+    this._baseTargets = targets == null ? [] : targets.concat();
+    this._activeTargets = this._baseTargets.concat();
     this._min = minValue | 0;
     this._max = maxValue | 0;
     this._variableFilter = variableFilter;
@@ -370,13 +370,13 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
       ? (this._popup.syncTarget(variableTarget), false)
       : ((this._variableTarget = variableTarget),
         referenceOnTarget
-          ? this._rc33f587ba8d9ef.includes(variableTarget)
+          ? this._activeTargets.includes(variableTarget)
             ? this._popup.syncTarget(variableTarget)
             : this.reinitializeTargetsPreservingIndependentTarget(variableTarget)
           : this._legacyTarget !== ValueOrVariableSection.NO_LEGACY_TARGET && variableTarget !== this._legacyTarget
             ? ((this._legacyTarget = ValueOrVariableSection.NO_LEGACY_TARGET),
-              (this._rc33f587ba8d9ef = this._r3423639e7008b1.concat()),
-              this._popup.reinitTargets(this._rc33f587ba8d9ef, variableTarget))
+              (this._activeTargets = this._baseTargets.concat()),
+              this._popup.reinitTargets(this._activeTargets, variableTarget))
             : this._popup.syncTarget(variableTarget),
         (this._selectedVariable = this._popup.selected),
         this._option === ValueOrVariableSection.OPTION_VARIABLE &&
@@ -389,44 +389,44 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
   }
   reinitializeTargetsPreservingIndependentTarget(legacyTarget) {
     let sectionClass = ValueOrVariableSection;
-    this._rc33f587ba8d9ef = this._r3423639e7008b1.concat();
+    this._activeTargets = this._baseTargets.concat();
     this._legacyTarget = sectionClass.NO_LEGACY_TARGET;
     if (
       this._independentTarget !== sectionClass.NO_PRIMARY_TARGET &&
-      !this._rc33f587ba8d9ef.includes(this._independentTarget)
+      !this._activeTargets.includes(this._independentTarget)
     ) {
-      this._rc33f587ba8d9ef.push(this._independentTarget);
+      this._activeTargets.push(this._independentTarget);
       this._legacyTarget = this._independentTarget;
     }
-    if (!this._rc33f587ba8d9ef.includes(legacyTarget)) {
-      this._rc33f587ba8d9ef.push(legacyTarget);
+    if (!this._activeTargets.includes(legacyTarget)) {
+      this._activeTargets.push(legacyTarget);
       if (this._legacyTarget === sectionClass.NO_LEGACY_TARGET) {
         this._legacyTarget = legacyTarget;
       }
     }
-    this._popup.reinitTargets(this._rc33f587ba8d9ef, legacyTarget);
+    this._popup.reinitTargets(this._activeTargets, legacyTarget);
   }
   reinitializeTargetOptions(legacyTarget) {
-    this._rc33f587ba8d9ef = this._r3423639e7008b1.concat();
+    this._activeTargets = this._baseTargets.concat();
     this._legacyTarget = ValueOrVariableSection.NO_LEGACY_TARGET;
-    if (!this._rc33f587ba8d9ef.includes(legacyTarget)) {
-      this._rc33f587ba8d9ef.push(legacyTarget);
+    if (!this._activeTargets.includes(legacyTarget)) {
+      this._activeTargets.push(legacyTarget);
       this._legacyTarget = legacyTarget;
     }
-    this._popup.reinitTargets(this._rc33f587ba8d9ef, legacyTarget);
+    this._popup.reinitTargets(this._activeTargets, legacyTarget);
   }
   updateTargetIndicator() {
     this._input.setTargetIndicator(
       this._variableTarget,
-      this._option === ValueOrVariableSection.OPTION_VARIABLE && this._rc33f587ba8d9ef.length > 1,
+      this._option === ValueOrVariableSection.OPTION_VARIABLE && this._activeTargets.length > 1,
     );
   }
   updateInvalidState() {
     this._input.setInvalid(this.validationError);
   }
   reinitTargets(targets) {
-    this._r3423639e7008b1 = targets.slice();
-    this._rc33f587ba8d9ef = targets.slice();
+    this._baseTargets = targets.slice();
+    this._activeTargets = targets.slice();
     this._legacyTarget = ValueOrVariableSection.NO_LEGACY_TARGET;
     let selectedTarget = targets.includes(this._variableTarget) ? this._variableTarget : targets[0];
     this._popup.reinitTargets(targets, selectedTarget);
@@ -481,8 +481,8 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
       this._popup = null;
       this._selectedVariable = null;
       this._variableFilter = null;
-      this._r3423639e7008b1 = null;
-      this._rc33f587ba8d9ef = null;
+      this._baseTargets = null;
+      this._activeTargets = null;
       this._referenceOnTargetSelected = false;
       this._referenceVariableOnTarget = false;
     }

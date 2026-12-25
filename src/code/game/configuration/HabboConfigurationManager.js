@@ -107,7 +107,7 @@ var HabboConfigurationManager = class HabboConfigurationManager extends Componen
         params != null && (value = this.fillParams(value, params)),
         value);
   }
-  setProperty(key, environmentId, readOnly = false, a = false) {
+  setProperty(key, environmentId, readOnly = false, unused = false) {
     if (this._readOnlyProperties.has(key) && !readOnly) return;
     false;
     if (key === HabboProperty.ENVIRONMENT_ID) {
@@ -218,7 +218,7 @@ var HabboConfigurationManager = class HabboConfigurationManager extends Componen
       );
     return result;
   }
-  parseConfiguration(text, t = false) {
+  parseConfiguration(text, unused = false) {
     let lines = text.split(/\n\r{1,}|\n{1,}|\r{1,}/gm);
     let readOnly = false;
     for (let line of lines) {
@@ -359,11 +359,11 @@ var HabboConfigurationManager = class HabboConfigurationManager extends Componen
   parseLocalizationVariables() {
     this.parseConfigurationAsset("localization_configuration");
   }
-  parseConfigurationAsset(assetName, t = false) {
+  parseConfigurationAsset(assetName, unused = false) {
     let asset = this.assets.getAssetByName(assetName);
     if (asset == null) return;
     let content = asset.content;
-    this.parseConfiguration(typeof content == "string" ? content : String(content), t);
+    this.parseConfiguration(typeof content == "string" ? content : String(content), unused);
   }
   parseArguments() {
     let context = this.context;

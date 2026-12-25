@@ -7,7 +7,7 @@ var ChatViewController = class {
     this._pulldownDisplayObject = this._pulldown.rootDisplayObject;
     this._rootDisplayObject = new FlashSprite();
     this._rootDisplayObject.usesExclusiveLauncherDisplayMouseBridge = () => true;
-    this._rootDisplayObject.shouldPropagateExclusiveLauncherDisplayMouseEvent = (a, x, y) =>
+    this._rootDisplayObject.shouldPropagateExclusiveLauncherDisplayMouseEvent = (unused, x, y) =>
       this.hasInputWindowAtPoint(x, y);
     this._rootDisplayObject.addChild(this._flowViewerDisplayObject);
     this._rootDisplayObject.addChild(this._pulldownDisplayObject);

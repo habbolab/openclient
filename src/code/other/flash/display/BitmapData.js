@@ -6,9 +6,9 @@ var BitmapData = class BitmapData {
   }
   static DEFAULT_QUALITY = 2;
   static EMPTY_PIXELS = new Uint32Array(0);
-  static _r65d9da87f433cd = 256;
-  static _rb6657225518008 = 4096;
-  static _ra63455ef9bd5ea = new Map();
+  static MAX_POOLED_SURFACE_COUNT = 256;
+  static MAX_POOLED_SURFACE_AREA = 4096;
+  static _surfacePool = new Map();
   static fromRgbaBytes(width, height, rgbaBytes) {
     let uninitialized = BitmapData.createUninitialized(width, height, true);
     uninitialized.writeRgbaBytes(rgbaBytes);
@@ -231,7 +231,7 @@ var BitmapData = class BitmapData {
       ? 0
       : this.nativePixelToArgb(this._pixels[y * this.width + x] ?? 0);
   }
-  _r64ed5dc848d7dc(mask, color, findColor = true) {
+  getColorBoundsRect(mask, color, findColor = true) {
     this.syncPixelsFromCanvas();
     let minX = this.width;
     let minY = this.height;
@@ -583,7 +583,7 @@ var BitmapData = class BitmapData {
         : matrix;
     try {
       if (activeColorTransform != null && nativeColorTransform == null && surface != null) {
-        tintedSurface = this._r63aa15931f177c(surface, activeColorTransform);
+        tintedSurface = this.createTransformedSurfaceEntry(surface, activeColorTransform);
       }
       let drawSurface = tintedSurface?.surface ?? surface;
       if (context == null || drawSurface == null) return;
@@ -644,7 +644,7 @@ var BitmapData = class BitmapData {
       }
     } finally {
       if (tintedSurface != null) {
-        BitmapData._r58f6744950fc63(tintedSurface);
+        BitmapData.releaseSurfaceEntry(tintedSurface);
       }
       temporaryBitmapData?.dispose();
     }
@@ -1105,39 +1105,39 @@ var BitmapData = class BitmapData {
     return textField.renderToCanvas(colorTransform);
   }
   static applyColorTransformToSurface(width, height) {
-    let key = width * height <= BitmapData._rb6657225518008 ? `${width}x${height}` : null;
+    let key = width * height <= BitmapData.MAX_POOLED_SURFACE_AREA ? `${width}x${height}` : null;
     if (key != null) {
-      let entry = BitmapData._ra63455ef9bd5ea.get(key);
+      let entry = BitmapData._surfacePool.get(key);
       if (entry != null) {
-        BitmapData._ra63455ef9bd5ea.delete(key);
+        BitmapData._surfacePool.delete(key);
         return entry;
       }
     }
     let canvasSurface = createCanvasSurface(width, height);
     let canvasContext2d = getCanvasContext2d(canvasSurface);
     return canvasSurface != null && canvasContext2d != null
-      ? { surface: canvasSurface, context: canvasContext2d, key, _rcbc176a98fca9a: false }
+      ? { surface: canvasSurface, context: canvasContext2d, key, needsContextReset: false }
       : null;
   }
-  static _r58f6744950fc63(entry) {
+  static releaseSurfaceEntry(entry) {
     let { surface, key } = entry;
-    let ra63455ef9bd5ea = BitmapData._ra63455ef9bd5ea;
-    if (!(key == null || ra63455ef9bd5ea.has(key))) {
-      if (entry._rcbc176a98fca9a) {
+    let surfacePool = BitmapData._surfacePool;
+    if (!(key == null || surfacePool.has(key))) {
+      if (entry.needsContextReset) {
         let width = surface.width;
         surface.width = width;
-        entry._rcbc176a98fca9a = false;
+        entry.needsContextReset = false;
       }
-      if (ra63455ef9bd5ea.size >= BitmapData._r65d9da87f433cd) {
-        let oldest = ra63455ef9bd5ea.keys().next();
+      if (surfacePool.size >= BitmapData.MAX_POOLED_SURFACE_COUNT) {
+        let oldest = surfacePool.keys().next();
         if (!oldest.done) {
-          ra63455ef9bd5ea.delete(oldest.value);
+          surfacePool.delete(oldest.value);
         }
       }
-      ra63455ef9bd5ea.set(key, entry);
+      surfacePool.set(key, entry);
     }
   }
-  _r63aa15931f177c(surface, colorTransform) {
+  createTransformedSurfaceEntry(surface, colorTransform) {
     if (this.isAlphaOnlyColorTransform(colorTransform)) return null;
     let width = Math.max(1, Math.ceil(surface.width || 1));
     let height = Math.max(1, Math.ceil(surface.height || 1));
@@ -1151,7 +1151,7 @@ var BitmapData = class BitmapData {
       context.fillStyle = toCssRgba(colorTransform.color, colorTransform.alphaMultiplier);
       context.fillRect(0, 0, width, height);
       context.globalCompositeOperation = "source-over";
-      entry._rcbc176a98fca9a = true;
+      entry.needsContextReset = true;
       return entry;
     }
     let imageData = context.getImageData(0, 0, width, height);

@@ -44,10 +44,10 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
   _actionCacheCleanupCountdown = Math.random() * 200 + 200;
   _headAngle = -1;
   _bodyAngle = -1;
-  _recded2f7a0176e = 0;
-  _r198fa39af81c34 = 0;
-  _rb857253d1e1830 = null;
-  _r3367f4d2839c8c = new Map();
+  _roomRelativeBodyAngle = 0;
+  _roomRelativeHeadAngle = 0;
+  _cachedFigureBounds = null;
+  _additionOriginalAlphas = new Map();
   _renderedHeadAngle = -1;
   _habbiconSpinOffset = 0;
   _extraSpritesStartIndex = AvatarVisualization.INITIAL_RESERVED_SPRITES;
@@ -100,28 +100,34 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
     return this._bodyAngle;
   }
   get figureBounds() {
-    if (this._rb857253d1e1830 != null) return this._rb857253d1e1830.clone();
+    if (this._cachedFigureBounds != null) return this._cachedFigureBounds.clone();
     if (this._activeAvatarImage == null) return new FlashRectangle();
     let avatarImage = this.getAvatarImage(this._visualizationScale, 0, true);
     if (avatarImage == null) return new FlashRectangle();
-    avatarImage.setDirectionAngle(AvatarSetType.FULL, AvatarVisualization._r3542f28895aac5(this._recded2f7a0176e));
+    avatarImage.setDirectionAngle(
+      AvatarSetType.FULL,
+      AvatarVisualization.toAvatarDirectionAngle(this._roomRelativeBodyAngle),
+    );
     avatarImage.initActionAppends();
     avatarImage.appendAction(AvatarAction.POSTURE, this._posture, this._postureParameter);
     avatarImage.endActionAppends();
-    if (this._r198fa39af81c34 !== this._recded2f7a0176e && this._posture !== AvatarAction.POSTURE_LAY) {
-      avatarImage.setDirectionAngle(AvatarSetType.HEAD, AvatarVisualization._r3542f28895aac5(this._r198fa39af81c34));
+    if (this._roomRelativeHeadAngle !== this._roomRelativeBodyAngle && this._posture !== AvatarAction.POSTURE_LAY) {
+      avatarImage.setDirectionAngle(
+        AvatarSetType.HEAD,
+        AvatarVisualization.toAvatarDirectionAngle(this._roomRelativeHeadAngle),
+      );
     }
     let image = avatarImage.getImage(AvatarSetType.FULL, false);
     if (image == null) return new FlashRectangle();
-    let canvasOffsets = AvatarVisualization._r0a81b3452e032e(avatarImage);
-    this._rb857253d1e1830 = image._r64ed5dc848d7dc(4278190080, 0, false);
-    this._rb857253d1e1830.offset(
+    let canvasOffsets = AvatarVisualization.getCanvasOffsetsOrDefault(avatarImage);
+    this._cachedFigureBounds = image.getColorBoundsRect(4278190080, 0, false);
+    this._cachedFigureBounds.offset(
       Math.trunc(canvasOffsets[0] - image.width / 2),
-      this._r39fa006fb0ced9(image.height, this._visualizationScale, canvasOffsets[1]),
+      this.calculateImageOffsetY(image.height, this._visualizationScale, canvasOffsets[1]),
     );
-    return this._rb857253d1e1830.clone();
+    return this._cachedFigureBounds.clone();
   }
-  get _r0de73ce13c98cb() {
+  get effectAdjustedFigureBounds() {
     let figureBounds = this.figureBounds;
     if (this._effectType > 0 && this._activeAvatarImage != null) {
       figureBounds.y += this._activeAvatarImage.getFaceOffset(!this._figureCanStandUp);
@@ -146,16 +152,16 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
     direction = (((direction | 0) % 8) + 8) % 8;
     return direction <= 2 ? 1 : direction >= 4 && direction <= 6 ? -1 : 0;
   }
-  static _r3542f28895aac5(angle) {
+  static toAvatarDirectionAngle(angle) {
     return AvatarVisualization.normalizeDirectionAngle(angle - (135 - 22.5));
   }
-  static _r0a81b3452e032e(avatarImage) {
+  static getCanvasOffsetsOrDefault(avatarImage) {
     let canvasOffsets = avatarImage.getCanvasOffsets();
     return canvasOffsets != null && canvasOffsets.length >= 3
       ? canvasOffsets
       : AvatarVisualization.DEFAULT_CANVAS_OFFSETS;
   }
-  _r39fa006fb0ced9(imageHeight, scale, canvasOffsetY) {
+  calculateImageOffsetY(imageHeight, scale, canvasOffsetY) {
     let offsetY = Math.trunc(-imageHeight + scale / 4 + canvasOffsetY + this._postureOffset);
     if (
       this._posture === AvatarAction.POSTURE_SNOWWAR_DIE_BACK ||
@@ -184,7 +190,7 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
       for (let addition of this._additions.getValues()) addition.dispose();
       this._additions = null;
     }
-    this._r3367f4d2839c8c.clear();
+    this._additionOriginalAlphas.clear();
     super.dispose();
     this._disposed = true;
   }
@@ -304,26 +310,26 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
     if (this._additions.hasKey(gameClickTarget.id))
       throw new Error(`Avatar addition with index ${gameClickTarget.id} already exists!`);
     this._additions.add(gameClickTarget.id, gameClickTarget);
-    this._r3367f4d2839c8c.set(gameClickTarget.id, 255);
+    this._additionOriginalAlphas.set(gameClickTarget.id, 255);
     return gameClickTarget;
   }
   removeEmptyStackedAdditions(addition, sprite) {
-    this._r3367f4d2839c8c.set(addition.id, sprite.alpha);
+    this._additionOriginalAlphas.set(addition.id, sprite.alpha);
     sprite.alpha = Math.trunc(sprite.alpha * this._wiredAlphaMultiplier);
   }
   getAddition(additionId) {
     return this._additions?.getValue(additionId) ?? null;
   }
-  get _rbba2da77c47647() {
+  get avatarShadowSprite() {
     return this.getSprite(AvatarVisualization.SPRITE_INDEX_SHADOW);
   }
-  get _rb49ae01c466f8d() {
+  get typingBubbleSprite() {
     let addition = this.getAddition(AvatarVisualization.ADDITION_ID_TYPING);
     return addition == null || this._additions == null
       ? null
       : this.getSprite(this._extraSpritesStartIndex + this._additions.indexOf(addition));
   }
-  get _rd11e6b88400b14() {
+  get croppedAvatarImage() {
     return this._highlightedAvatarBitmap == null
       ? null
       : (this._activeAvatarImage?.getImageWithCroppedTop(AvatarSetType.FULL, false) ?? null);
@@ -332,7 +338,7 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
     let addition = this.getAddition(additionId);
     if (!(addition == null || this._additions == null)) {
       this._additions.remove(additionId);
-      this._r3367f4d2839c8c.delete(additionId);
+      this._additionOriginalAlphas.delete(additionId);
       addition.dispose();
     }
   }
@@ -369,7 +375,7 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
     if (modelChanged || scale !== this._visualizationScale || this._activeAvatarImage == null) {
       if (scale !== this._visualizationScale) {
         scaleChanged = true;
-        this._rb857253d1e1830 = null;
+        this._cachedFigureBounds = null;
         this.validateActions(scale);
       }
       if (effectType !== this._effectType) {
@@ -395,7 +401,7 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
         for (let addition of this._additions.getValues()) {
           let sprite = this.getSprite(spriteIndex++);
           if (sprite != null) {
-            sprite.alpha = this._r3367f4d2839c8c.get(addition.id) ?? 255;
+            sprite.alpha = this._additionOriginalAlphas.get(addition.id) ?? 255;
             addition.update(sprite, scale);
             this.removeEmptyStackedAdditions(addition, sprite);
             sprite.skipMouseHandling = this._wiredClickThrough;
@@ -409,14 +415,14 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
       for (let addition of this._additions.getValues()) {
         let sprite = this.getSprite(spriteIndex++);
         if (sprite != null) {
-          sprite.alpha = this._r3367f4d2839c8c.get(addition.id) ?? 255;
+          sprite.alpha = this._additionOriginalAlphas.get(addition.id) ?? 255;
           if (addition.animate(sprite)) {
             this.increaseUpdateId();
           }
           this.removeEmptyStackedAdditions(addition, sprite);
         }
       }
-      if (this._r4850525e341099()) {
+      if (this.removeStackedAdditionsIfEmpty()) {
         this.increaseUpdateId();
       }
     }
@@ -507,13 +513,13 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
     let string = roomObjectModel.getString(RoomObjectVariableEnum.AVATAR_POSTURE);
     if (string !== this._posture) {
       this._posture = string;
-      this._rb857253d1e1830 = null;
+      this._cachedFigureBounds = null;
       changed = true;
     }
     let postureParameter = roomObjectModel.getString(RoomObjectVariableEnum.AVATAR_POSTURE_PARAMETER);
     if (postureParameter !== this._postureParameter) {
       this._postureParameter = postureParameter;
-      this._rb857253d1e1830 = null;
+      this._cachedFigureBounds = null;
       changed = true;
     }
     if (
@@ -581,7 +587,7 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
     let gender = roomObjectModel.getString(RoomObjectVariableEnum.AVATAR_GENDER);
     if (gender !== this._gender) {
       this._gender = gender;
-      this._rb857253d1e1830 = null;
+      this._cachedFigureBounds = null;
       changed = true;
     }
     if (this.updateFigure(roomObjectModel.getString(RoomObjectVariableEnum.AVATAR_FIGURE))) {
@@ -798,7 +804,7 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
     }
     return stackedAdditions;
   }
-  _r4850525e341099() {
+  removeStackedAdditionsIfEmpty() {
     let stackedAdditions = this.getStackedAdditions(false);
     return stackedAdditions == null || !stackedAdditions.isEmpty
       ? false
@@ -808,7 +814,7 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
     return this._isBlocked === isBlocked ? false : ((this._isBlocked = isBlocked), this.resetImages(), true);
   }
   resetImages() {
-    this._rb857253d1e1830 = null;
+    this._cachedFigureBounds = null;
     this._highlightedAvatarBitmap?.dispose();
     this._highlightedAvatarBitmap = null;
     for (let avatar of this._avatars.getValues()) avatar.dispose();
@@ -881,10 +887,10 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
     ) {
       headAngle -= (headAngle % 90) - 45;
     }
-    if (bodyAngle !== this._recded2f7a0176e || headAngle !== this._r198fa39af81c34) {
-      this._recded2f7a0176e = bodyAngle;
-      this._r198fa39af81c34 = headAngle;
-      this._rb857253d1e1830 = null;
+    if (bodyAngle !== this._roomRelativeBodyAngle || headAngle !== this._roomRelativeHeadAngle) {
+      this._roomRelativeBodyAngle = bodyAngle;
+      this._roomRelativeHeadAngle = headAngle;
+      this._cachedFigureBounds = null;
     }
     if (this._habbiconSpinOffset !== 0) {
       bodyAngle = AvatarVisualization.normalizeDirectionAngle(bodyAngle + this._habbiconSpinOffset);
@@ -893,13 +899,19 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
     if (bodyAngle !== this._bodyAngle || forceUpdate) {
       changed = true;
       this._bodyAngle = bodyAngle;
-      this._activeAvatarImage?.setDirectionAngle(AvatarSetType.FULL, AvatarVisualization._r3542f28895aac5(bodyAngle));
+      this._activeAvatarImage?.setDirectionAngle(
+        AvatarSetType.FULL,
+        AvatarVisualization.toAvatarDirectionAngle(bodyAngle),
+      );
     }
     if (headAngle !== this._renderedHeadAngle || forceUpdate) {
       changed = true;
       this._renderedHeadAngle = headAngle;
       if (this._renderedHeadAngle !== this._bodyAngle) {
-        this._activeAvatarImage?.setDirectionAngle(AvatarSetType.HEAD, AvatarVisualization._r3542f28895aac5(headAngle));
+        this._activeAvatarImage?.setDirectionAngle(
+          AvatarSetType.HEAD,
+          AvatarVisualization.toAvatarDirectionAngle(headAngle),
+        );
       }
     }
     this._objectUpdateId = roomObject.getUpdateID();
@@ -1003,7 +1015,7 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
   updateAvatarSprite(scale) {
     let sprite = this.getSprite(AvatarVisualization.SPRITE_INDEX_AVATAR);
     if (sprite == null || this._activeAvatarImage == null) return;
-    let canvasOffsets = AvatarVisualization._r0a81b3452e032e(this._activeAvatarImage);
+    let canvasOffsets = AvatarVisualization.getCanvasOffsetsOrDefault(this._activeAvatarImage);
     // patch 009-camera-avatar-depth
     if (!sprite.libraryAssetName) {
       sprite.libraryAssetName = this.object.getAvatarLibraryAssetName();
@@ -1041,7 +1053,7 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
       sprite.offsetX = AvatarVisualization.truncateToInt(
         -scale / 2 + canvasOffsets[0] - (sprite.asset.width - scale) / 2,
       );
-      sprite.offsetY = this._r39fa006fb0ced9(sprite.asset.height, scale, canvasOffsets[1]);
+      sprite.offsetY = this.calculateImageOffsetY(sprite.asset.height, scale, canvasOffsets[1]);
       sprite.relativeDepth = this.getAvatarSpriteDepth(canvasOffsets[2]);
       if (this._activeAvatarImage.isPlaceholder()) {
         sprite.color = this._activeAvatarImage.isBlocked() ? 6710886 : 16777215;

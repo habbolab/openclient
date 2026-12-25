@@ -1,17 +1,17 @@
 var ItemTypeTableObject = class ItemTypeTableObject {
-  constructor(chestItemType, localizedName, displayCode, alternateName = "", rbfe288ce7df3d7) {
+  constructor(chestItemType, localizedName, displayCode, alternateName = "", translationLanguage) {
     this._chestItemType = chestItemType;
     this._localizedName = localizedName;
     this._displayCode = displayCode;
-    this._rbfe288ce7df3d7 = rbfe288ce7df3d7;
-    this._localizedNameLower = StringUtil.toAlphaNumericLow(localizedName, rbfe288ce7df3d7);
-    this._r519b79e83cbbe3 = alternateName.toLowerCase();
+    this.translationLanguage = translationLanguage;
+    this._localizedNameLower = StringUtil.toAlphaNumericLow(localizedName, translationLanguage);
+    this._alternateNameLower = alternateName.toLowerCase();
   }
   static {
     __name(this, "ItemTypeTableObject");
   }
   _localizedNameLower;
-  _r519b79e83cbbe3;
+  _alternateNameLower;
   get identifier() {
     return `${this._chestItemType.isWallItem ? "1-" : "0-"}${this._displayCode}`;
   }
@@ -47,10 +47,10 @@ var ItemTypeTableObject = class ItemTypeTableObject {
     return this._displayCode;
   }
   matchesSubstring(searchTerm, normalizedTerm) {
-    let term = this._rbfe288ce7df3d7 === "tr" ? normalizedTerm : searchTerm;
+    let term = this.translationLanguage === "tr" ? normalizedTerm : searchTerm;
     return (
       this._localizedNameLower.includes(term) ||
-      this._r519b79e83cbbe3.includes(searchTerm) ||
+      this._alternateNameLower.includes(searchTerm) ||
       this._displayCode.includes(searchTerm)
     );
   }

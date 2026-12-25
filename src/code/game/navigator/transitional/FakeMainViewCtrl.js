@@ -37,7 +37,7 @@ var FakeMainViewCtrl = class {
     this._habboNewNavigator?.refresh();
     return true;
   }
-  startSearch(tabId, searchType, searchFilter = "-1", a = 1) {
+  startSearch(tabId, searchType, searchFilter = "-1", unused = 1) {
     this._habboNewNavigator?.performSearch(this.getSearchCodeByLegacySearchType(searchType), searchFilter);
   }
   update(deltaTime) {}

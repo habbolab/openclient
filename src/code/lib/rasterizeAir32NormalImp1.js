@@ -1,4 +1,4 @@
-var ___ar = Object.freeze([0.125, 0.375, 0.625, 0.875]);
+var sampleOffsets = Object.freeze([0.125, 0.375, 0.625, 0.875]);
 function rasterizeAir32NormalImp1(glyph, { sampleMasks, width, height, originX, baselineY, size, emSquare }) {
   validateRasterArguments(glyph, { sampleMasks, width, height, originX, baselineY, size, emSquare });
   if (glyph.pathType !== 0)
@@ -11,9 +11,9 @@ function rasterizeAir32NormalImp1(glyph, { sampleMasks, width, height, originX, 
     for (let j = firstX; j < lastX; j++) {
       let mask = 0;
       let bit = 1;
-      for (let sampleOffsetY of ___ar) {
+      for (let sampleOffsetY of sampleOffsets) {
         let y = i + sampleOffsetY;
-        for (let sampleOffsetX of ___ar) {
+        for (let sampleOffsetX of sampleOffsets) {
           if (hasNonZeroWinding(lines, j + sampleOffsetX, y)) {
             mask |= bit;
           }

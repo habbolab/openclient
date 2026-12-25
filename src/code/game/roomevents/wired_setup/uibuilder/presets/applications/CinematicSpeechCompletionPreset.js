@@ -5,8 +5,8 @@ var CinematicSpeechCompletionPreset = class extends WiredUIPreset {
   _content;
   _variable;
   _operationDropdown;
-  _r16b76f2246ad53;
-  _r090ab6fe661829;
+  _operandSection;
+  _completionOptions;
   setupPreset(targets) {
     let presetManager = this._presetManager;
     let textParam = new TextParam(TextParam.MODE_MULTILINE);
@@ -18,12 +18,12 @@ var CinematicSpeechCompletionPreset = class extends WiredUIPreset {
       new DropdownParam(
         this.l("variables.operation.tooltip"),
         ChangeVariable.operatorOptions(this.localizations),
-        () => this._rb5e838e0927ee1(),
+        () => this.onOperationChanged(),
         this.l("variables.operation.advanced"),
         100,
       ),
     );
-    this._r16b76f2246ad53 = presetManager.createValueOrVariableSection(
+    this._operandSection = presetManager.createValueOrVariableSection(
       2,
       targets,
       this.l("variables.reference_value"),
@@ -32,7 +32,7 @@ var CinematicSpeechCompletionPreset = class extends WiredUIPreset {
       false,
       0,
     );
-    this._r090ab6fe661829 = presetManager.createCheckboxGroup(
+    this._completionOptions = presetManager.createCheckboxGroup(
       ["next", "timeout", "replaced", "wired", "speaker_left"].map(
         (key, index) => new CheckboxOptionParam(this.l(`cinematic.speech.completion.${key}`), index),
       ),
@@ -40,17 +40,17 @@ var CinematicSpeechCompletionPreset = class extends WiredUIPreset {
     this._content = presetManager.createSimpleListView(true, [
       presetManager.createText(this.l("cinematic.speech.completion.info"), textParam),
       this._variable,
-      presetManager.createSimpleListView(false, [this._operationDropdown, this._r16b76f2246ad53], true),
+      presetManager.createSimpleListView(false, [this._operationDropdown, this._operandSection], true),
       presetManager.createText(
         this.l("cinematic.speech.completion.when"),
         new TextParam(TextParam.MODE_MULTILINE, true),
       ),
-      this._r090ab6fe661829,
+      this._completionOptions,
     ]);
   }
   init(event) {
     this._variable.init(event.wiredContext.roomVariablesList, event.variableIds[0], WiredInputSourcePicker.USER_SOURCE);
-    this._r16b76f2246ad53.init(
+    this._operandSection.init(
       event.wiredContext.roomVariablesList,
       event.variableIds[1],
       event.getInt(9),
@@ -58,37 +58,37 @@ var CinematicSpeechCompletionPreset = class extends WiredUIPreset {
       event.getInt(8),
     );
     this._operationDropdown.selectedId = event.getInt(6);
-    this._r090ab6fe661829.mask = event.getInt(11);
-    this._rb5e838e0927ee1();
+    this._completionOptions.mask = event.getInt(11);
+    this.onOperationChanged();
   }
   onEditInitialized() {
-    this._r16b76f2246ad53.onEditInitialized();
+    this._operandSection.onEditInitialized();
   }
   hideDetachedWindows() {
     this._variable.hideDetachedWindows();
-    this._r16b76f2246ad53.hideDetachedWindows();
+    this._operandSection.hideDetachedWindows();
   }
-  _rb5e838e0927ee1() {
-    this._r16b76f2246ad53.disabled = !ChangeVariable._rcb04905972033c(this._operationDropdown.selectedId);
-    this._r16b76f2246ad53.hideDetachedWindows();
-    this._r16b76f2246ad53.refreshClaimedSourceVisibility();
+  onOperationChanged() {
+    this._operandSection.disabled = !ChangeVariable.operationRequiresOperand(this._operationDropdown.selectedId);
+    this._operandSection.hideDetachedWindows();
+    this._operandSection.refreshClaimedSourceVisibility();
   }
   get operand() {
-    return this._r16b76f2246ad53;
+    return this._operandSection;
   }
   get intParams() {
     return [
       this._operationDropdown.selectedId,
-      ChangeVariable._rcb04905972033c(this._operationDropdown.selectedId) ? this._r16b76f2246ad53.option : 0,
-      this._r16b76f2246ad53.numberValue,
-      this._r16b76f2246ad53.target,
+      ChangeVariable.operationRequiresOperand(this._operationDropdown.selectedId) ? this._operandSection.option : 0,
+      this._operandSection.numberValue,
+      this._operandSection.target,
     ];
   }
   get variableIds() {
-    return [this._variable.finalizeSelection, this._r16b76f2246ad53.finalizeSelection];
+    return [this._variable.finalizeSelection, this._operandSection.finalizeSelection];
   }
-  get _r1f1295eb5c828f() {
-    return this._r090ab6fe661829.mask;
+  get completionFlags() {
+    return this._completionOptions.mask;
   }
   get window() {
     return this._content.window;

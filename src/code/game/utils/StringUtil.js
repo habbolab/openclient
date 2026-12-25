@@ -84,7 +84,7 @@ var StringUtil = class StringUtil {
   static toAlphaNumericLow(text, locale) {
     return locale === "tr" ? text.toLocaleLowerCase("tr") : text.toLowerCase();
   }
-  static _r6189701f29ed16(text) {
+  static toLowerCaseWithoutNonWordCharacters(text) {
     return text.toLowerCase().replace(/\W/g, "");
   }
   static nonNull(text) {

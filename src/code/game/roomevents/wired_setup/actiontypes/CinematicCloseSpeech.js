@@ -3,7 +3,7 @@ var CinematicCloseSpeech = class extends CinematicFollow {
     __name(this, "CinematicCloseSpeech");
   }
   get code() {
-    return ActionTypeCodes._r8e4158478e1f2d;
+    return ActionTypeCodes.CINEMATIC_CLOSE_SPEECH;
   }
   mergedSelectionTitle(mergedIndex) {
     return mergedIndex === 0 ? "wiredfurni.params.cinematic.speech.speakers" : super.mergedSelectionTitle(mergedIndex);

@@ -15,14 +15,14 @@ var Stage = class extends DisplayObjectContainer {
     TextField.defaultStageQuality = quality;
   }
   _mousePosition = new FlashPoint();
-  _ra519591ac9733e = false;
+  _isRenderRequested = false;
   invalidate() {
-    this._ra519591ac9733e = true;
+    this._isRenderRequested = true;
   }
-  _rf6cd3a2baf9a84() {
-    let ra519591ac9733e = this._ra519591ac9733e;
-    this._ra519591ac9733e = false;
-    return ra519591ac9733e;
+  consumeRenderRequest() {
+    let isRenderRequested = this._isRenderRequested;
+    this._isRenderRequested = false;
+    return isRenderRequested;
   }
   get focus() {
     return this._focus;
@@ -36,7 +36,7 @@ var Stage = class extends DisplayObjectContainer {
       focus.dispatchEvent(new FlashFocusEvent(FlashFocusEvent.FOCUS_IN, true));
     }
   }
-  _r3197faf107a697(event, target = this.focus ?? this) {
+  dispatchKeyboardEventWithCapture(event, target = this.focus ?? this) {
     if (!(
       this.hasCaptureListener(event.type) &&
       ((event.target = target), this.dispatchCaptureEvent(event), event.isPropagationStopped)
@@ -103,7 +103,7 @@ var Stage = class extends DisplayObjectContainer {
     if (nextFocusableTextField == null) return false;
     let eventTarget = current ?? this.focus ?? this;
     let flashFocusEvent = new FlashFocusEvent(FlashFocusEvent.KEY_FOCUS_CHANGE, true, true);
-    this._r3197faf107a697(flashFocusEvent, eventTarget);
+    this.dispatchKeyboardEventWithCapture(flashFocusEvent, eventTarget);
     return flashFocusEvent.isDefaultPrevented()
       ? false
       : ((this.focus = nextFocusableTextField),
@@ -141,6 +141,6 @@ var Stage = class extends DisplayObjectContainer {
     }
   }
   isFocusableTextField(displayObject) {
-    return displayObject instanceof TextField && displayObject._r50f488a3218447 && displayObject.canEditSelection();
+    return displayObject instanceof TextField && displayObject._isKeyboardFocusable && displayObject.canEditSelection();
   }
 };

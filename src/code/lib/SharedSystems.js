@@ -29,7 +29,7 @@ var initSharedSystems = __esm(() => {
     HelloSystem,
     ViewSystemExport,
     RenderGroupSystem,
-    ___Ke,
+    gcSystemClass,
     TextureGCSystemExport,
     GenerateTextureSystem,
     ExtractSystemExport,

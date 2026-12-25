@@ -1,4 +1,4 @@
-var bubbleNullProcedure = __name((...i) => {}, "nullProcedure");
+var bubbleNullProcedure = __name((...unused) => {}, "nullProcedure");
 var BubbleController = class extends FrameController {
   static {
     __name(this, "BubbleController");

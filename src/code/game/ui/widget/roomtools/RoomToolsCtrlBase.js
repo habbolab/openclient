@@ -73,7 +73,7 @@ var RoomToolsCtrlBase = class {
       this._collapsePending = true;
     }
   }
-  collapseTimerEventHandler = __name((event) => {
+  collapseTimerEventHandler = __name((unused) => {
     this.clearCollapseTimer();
     this.setCollapsed(true);
   }, "collapseTimerEventHandler");

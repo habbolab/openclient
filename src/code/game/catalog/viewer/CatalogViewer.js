@@ -122,7 +122,7 @@ var CatalogViewer = class {
       this._container.visible = true;
     }
     if (matchingOffer != null) {
-      catalogPage._rd1c34ed2930966(matchingOffer);
+      catalogPage.selectOfferGridItem(matchingOffer);
     }
   }
   setForceRefresh() {

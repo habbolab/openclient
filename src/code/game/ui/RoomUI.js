@@ -58,9 +58,12 @@ var RoomUI = class RoomUI extends Component {
     );
     let sessionDataEventHandlerCallback = __name(
       (event) => this.sessionDataEventHandler(event),
+      "friendBarEventHandlerCallback_",
+    );
+    let friendBarEventHandlerCallback = __name(
+      (event) => this.friendBarEventHandler(event),
       "friendBarEventHandlerCallback",
     );
-    let friendBarEventHandlerCallback = __name((event) => this.friendBarEventHandler(event), "_ie9b9c9b8bedeab");
     return super.dependencies.concat([
       new ComponentDependency(new IIDHabboWindowManager(), (windowManager) => {
         this._windowManager = windowManager;
@@ -350,12 +353,12 @@ var RoomUI = class RoomUI extends Component {
   initComponent() {
     super.initComponent();
     let onPerkAllowancesCallback = __name((event) => this.onPerkAllowances(event), "onPerkAllowancesCallback");
-    let t = null;
-    if (t != null && this._windowManager != null) {
+    let effectSelectorWindow = null;
+    if (effectSelectorWindow != null && this._windowManager != null) {
       this._avatarEffectSelector = new AvatarEffectSelector(this._windowManager);
       this._avatarEffectSelector.avatarRenderManager_ = this._avatarRenderManager;
       this._avatarEffectSelector.roomEngine = this._roomEngine;
-      t.insert(this._avatarEffectSelector);
+      effectSelectorWindow.insert(this._avatarEffectSelector);
     }
     if (this._communication != null) {
       this._perkAllowancesMessageEvent = this._communication.addHabboConnectionMessageEvent(
@@ -798,8 +801,8 @@ var RoomUI = class RoomUI extends Component {
       if (roomEngineEvent.type === RoomEngineZoomEvent.ROOM_ZOOM) {
         let zoomEvent = roomEngineEvent;
         if (
-          (zoomEvent.isFlipForced && this._roomEngine?._rcd3705bdcee63e) ||
-          (this._desktop != null && !this._desktop._rc366822b81495c())
+          (zoomEvent.isFlipForced && this._roomEngine?.isCinematicCameraActive) ||
+          (this._desktop != null && !this._desktop.allowsRoomZoom())
         )
           return;
         let activeRoomId = this._roomEngine?.activeRoomId ?? 0;

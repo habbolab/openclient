@@ -1,4 +1,4 @@
-var __j_r;
+var shapePathBoundsRectangle;
 var ShapePath;
 var initShapePath = __esm(() => {
   "use strict";
@@ -15,7 +15,7 @@ var initShapePath = __esm(() => {
   initBuildArcTo();
   initBuildArcToSvg();
   initRoundedShapeArc();
-  __j_r = new Rectangle();
+  shapePathBoundsRectangle = new Rectangle();
   ShapePath = class {
     static {
       __name(this, "ShapePath");
@@ -306,7 +306,7 @@ var initShapePath = __esm(() => {
       let shapePrimitives = this.shapePrimitives;
       for (let i = 0; i < shapePrimitives.length; i++) {
         let primitive = shapePrimitives[i];
-        let primitiveBounds = primitive.shape.getBounds(__j_r);
+        let primitiveBounds = primitive.shape.getBounds(shapePathBoundsRectangle);
         if (primitive.transform) {
           bounds.addRect(primitiveBounds, primitive.transform);
         } else {

@@ -250,7 +250,7 @@ var ChatBubbleFactory = class ChatBubbleFactory {
     }
     return faceImage;
   }
-  getPetImage(figure, direction, r, size = 64, posture = null) {
+  getPetImage(figure, direction, unused, size = 64, posture = null) {
     let cacheKey = `${figure}${posture ?? ""}`;
     let image = this._petImageCache.getValue(cacheKey) ?? null;
     if (image == null) {

@@ -43,7 +43,8 @@ var TextFieldCache = class TextFieldCache {
     textFormat.leading = textStyle.leading;
     textFormat.kerning = textStyle.kerning;
     textFormat.letterSpacing = textStyle.letterSpacing;
-    textField.antiAliasType = textStyle.antiAliasType === ___i.NORMAL ? ___i.NORMAL : ___i.ADVANCED;
+    textField.antiAliasType =
+      textStyle.antiAliasType === AntiAliasType.NORMAL ? AntiAliasType.NORMAL : AntiAliasType.ADVANCED;
     textField.gridFitType = GridFitType.PIXEL;
     textField.sharpness = textStyle.sharpness ? Number(textStyle.sharpness) : 0;
     textField.thickness = textStyle.thickness ? Number(textStyle.thickness) : 0;
@@ -69,7 +70,7 @@ var TextFieldCache = class TextFieldCache {
       textFormat.letterSpacing = 0;
     }
     if (!textStyle.antiAliasType) {
-      textField.antiAliasType = ___i.ADVANCED;
+      textField.antiAliasType = AntiAliasType.ADVANCED;
     }
     textField.autoSize = TextFieldAutoSize.LEFT;
     textField.setTextFormat(textFormat);

@@ -33,7 +33,7 @@ function parseAttribute(context, styleState, attributeName, value) {
         if (value.startsWith("url(")) {
           let gradientId = extractSvgUrlId(value);
           styleState.strokeStyle.fill = context.defs[gradientId];
-        } else styleState.strokeStyle.color = ___a.shared.setValue(value).toNumber();
+        } else styleState.strokeStyle.color = ColorClass.shared.setValue(value).toNumber();
         styleState.useStroke = true;
       }
       break;
@@ -45,7 +45,7 @@ function parseAttribute(context, styleState, attributeName, value) {
         if (value.startsWith("url(")) {
           let gradientId = extractSvgUrlId(value);
           styleState.fillStyle.fill = context.defs[gradientId];
-        } else styleState.fillStyle.color = ___a.shared.setValue(value).toNumber();
+        } else styleState.fillStyle.color = ColorClass.shared.setValue(value).toNumber();
         styleState.useFill = true;
       }
       break;

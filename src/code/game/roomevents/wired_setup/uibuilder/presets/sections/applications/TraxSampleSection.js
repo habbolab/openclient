@@ -2,8 +2,8 @@ var TraxSampleSection = class TraxSampleSection extends AbstractSectionPreset {
   static {
     __name(this, "TraxSampleSection");
   }
-  static _r668a869e599906 = TraxSamplePacks._r94a104fab15fd0;
-  static _r010c1d777118b5 = [
+  static PACK_IDS = TraxSamplePacks.allPackIds;
+  static PACK_COLORS = [
     6802640, 6802640, 13408512, 6737049, 16737894, 6724044, 4473924, 12303291, 16763955, 16751103, 8912896, 5592405,
     10053171, 13395507, 13421670, 6724095, 6710835, 13382451, 16724787, 6736896, 6724095, 3381555, 4473924, 6737151,
     6710886, 3355443, 16764006, 13382604, 16763904, 16724736, 13158, 16764159, 6697728, 0, 6710886, 4473924, 10079334,
@@ -12,36 +12,36 @@ var TraxSampleSection = class TraxSampleSection extends AbstractSectionPreset {
     13408512, 6737151, 13421670, 3355392, 6723942, 6723840, 10053171, 6723840, 10079283, 15658734, 14483456, 1205191,
     6802640,
   ];
-  _rb2ac8e4d951ff2 = TraxSampleSection._r668a869e599906[0];
-  _rd8e7aa84dd9de5 = 0;
+  _selectedPackId = TraxSampleSection.PACK_IDS[0];
+  _selectedSampleIndex = 0;
   _preview = null;
   _content;
   _icon;
-  _r16b76f2246ad53;
+  _operandSection;
   _buttons = [];
-  _r1ca0a07a8e7779;
-  _r2f585da5910233;
+  _useSampleButton;
+  _onSampleUsed;
   _picker = null;
-  _r5b8a583818827b = [];
-  _r314152d652f0d1 = new Map();
-  constructor(roomEvents, presetManager, wiredStyle, sourceOptions, r2f585da5910233) {
+  _pickerIconPresets = [];
+  _packIdsByImageId = new Map();
+  constructor(roomEvents, presetManager, wiredStyle, sourceOptions, onSampleUsed) {
     super(roomEvents, presetManager, wiredStyle);
-    this._r2f585da5910233 = r2f585da5910233;
-    this._icon = this._r21ba44619e7727();
+    this._onSampleUsed = onSampleUsed;
+    this._icon = this.createPackIconPreset();
     let simpleListView = presetManager.createSimpleListView(
       false,
       [
         this._icon,
-        presetManager.createButton("${wiredfurni.params.trax_sound.pick_pack}", this._re83a3f21dd872f.bind(this)),
+        presetManager.createButton("${wiredfurni.params.trax_sound.pick_pack}", this.openPackPicker.bind(this)),
       ],
       true,
     );
-    this._r16b76f2246ad53 = presetManager.createValueOrVariableSection(
+    this._operandSection = presetManager.createValueOrVariableSection(
       0,
       sourceOptions,
       "${wiredfurni.params.trax_sound.sample}",
       1,
-      TraxSamplePacks._r52c3981d5b80c0,
+      TraxSamplePacks.SAMPLES_PER_PACK,
       false,
       0,
     );
@@ -51,7 +51,7 @@ var TraxSampleSection = class TraxSampleSection extends AbstractSectionPreset {
       for (let j = 0; j < 3; j++) {
         let sampleIndex = i * 3 + j + 1;
         let clickableBitmapViewPreset = presetManager.createClickableBitmapViewPreset(
-          this._rd7d59736c5bab3(sampleIndex),
+          this.createSamplePreviewHandler(sampleIndex),
         );
         clickableBitmapViewPreset.setBitmapSize(21, 21);
         clickableBitmapViewPreset.window.toolTipCaption = roomEvents.localization.getLocalizationWithParams(
@@ -69,15 +69,15 @@ var TraxSampleSection = class TraxSampleSection extends AbstractSectionPreset {
     }
     let sampleGrid = presetManager.createSimpleListView(true, rowViews);
     sampleGrid.spacing = 3;
-    this._r1ca0a07a8e7779 = presetManager.createButton(
+    this._useSampleButton = presetManager.createButton(
       "${wiredfurni.params.trax_sound.use_sample}",
-      this._r375c2022ecee4a.bind(this),
+      this.onUseSampleClicked.bind(this),
     );
     this._content = presetManager.createSimpleListView(true, [
       simpleListView,
       presetManager.createText("${wiredfurni.params.trax_sound.sample}", new TextParam(TextParam.MODE_MULTILINE, true)),
-      this._r16b76f2246ad53,
-      presetManager.createSimpleListView(false, [sampleGrid, this._r1ca0a07a8e7779], true),
+      this._operandSection,
+      presetManager.createSimpleListView(false, [sampleGrid, this._useSampleButton], true),
     ]);
     this.initializeSection(
       "",
@@ -90,12 +90,12 @@ var TraxSampleSection = class TraxSampleSection extends AbstractSectionPreset {
       ),
     );
     this.headerVisible = false;
-    this._re05a3825282167();
+    this.resetSampleSelection();
   }
   init(event) {
     this.close();
-    this._rce96c207c1abb9(event.getInt(0));
-    this._r16b76f2246ad53.init(
+    this.selectPack(event.getInt(0));
+    this._operandSection.init(
       event.wiredContext.roomVariablesList,
       event.getInt(1) === ValueOrVariableSection.OPTION_LITERAL ? WiredVariable.NO_VARIABLE_ID : event.variableIds[0],
       event.getInt(3),
@@ -104,26 +104,26 @@ var TraxSampleSection = class TraxSampleSection extends AbstractSectionPreset {
     );
   }
   get operand() {
-    return this._r16b76f2246ad53;
+    return this._operandSection;
   }
-  get _rc0130879dfc910() {
-    return this._rb2ac8e4d951ff2;
+  get selectedPackId() {
+    return this._selectedPackId;
   }
-  _rd7d59736c5bab3(rd8e7aa84dd9de5) {
+  createSamplePreviewHandler(selectedSampleIndex) {
     return () => {
       this.stopPreview();
-      this._rd8e7aa84dd9de5 = rd8e7aa84dd9de5;
+      this._selectedSampleIndex = selectedSampleIndex;
       this.refreshButtons();
-      this._r1ca0a07a8e7779.disabled = false;
-      this._preview = this._roomEvents.soundManager._rb49c2a1e344029(
-        TraxSamplePacks._re52ada429e40ae(this._rb2ac8e4d951ff2, rd8e7aa84dd9de5),
+      this._useSampleButton.disabled = false;
+      this._preview = this._roomEvents.soundManager.playTraxSample(
+        TraxSamplePacks.getPackSampleId(this._selectedPackId, selectedSampleIndex),
       );
     };
   }
-  _r375c2022ecee4a() {
-    if (this._rd8e7aa84dd9de5 !== 0) {
-      this._r16b76f2246ad53.text = String(this._rd8e7aa84dd9de5);
-      this._r2f585da5910233();
+  onUseSampleClicked() {
+    if (this._selectedSampleIndex !== 0) {
+      this._operandSection.text = String(this._selectedSampleIndex);
+      this._onSampleUsed();
     }
   }
   stopPreview() {
@@ -132,21 +132,21 @@ var TraxSampleSection = class TraxSampleSection extends AbstractSectionPreset {
       this._preview = null;
     }
   }
-  _re05a3825282167() {
+  resetSampleSelection() {
     this.stopPreview();
-    this._rd8e7aa84dd9de5 = 0;
-    this._r1ca0a07a8e7779.disabled = true;
+    this._selectedSampleIndex = 0;
+    this._useSampleButton.disabled = true;
     this.refreshButtons();
   }
   refreshButtons() {
     let content = this._roomEvents.windowManager.assets.getAssetByName("traxeditor_module").content;
     let iconsContent = this._roomEvents.windowManager.assets.getAssetByName("traxeditor_module_icons").content;
-    let index = TraxSampleSection._r668a869e599906.indexOf(this._rb2ac8e4d951ff2);
-    let baseColor = TraxSampleSection._r010c1d777118b5[index] ?? 15708416;
+    let index = TraxSampleSection.PACK_IDS.indexOf(this._selectedPackId);
+    let baseColor = TraxSampleSection.PACK_COLORS[index] ?? 15708416;
     let highlightColor = baseColor === 0 ? 4473924 : RoomEventsUtil.lightenColor(baseColor, 1.4);
     for (let i = 0; i < this._buttons.length; i++) {
       let bitmapData = new BitmapData(21, 21, true, 0);
-      let fillColor = 4278190080 | (i + 1 === this._rd8e7aa84dd9de5 ? highlightColor : baseColor);
+      let fillColor = 4278190080 | (i + 1 === this._selectedSampleIndex ? highlightColor : baseColor);
       bitmapData.fillRect(new FlashRectangle(4, 0, 13, 21), fillColor);
       bitmapData.fillRect(new FlashRectangle(0, 4, 21, 13), fillColor);
       bitmapData.fillRect(new FlashRectangle(2, 2, 17, 17), fillColor);
@@ -166,13 +166,13 @@ var TraxSampleSection = class TraxSampleSection extends AbstractSectionPreset {
       button.bitmapWindow.bitmap = bitmapData;
     }
   }
-  _rce96c207c1abb9(rb2ac8e4d951ff2) {
-    this._rb2ac8e4d951ff2 = rb2ac8e4d951ff2;
-    this._re05a3825282167();
-    this.loadRowIcon(rb2ac8e4d951ff2);
+  selectPack(selectedPackId) {
+    this._selectedPackId = selectedPackId;
+    this.resetSampleSelection();
+    this.loadRowIcon(selectedPackId);
     this._content.resize();
   }
-  _r021bcee28526e0(packId) {
+  getPackName(packId) {
     let floorItemDataByName = this._roomEvents.sessionDataManager.getFloorItemDataByName("sound_set_" + packId);
     if (
       floorItemDataByName != null &&
@@ -190,7 +190,7 @@ var TraxSampleSection = class TraxSampleSection extends AbstractSectionPreset {
           String(packId),
         );
   }
-  _r21ba44619e7727() {
+  createPackIconPreset() {
     let bitmapViewPreset = this._presetManager.createBitmapViewPreset();
     bitmapViewPreset.setBitmapSize(40, 40);
     return bitmapViewPreset;
@@ -203,7 +203,7 @@ var TraxSampleSection = class TraxSampleSection extends AbstractSectionPreset {
     let furnitureIcon = this._roomEvents.roomEngine.getFurnitureIcon(floorItemDataByName.id, this);
     if (furnitureIcon != null) {
       if (furnitureIcon.id > 0) {
-        this._r314152d652f0d1.set(furnitureIcon.id, packId);
+        this._packIdsByImageId.set(furnitureIcon.id, packId);
       }
       if (furnitureIcon.data != null) {
         this.setIcon(packId, furnitureIcon.data);
@@ -212,14 +212,14 @@ var TraxSampleSection = class TraxSampleSection extends AbstractSectionPreset {
     }
   }
   setIcon(packId, icon) {
-    if (packId === this._rb2ac8e4d951ff2) {
-      this._r3a59bd37ba8221(this._icon, icon);
+    if (packId === this._selectedPackId) {
+      this.drawIcon(this._icon, icon);
     }
-    if (this._r5b8a583818827b[packId] != null) {
-      this._r3a59bd37ba8221(this._r5b8a583818827b[packId], icon);
+    if (this._pickerIconPresets[packId] != null) {
+      this.drawIcon(this._pickerIconPresets[packId], icon);
     }
   }
-  _r3a59bd37ba8221(bitmapViewPreset, icon) {
+  drawIcon(bitmapViewPreset, icon) {
     let bitmapData = new BitmapData(40, 40, true, 0);
     bitmapData.copyPixels(
       icon,
@@ -232,26 +232,26 @@ var TraxSampleSection = class TraxSampleSection extends AbstractSectionPreset {
     bitmapViewPreset.bitmapWindow.bitmap = bitmapData;
   }
   imageReady(imageId, image) {
-    let packId = this._r314152d652f0d1.get(imageId);
+    let packId = this._packIdsByImageId.get(imageId);
     if (!this.disposed && packId != null) {
       this.setIcon(packId, image);
-      this._r314152d652f0d1.delete(imageId);
+      this._packIdsByImageId.delete(imageId);
     }
     image.dispose();
   }
   imageFailed(imageId) {
     if (!this.disposed) {
-      this._r314152d652f0d1.delete(imageId);
+      this._packIdsByImageId.delete(imageId);
     }
   }
-  _re83a3f21dd872f() {
+  openPackPicker() {
     if (this._picker == null) {
       let rows = [];
-      let r668a869e599906 = TraxSampleSection._r668a869e599906;
-      for (let i = 0; i < r668a869e599906.length; i += 3) {
+      let PACK_IDS = TraxSampleSection.PACK_IDS;
+      for (let i = 0; i < PACK_IDS.length; i += 3) {
         let rowItems = [];
-        for (let packIndex = i; packIndex < i + 3 && packIndex < r668a869e599906.length; packIndex++)
-          rowItems.push(this._r706b3997dc40d7(r668a869e599906[packIndex]));
+        for (let packIndex = i; packIndex < i + 3 && packIndex < PACK_IDS.length; packIndex++)
+          rowItems.push(this.createPackButton(PACK_IDS[packIndex]));
         let simpleListView = this._presetManager.createSimpleListView(false, rowItems);
         simpleListView.spacing = 6;
         let paddedContainerPreset = this._presetManager.createPaddedContainerPreset(simpleListView, 0, 0, 6, 0);
@@ -262,7 +262,7 @@ var TraxSampleSection = class TraxSampleSection extends AbstractSectionPreset {
       scrollList.spacing = 6;
       this._picker = this._presetManager.createFramePreset(
         [this._presetManager.createPaddedContainerPreset(scrollList, 6, 6, 6, 6)],
-        this._rf037dec2c533d4.bind(this),
+        this.hidePicker.bind(this),
       );
       this._picker.title = "${wiredfurni.params.trax_sound.picker_title}";
       this._picker.resizeToWidth(360);
@@ -272,11 +272,11 @@ var TraxSampleSection = class TraxSampleSection extends AbstractSectionPreset {
     this._picker.window.visible = true;
     this._picker.window.activate();
   }
-  _r706b3997dc40d7(packId) {
-    let iconPreset = this._r21ba44619e7727();
+  createPackButton(packId) {
+    let iconPreset = this.createPackIconPreset();
     iconPreset.window.setParamFlag(WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR, false);
-    this._r5b8a583818827b[packId] = iconPreset;
-    let packName = this._r021bcee28526e0(packId);
+    this._pickerIconPresets[packId] = iconPreset;
+    let packName = this.getPackName(packId);
     let textParam = new TextParam(TextParam.MODE_MULTILINE, true, 2, false, TextFieldAutoSize.CENTER);
     textParam.textColor = this._presetWiredStyle.softTextColor;
     let text = this._presetManager.createText("", textParam);
@@ -292,7 +292,7 @@ var TraxSampleSection = class TraxSampleSection extends AbstractSectionPreset {
     paddedContainerPreset.window.tags.push("#icon");
     let containerButtonPreset = this._presetManager.createContainerButtonPreset(
       paddedContainerPreset,
-      this._r8a09458668f652(packId),
+      this.createPackSelectHandler(packId),
       false,
     );
     containerButtonPreset.window.setParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT, false);
@@ -303,21 +303,21 @@ var TraxSampleSection = class TraxSampleSection extends AbstractSectionPreset {
     this.loadRowIcon(packId);
     return containerButtonPreset;
   }
-  _r8a09458668f652(packId) {
+  createPackSelectHandler(packId) {
     return () => {
-      this._rce96c207c1abb9(packId);
-      this._rf037dec2c533d4();
+      this.selectPack(packId);
+      this.hidePicker();
     };
   }
-  _rf037dec2c533d4() {
+  hidePicker() {
     if (this._picker != null) {
       this._picker.window.visible = false;
     }
   }
   close() {
     this.stopPreview();
-    this._rf037dec2c533d4();
-    this._r16b76f2246ad53.hideDetachedWindows();
+    this.hidePicker();
+    this._operandSection.hideDetachedWindows();
   }
   dispose() {
     if (!this.disposed) {
@@ -328,8 +328,8 @@ var TraxSampleSection = class TraxSampleSection extends AbstractSectionPreset {
       super.dispose();
       this._picker = null;
       this._buttons.length = 0;
-      this._r5b8a583818827b.length = 0;
-      this._r314152d652f0d1.clear();
+      this._pickerIconPresets.length = 0;
+      this._packIdsByImageId.clear();
     }
   }
 };

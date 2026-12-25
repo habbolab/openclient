@@ -7,7 +7,7 @@ var RoomWidgetStoreSettingsMessage = class extends RoomWidgetMessage {
   static STORE_CHAT = "RWSSM_STORE_CHAT";
   static STORE_SOUND_SETTING = "RWSSM_STORE_SOUND";
   traxVolume;
-  _r9d1c425126fae4;
+  masterVolume;
   furniVolume;
   genericVolume;
   _chatSetting;

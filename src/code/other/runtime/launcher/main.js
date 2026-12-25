@@ -106,8 +106,8 @@ async function main() {
       syncMouseCursor(graphicsApplication.canvas);
       dispatchFrameEvent(habboAirLaunchStage, FlashEvent.ENTER_FRAME);
       dispatchFrameEvent(habboAirLaunchStage, FlashEvent.EXIT_FRAME);
-      if (habboAirLaunchStage._rf6cd3a2baf9a84()) {
-        dispatchFrameEvent(habboAirLaunchStage, FlashEvent._r33e248aabec696);
+      if (habboAirLaunchStage.consumeRenderRequest()) {
+        dispatchFrameEvent(habboAirLaunchStage, FlashEvent.RENDER);
       }
       mobileTextInputBridge.sync();
     },

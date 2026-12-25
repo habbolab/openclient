@@ -136,9 +136,9 @@ var ChangeVariable = class ChangeVariable extends DefaultActionType {
     return true;
   }
   requiresOperand() {
-    return ChangeVariable._rcb04905972033c(this._operationDropdown.selectedId);
+    return ChangeVariable.operationRequiresOperand(this._operationDropdown.selectedId);
   }
-  static _rcb04905972033c(operationId) {
+  static operationRequiresOperand(operationId) {
     return operationId !== 103 && operationId !== 60 && operationId !== 110;
   }
   onChangeOperator = __name((...args) => {

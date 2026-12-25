@@ -5,7 +5,7 @@ var MeMenuSoundSettingsItem = class MeMenuSoundSettingsItem {
   static TYPE_UI_VOLUME = 0;
   static TYPE_FURNI_VOLUME = 1;
   static TYPE_TRAX_VOLUME = 2;
-  static _r8fb193e054d9b3 = 3;
+  static TYPE_WIRED_VOLUME = 3;
   _type;
   _volume = 0;
   _window;
@@ -59,7 +59,7 @@ var MeMenuSoundSettingsItem = class MeMenuSoundSettingsItem {
       case MeMenuSoundSettingsItem.TYPE_TRAX_VOLUME:
         this._meMenuSoundSettingsItemSoundSettingsView?.saveVolume(-1, -1, volume, -1, store);
         break;
-      case MeMenuSoundSettingsItem._r8fb193e054d9b3:
+      case MeMenuSoundSettingsItem.TYPE_WIRED_VOLUME:
         this._meMenuSoundSettingsItemSoundSettingsView?.saveVolume(-1, -1, -1, volume, store);
         break;
     }

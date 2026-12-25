@@ -5,4 +5,4 @@ function bigIntGcd(first, second) {
   return left;
 }
 __name(bigIntGcd, "bigIntGcd");
-bigIntSetFunctionName(bigIntGcd, "bigIntGcd");
+__name(bigIntGcd, "bigIntGcd");

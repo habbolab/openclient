@@ -129,7 +129,7 @@ function parseBuffer(buffer, options) {
         break;
       case "head":
         uncompressed = uncompressTable(dataView, tableEntry);
-        font.tables.head = ___tr.parse(uncompressed.data, uncompressed.offset);
+        font.tables.head = headTableCodec.parse(uncompressed.data, uncompressed.offset);
         font.unitsPerEm = font.tables.head.unitsPerEm;
         indexToLocFormat = font.tables.head.indexToLocFormat;
         break;

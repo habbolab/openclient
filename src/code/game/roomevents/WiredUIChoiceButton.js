@@ -8,10 +8,10 @@ var WiredUIChoiceButton = class WiredUIChoiceButton {
     __name(this, "WiredUIChoiceButton");
   }
   static MIN_HEIGHT = 42;
-  _r2147150cda4898 = "";
-  _r338b8156c65ddb = false;
-  get _rae37d8d4b335ac() {
-    return this._r2147150cda4898;
+  _choiceInputName = "";
+  _isPressed = false;
+  get inputKey() {
+    return this._choiceInputName;
   }
   get window() {
     return this._window;
@@ -22,15 +22,15 @@ var WiredUIChoiceButton = class WiredUIChoiceButton {
   get label() {
     return this._window.findChildByName("label");
   }
-  render(text, r2147150cda4898, width) {
-    this._r2147150cda4898 = r2147150cda4898;
-    this._r338b8156c65ddb = false;
+  render(text, choiceInputName, width) {
+    this._choiceInputName = choiceInputName;
+    this._isPressed = false;
     this._window.width = width;
     this.label.width = width - 32;
     this.label.text = text;
     this.label.height = Math.ceil(this.label.textHeight) + 4;
     this._window.height = Math.max(WiredUIChoiceButton.MIN_HEIGHT, this.label.height + 20);
-    this._r212cd4ecd15665(false, false);
+    this.setFaceState(false, false);
   }
   onWindowEvent(event) {
     if (!(!(event instanceof WindowMouseEvent) || !this._window.isEnabled()))
@@ -39,17 +39,17 @@ var WiredUIChoiceButton = class WiredUIChoiceButton {
           this._onClick(this);
           break;
         case WindowMouseEvent.DOWN:
-          this._r338b8156c65ddb = true;
-          this._r212cd4ecd15665(true, true);
+          this._isPressed = true;
+          this.setFaceState(true, true);
           break;
         case WindowMouseEvent.OVER:
-          this._r338b8156c65ddb = this._r338b8156c65ddb && event.buttonDown;
-          this._r212cd4ecd15665(true, this._r338b8156c65ddb);
+          this._isPressed = this._isPressed && event.buttonDown;
+          this.setFaceState(true, this._isPressed);
           break;
         case WindowMouseEvent.UP:
         case WindowMouseEvent.UP_OUTSIDE:
-          this._r338b8156c65ddb = false;
-          this._r212cd4ecd15665(
+          this._isPressed = false;
+          this.setFaceState(
             event.type === WindowMouseEvent.UP &&
               this._window.findChildByName("choice_face").getStateFlag(WindowState.WINDOW_STATE_HOVERING),
             false,
@@ -57,12 +57,12 @@ var WiredUIChoiceButton = class WiredUIChoiceButton {
           break;
         case WindowMouseEvent.OUT:
           if (event.related == null || !this._window.windowIsChild(event.related)) {
-            this._r212cd4ecd15665(false, false);
+            this.setFaceState(false, false);
           }
           break;
       }
   }
-  _r212cd4ecd15665(hovering, pressed) {
+  setFaceState(hovering, pressed) {
     for (let name of ["choice_face", "choice_rim"]) {
       let choicePart = this._window.findChildByName(name);
       choicePart.setStateFlag(WindowState.WINDOW_STATE_HOVERING, hovering);
@@ -72,8 +72,8 @@ var WiredUIChoiceButton = class WiredUIChoiceButton {
   }
   set disabled(disabled) {
     if (this._window.getStateFlag(WindowState.WINDOW_STATE_DISABLED) !== disabled) {
-      this._r338b8156c65ddb = false;
-      this._r212cd4ecd15665(false, false);
+      this._isPressed = false;
+      this.setFaceState(false, false);
       WindowUtils.disableSection(this._window, disabled);
     }
   }

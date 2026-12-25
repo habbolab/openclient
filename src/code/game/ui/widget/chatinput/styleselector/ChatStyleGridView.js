@@ -11,7 +11,7 @@ var ChatStyleGridView = class ChatStyleGridView {
     __name(this, "ChatStyleGridView");
   }
   static CHAT_BAR_POPUP_OFFSET = 55;
-  static _r6015a853ce0cd6 = 8;
+  static FONT_SIZE_TITLE_SPACING = 8;
   static SCREEN_LEFT_BORDER = 92;
   _window;
   dispose() {
@@ -40,9 +40,9 @@ var ChatStyleGridView = class ChatStyleGridView {
       fontSizeTitle &&
       fontSizeList &&
       grid &&
-      fontSizeList.x < fontSizeTitle.right + ChatStyleGridView._r6015a853ce0cd6
+      fontSizeList.x < fontSizeTitle.right + ChatStyleGridView.FONT_SIZE_TITLE_SPACING
     ) {
-      this._window.width += fontSizeTitle.right + ChatStyleGridView._r6015a853ce0cd6 - fontSizeList.x;
+      this._window.width += fontSizeTitle.right + ChatStyleGridView.FONT_SIZE_TITLE_SPACING - fontSizeList.x;
       grid.x = Math.floor((this._window.width - grid.width) / 2);
     }
     let flashRectangle = new FlashRectangle();

@@ -1,11 +1,11 @@
-var m = Object.defineProperty;
-var h = (target, value) => m(target, "name", { value, configurable: true });
+var __defineProperty = Object.defineProperty;
+var __name = (target, value) => __defineProperty(target, "name", { value, configurable: true });
 var TraxSampleData = class TraxSampleData {
   constructor(id) {
     this._id = id;
   }
   static {
-    h(this, "TraxSampleData");
+    __name(this, "TraxSampleData");
   }
   static SAMPLE_VALUE_MULTIPLIER = 1 / 32768;
   static MASK_8BIT = 255;
@@ -164,7 +164,7 @@ var TraxMixer = class TraxMixer {
     this._position = mixStartPosition;
   }
   static {
-    h(this, "TraxMixer");
+    __name(this, "TraxMixer");
   }
   static BUFFER_LENGTH = 8192;
   _mixingBuffer = new Array(TraxMixer.BUFFER_LENGTH).fill(0);
@@ -241,16 +241,16 @@ var TraxMixer = class TraxMixer {
     }
   }
 };
-var p = class extends AudioWorkletProcessor {
+var TraxWorkletProcessor = class extends AudioWorkletProcessor {
   static {
-    h(this, "_i288ef4fca03176");
+    __name(this, "TraxWorkletProcessor");
   }
-  _r08a34998cd006f;
-  _r2268a6888394d4 = new Float32Array(TraxMixer.BUFFER_LENGTH);
+  _mixer;
+  _blockBuffer = new Float32Array(TraxMixer.BUFFER_LENGTH);
   _workletBlockLength = 0;
-  _r824ea26724a7c0 = 0;
+  _blockReadIndex = 0;
   _started = false;
-  _r4d78ed7d374fa2 = Number.POSITIVE_INFINITY;
+  _stopTime = Number.POSITIVE_INFINITY;
   constructor(options) {
     super();
     let processorOptions = options.processorOptions;
@@ -258,7 +258,7 @@ var p = class extends AudioWorkletProcessor {
     let sequence = processorOptions.sequence.map((track) =>
       track.map(([start, sampleIndex]) => ({ start, sample: samples[sampleIndex] })),
     );
-    this._r08a34998cd006f = new TraxMixer(
+    this._mixer = new TraxMixer(
       sequence,
       processorOptions.length,
       processorOptions.start,
@@ -268,38 +268,38 @@ var p = class extends AudioWorkletProcessor {
     );
     this.port.onmessage = (event) => {
       if (event.data[0] === "stop") {
-        this._r08a34998cd006f = null;
+        this._mixer = null;
       } else {
-        this._r4d78ed7d374fa2 = event.data[1];
+        this._stopTime = event.data[1];
       }
     };
   }
-  process(i, outputs) {
+  process(unused, outputs) {
     let output = outputs[0];
-    if (this._r08a34998cd006f == null || output.length === 0) return false;
+    if (this._mixer == null || output.length === 0) return false;
     if (!this._started) {
       this._started = true;
       this.port.postMessage(["started", currentTime]);
     }
     let length = output[0].length;
     for (let i = 0; i < length; i++) {
-      if (currentTime + i / sampleRate >= this._r4d78ed7d374fa2) return this.complete();
+      if (currentTime + i / sampleRate >= this._stopTime) return this.complete();
       if (
-        this._r824ea26724a7c0 === this._workletBlockLength &&
-        ((this._workletBlockLength = this._r08a34998cd006f.read(this._r2268a6888394d4, true)),
-        (this._r824ea26724a7c0 = 0),
+        this._blockReadIndex === this._workletBlockLength &&
+        ((this._workletBlockLength = this._mixer.read(this._blockBuffer, true)),
+        (this._blockReadIndex = 0),
         this._workletBlockLength === 0)
       )
         return this.complete();
-      let sampleValue = this._r2268a6888394d4[this._r824ea26724a7c0++];
+      let sampleValue = this._blockBuffer[this._blockReadIndex++];
       for (let channel of output) channel[i] = sampleValue;
     }
     return true;
   }
   complete() {
-    this._r08a34998cd006f = null;
+    this._mixer = null;
     this.port.postMessage(["complete"]);
     return false;
   }
 };
-registerProcessor("habbo-trax", p);
+registerProcessor("habbo-trax", TraxWorkletProcessor);

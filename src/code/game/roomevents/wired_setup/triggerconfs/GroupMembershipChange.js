@@ -4,13 +4,13 @@ var GroupMembershipChange = class GroupMembershipChange extends DefaultTriggerCo
   }
   _groupSelection;
   _groupDropdown;
-  _reda68d6b8bd8f6;
+  _changeTypeRadioGroup;
   _guilds = [];
   _selectedGroupId = -1;
   _lastGuildRequestTime = 0;
   static REQUEST_TIMEOUT = 5;
   get code() {
-    return TriggerConfCodes._rbd65e04ca5258f;
+    return TriggerConfCodes.GROUP_MEMBERSHIP_CHANGE;
   }
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;
@@ -22,22 +22,22 @@ var GroupMembershipChange = class GroupMembershipChange extends DefaultTriggerCo
       new RadioButtonParam(1, this.l("grouptype.1"), null, this._groupDropdown),
     ]);
     let section = presetManager.createSection(this.l("groupselection"), this._groupSelection);
-    this._reda68d6b8bd8f6 = presetManager.createRadioGroup([
+    this._changeTypeRadioGroup = presetManager.createRadioGroup([
       new RadioButtonParam(0, this.l("group_membership_change.join")),
       new RadioButtonParam(1, this.l("group_membership_change.leave")),
     ]);
-    let changeTypeSection = presetManager.createSection(this.l("group_membership_change"), this._reda68d6b8bd8f6);
+    let changeTypeSection = presetManager.createSection(this.l("group_membership_change"), this._changeTypeRadioGroup);
     wiredUIBuilder.addElements(section, changeTypeSection);
   }
   onEditStart(event) {
-    this._reda68d6b8bd8f6.selected = event.getInt(0);
+    this._changeTypeRadioGroup.selected = event.getInt(0);
     this._selectedGroupId = event.stringParam === "" ? -1 : Number(event.stringParam) | 0;
     this.initGuilds(this._guilds);
     this.maybeGetGuildMemberships();
     this._groupSelection.selected = event.stringParam === "" ? 0 : 1;
   }
   readIntParamsFromForm() {
-    return [this._reda68d6b8bd8f6.selected];
+    return [this._changeTypeRadioGroup.selected];
   }
   readStringParamFromForm() {
     if (this._groupSelection.selected !== 1) return "";

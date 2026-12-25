@@ -76,7 +76,7 @@ var SessionFurnitureData = class SessionFurnitureData {
   static TYPE_ITEM = "i";
   static TYPE_STUFF = "s";
   _className;
-  _rd809b48e72a47f = null;
+  _furniNameTranslationSource = null;
   get type() {
     return this._type;
   }
@@ -114,23 +114,24 @@ var SessionFurnitureData = class SessionFurnitureData {
     return [...(this._colours ?? [])];
   }
   get localizedName() {
-    return this._r3852e66cb6df46 ?? this._localizedName;
+    return this.localizedNameTranslation ?? this._localizedName;
   }
-  get _rbfe288ce7df3d7() {
-    let rd809b48e72a47f = this._rd809b48e72a47f;
-    return rd809b48e72a47f?.language != null && (rd809b48e72a47f.current == null || this._r3852e66cb6df46 != null)
-      ? rd809b48e72a47f.language
+  get translationLanguage() {
+    let furniNameTranslationSource = this._furniNameTranslationSource;
+    return furniNameTranslationSource?.language != null &&
+      (furniNameTranslationSource.current == null || this.localizedNameTranslation != null)
+      ? furniNameTranslationSource.language
       : void 0;
   }
-  get _r3852e66cb6df46() {
-    let current = this._rd809b48e72a47f?.current;
+  get localizedNameTranslation() {
+    let current = this._furniNameTranslationSource?.current;
     return (this._type === SessionFurnitureData.TYPE_STUFF ? current?.floor : current?.wall)?.get(this._fullName);
   }
-  get _r7a595823f57f08() {
+  get defaultLocalizedName() {
     return this._localizedName;
   }
-  _r3633f48ea79e23(rd809b48e72a47f) {
-    this._rd809b48e72a47f = rd809b48e72a47f;
+  setFurniNameTranslationSource(furniNameTranslationSource) {
+    this._furniNameTranslationSource = furniNameTranslationSource;
   }
   get description() {
     return this._description;

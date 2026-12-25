@@ -5,7 +5,7 @@ var SoundSettingsItem = class SoundSettingsItem {
   static TYPE_UI_VOLUME = 0;
   static TYPE_FURNI_VOLUME = 1;
   static TYPE_TRAX_VOLUME = 2;
-  static _r8fb193e054d9b3 = 3;
+  static TYPE_WIRED_VOLUME = 3;
   _type;
   _volume = 0;
   _window;
@@ -51,7 +51,7 @@ var SoundSettingsItem = class SoundSettingsItem {
       case SoundSettingsItem.TYPE_TRAX_VOLUME:
         this._soundSettingsView?.saveVolume(-1, -1, volume, -1, persist);
         break;
-      case SoundSettingsItem._r8fb193e054d9b3:
+      case SoundSettingsItem.TYPE_WIRED_VOLUME:
         this._soundSettingsView?.saveVolume(-1, -1, -1, volume, persist);
         break;
     }

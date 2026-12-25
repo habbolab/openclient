@@ -107,8 +107,8 @@ var HabboUserDefinedRoomEvents = class extends Component {
         true,
         [
           {
-            type: SessionDataEvent._rdafd2ce947d42d,
-            callback: __name(() => this._wiredCtrl?._rdce9acb0854ff8(), "callback"),
+            type: SessionDataEvent.FURNITURE_NAMES_CHANGED,
+            callback: __name(() => this._wiredCtrl?.refreshName(), "callback"),
           },
         ],
       ),
@@ -166,7 +166,7 @@ var HabboUserDefinedRoomEvents = class extends Component {
       this._incomingMessages = new RoomEventsIncomingMessages(this);
     }
     if (this._communication) {
-      this._r155c05763ea7fd = new WiredUIController(this);
+      this._wiredUiController = new WiredUIController(this);
     }
     this._variableLeaderboardController = new VariableLeaderboardController(
       this,
@@ -185,8 +185,8 @@ var HabboUserDefinedRoomEvents = class extends Component {
       this._incomingMessages = null;
       this._variablesSynchronizer?.dispose();
       this._variablesSynchronizer = null;
-      this._r155c05763ea7fd?.dispose();
-      this._r155c05763ea7fd = null;
+      this._wiredUiController?.dispose();
+      this._wiredUiController = null;
       this._wiredEnvironment?.dispose();
       this._wiredEnvironment = null;
       this._wiredMenu?.dispose();
@@ -280,8 +280,8 @@ var HabboUserDefinedRoomEvents = class extends Component {
   get variablePickerHelper() {
     return this._variablePickerHelper;
   }
-  _r34a86366c3aa03(inputKey) {
-    return this._wiredEnvironment?._r34a86366c3aa03(inputKey) ?? false;
+  isInputHandledByServer(inputKey) {
+    return this._wiredEnvironment?.isInputHandledByServer(inputKey) ?? false;
   }
   get achievementsInRoom() {
     return this._wiredEnvironment == null ? [] : this._wiredEnvironment.achievements;
@@ -313,10 +313,10 @@ var HabboUserDefinedRoomEvents = class extends Component {
   showToolbarMenuButton() {
     return this._wiredMenu.isEnabled && this._wiredMenu.hasReadPermission && this.wiredMenu.wiredMenuButton;
   }
-  _r56de98b7d2dd71(onConfirm) {
+  createSafetyWarningView(onConfirm) {
     return new WiredUISafetyWarningView(this, onConfirm, true);
   }
-  _r245e8ba13f7abd(isUser, targetId, optionId) {
+  sendContextMenuOptionSelected(isUser, targetId, optionId) {
     this.send(new WiredContextMenuOptionSelectedMessageComposer(isUser, targetId, optionId));
   }
   enabledAchievements() {
@@ -415,7 +415,7 @@ var HabboUserDefinedRoomEvents = class extends Component {
       this._wiredEnvironment?.clear();
       this._wiredCtrl.close();
       this._wiredContractController?.clear();
-      this._r155c05763ea7fd?.clear();
+      this._wiredUiController?.clear();
     }
   }, "handleRoomEngineEvent");
 };

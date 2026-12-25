@@ -4,7 +4,7 @@ var CloseWiredUI = class extends DefaultActionType {
   }
   _option;
   get code() {
-    return ActionTypeCodes._r71b2b785c78581;
+    return ActionTypeCodes.CLOSE_WIRED_UI;
   }
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;

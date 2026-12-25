@@ -13,4 +13,4 @@ function bigIntModPow(base, exponent, modulus) {
   return result;
 }
 __name(bigIntModPow, "bigIntModPow");
-bigIntSetFunctionName(bigIntModPow, "bigIntModPow");
+__name(bigIntModPow, "bigIntModPow");

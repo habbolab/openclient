@@ -2,9 +2,6 @@ var BigInteger = class BigInteger {
   static {
     __name(this, "BigInteger");
   }
-  static {
-    bigIntSetFunctionName(this, "BigInteger");
-  }
   static DB = 30;
   static DV = 1 << BigInteger.DB;
   static DM = BigInteger.DV - 1;

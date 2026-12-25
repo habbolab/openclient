@@ -795,14 +795,14 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
     this._conditionQuantifierOptions.get(0).text = "${" + quantifierKey + "0}";
     this._conditionQuantifierOptions.get(1).text = "${" + quantifierKey + "1}";
   }
-  _rdce9acb0854ff8() {
+  refreshName() {
     if (this._editing != null) {
       this._headerPreset?.updateName(this.getElementName(this._editing.stuffTypeId));
     }
   }
   onEditStartUpdateCommonUI() {
     if (this._editing == null || this._editedElement == null || this._frame == null) return;
-    this._rdce9acb0854ff8();
+    this.refreshName();
     if (this._selectorOptionsPreset != null && this._editing instanceof SelectorDefinition) {
       this._selectorOptionsPreset.get(0).selected = this._editing.isFilter;
       this._selectorOptionsPreset.get(1).selected = this._editing.isInvert;

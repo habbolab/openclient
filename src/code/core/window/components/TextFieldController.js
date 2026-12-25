@@ -45,7 +45,7 @@ var TextFieldController = class TextFieldController extends TextController {
     this._modelWidth = rectangle.width;
     this._modelHeight = rectangle.height;
     this._field = this.getGraphicContext(true).getDisplayObject();
-    this._field.antiAliasType = ___i.ADVANCED;
+    this._field.antiAliasType = AntiAliasType.ADVANCED;
     this._field.gridFitType = GridFitType.PIXEL;
     if (editable) {
       this._field.addEventListener(FlashEvent.ADDED_TO_STAGE, this.onAddedToStageEvent);
@@ -75,7 +75,7 @@ var TextFieldController = class TextFieldController extends TextController {
       this._field.addEventListener(FlashFocusEvent.FOCUS_OUT, this.onFocusEvent);
       this._field.addEventListener(FlashEvent.REMOVED_FROM_STAGE, this.onRemovedEvent);
     }
-    this.antiAliasType = ___i.ADVANCED;
+    this.antiAliasType = AntiAliasType.ADVANCED;
     this.gridFitType = GridFitType.PIXEL;
     this._pixelHitTestEnabled = false;
     this._initialized = true;

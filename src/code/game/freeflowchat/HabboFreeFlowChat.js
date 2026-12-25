@@ -10,8 +10,8 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
   _chatHistoryBuffer = null;
   _chatFlowStage = null;
   _chatHistoryScrollView = null;
-  _r0c086518dec6c7 = true;
-  _re93eb79cf7c244 = true;
+  _isChatFlowVisible = true;
+  _isHistoryPulldownEnabled = true;
   _chatHistoryPulldown = null;
   _chatFlowViewer = null;
   _chatViewController = null;
@@ -194,26 +194,26 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
       this._chatHistoryScrollView = new ChatHistoryScrollView(this, this._chatHistoryBuffer);
       this._chatHistoryPulldown = new ChatHistoryTray(this, this._chatHistoryScrollView);
       this._chatViewController = new ChatViewController(this, this._chatFlowViewer, this._chatHistoryPulldown);
-      this._ra51b2bee6cd62b = this._r0c086518dec6c7;
-      this._r6576904ef9d719 = this._re93eb79cf7c244;
+      this.chatFlowVisible = this._isChatFlowVisible;
+      this.historyPulldownEnabled = this._isHistoryPulldownEnabled;
     }
   }
-  set _ra51b2bee6cd62b(r0c086518dec6c7) {
-    this._r0c086518dec6c7 = r0c086518dec6c7;
+  set chatFlowVisible(isChatFlowVisible) {
+    this._isChatFlowVisible = isChatFlowVisible;
     let rootDisplayObject = this._chatFlowViewer?.rootDisplayObject;
     if (rootDisplayObject != null) {
-      rootDisplayObject.visible = r0c086518dec6c7;
+      rootDisplayObject.visible = isChatFlowVisible;
     }
   }
-  set _r6576904ef9d719(re93eb79cf7c244) {
-    this._re93eb79cf7c244 = re93eb79cf7c244;
+  set historyPulldownEnabled(isHistoryPulldownEnabled) {
+    this._isHistoryPulldownEnabled = isHistoryPulldownEnabled;
     if (this._chatHistoryPulldown != null) {
-      this._chatHistoryPulldown.enabled = re93eb79cf7c244;
+      this._chatHistoryPulldown.enabled = isHistoryPulldownEnabled;
     }
   }
   roomLeft() {
-    this._r0c086518dec6c7 = true;
-    this._re93eb79cf7c244 = true;
+    this._isChatFlowVisible = true;
+    this._isHistoryPulldownEnabled = true;
     this._chatHistoryPulldown?.dispose();
     this._chatHistoryPulldown = null;
     this._chatHistoryScrollView?.dispose();

@@ -83,7 +83,7 @@ var initAbstractRenderer = __esm(() => {
         let isRgba = Array.isArray(renderOptions.clearColor) && renderOptions.clearColor.length === 4;
         renderOptions.clearColor = isRgba
           ? renderOptions.clearColor
-          : ___a.shared.setValue(renderOptions.clearColor).toArray();
+          : ColorClass.shared.setValue(renderOptions.clearColor).toArray();
       }
       if (!renderOptions.transform) {
         renderOptions.container.updateLocalTransform();
@@ -116,8 +116,8 @@ var initAbstractRenderer = __esm(() => {
       }
       options.clear ?? (options.clear = Clear.ALL);
       let { clear, clearColor, target, mipLevel, layer } = options;
-      ___a.shared.setValue(clearColor ?? this.background.colorRgba);
-      renderer.renderTarget.clear(target, clear, ___a.shared.toArray(), mipLevel ?? 0, layer ?? 0);
+      ColorClass.shared.setValue(clearColor ?? this.background.colorRgba);
+      renderer.renderTarget.clear(target, clear, ColorClass.shared.toArray(), mipLevel ?? 0, layer ?? 0);
     }
     get resolution() {
       return this.view.resolution;

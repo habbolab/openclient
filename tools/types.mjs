@@ -64,17 +64,17 @@ function composerFields(source) {
 }
 
 export function messageTypes(code) {
-  const table = readFileSync(join(code, 'game/communication/HabboMessages.js'), 'utf8');
+  const ids = JSON.parse(readFileSync(join(code, 'game/communication/messageIds.json'), 'utf8'));
   const all = classes(code);
   const incoming = new Map();
   const outgoing = new Map();
-  for (const [, side, id, name] of table.matchAll(/this\.(events|composers)\[(\d+)\] = ([A-Za-z_$][\w$]*);/g)) {
+  for (const [side, name] of Object.entries(ids).flatMap(([kind, map]) => Object.keys(map).map((name) => [kind, name]))) {
     const source = all.get(name);
     if (!source) continue;
     if (side === 'events') {
       const parser = /super\(\s*[A-Za-z_$][\w$]*\s*,\s*([A-Za-z_$][\w$]*)\s*\)/.exec(source)?.[1];
-      incoming.set(name.replace(SUFFIX, ''), { id: Number(id), fields: parser && all.get(parser) ? parserFields(all.get(parser), all) : [] });
-    } else outgoing.set(name.replace(SUFFIX, ''), { id: Number(id), fields: composerFields(source) });
+      incoming.set(name.replace(SUFFIX, ''), { fields: parser && all.get(parser) ? parserFields(all.get(parser), all) : [] });
+    } else outgoing.set(name.replace(SUFFIX, ''), { fields: composerFields(source) });
   }
   const key = (name) => (/^[A-Za-z_$][\w$]*$/.test(name) ? name : JSON.stringify(name));
   const shape = (fields) => (fields.length ? `{ ${fields.map(([name, type]) => `${key(name)}: ${type};`).join(' ')} }` : 'Record<string, never>');

@@ -14,7 +14,7 @@ var RoomUsersHandler = class extends BaseHandler {
     connection.addMessageEvent(new UserObjectEvent((event) => this.onUserObject(event)));
     connection.addMessageEvent(new PetInfoMessageEvent((event) => this.onPetInfo(event)));
     connection.addMessageEvent(new PetCommandsMessageEvent((event) => this.handlePetPlacingError(event)));
-    connection.addMessageEvent(new PetPlacingErrorEvent((event) => this._r7c0e070eb7f25e(event)));
+    connection.addMessageEvent(new PetPlacingErrorEvent((event) => this.onPetPlacingError(event)));
     connection.addMessageEvent(new PetFigureUpdateEvent((event) => this.onPetFigureUpdate(event)));
     connection.addMessageEvent(new PetBreedingResultEvent((event) => this.onPetBreedingResult(event)));
     connection.addMessageEvent(new PetBreedingEvent((event) => this.onPetBreedingEvent(event)));
@@ -24,7 +24,7 @@ var RoomUsersHandler = class extends BaseHandler {
     connection.addMessageEvent(new ConfirmBreedingResultEvent((event) => this.onBotError(event)));
     connection.addMessageEvent(new NestBreedingSuccessEvent((event) => this.onFriendRequest(event)));
     connection.addMessageEvent(new BotErrorEvent((event) => this.onRoomUserNewFriendRequest(event)));
-    connection.addMessageEvent(new NewFriendRequestEvent((event) => this._r641883411516b0(event)));
+    connection.addMessageEvent(new NewFriendRequestEvent((event) => this.onNewFriendRequestReceived(event)));
     connection.addMessageEvent(new DanceMessageEvent((event) => this.onDance(event)));
     connection.addMessageEvent(
       new FavoriteMembershipUpdateMessageEvent((event) => this.onFavoriteMembershipUpdate(event)),
@@ -62,7 +62,7 @@ var RoomUsersHandler = class extends BaseHandler {
         if (!userUpdateData) continue;
         let userDataByIndex = session.userDataManager.getUserDataByIndex(userUpdateData.id);
         if (userDataByIndex) {
-          userDataByIndex._r4bf070f206f77c = userUpdateData._r4bf070f206f77c;
+          userDataByIndex.groupRank = userUpdateData.groupRank;
         }
       }
   }
@@ -87,7 +87,7 @@ var RoomUsersHandler = class extends BaseHandler {
       userData.groupID = user.groupID;
       userData.groupName = user.groupName;
       userData.groupStatus = user.groupStatus;
-      userData._r4bf070f206f77c = user._r4bf070f206f77c;
+      userData.groupRank = user.groupRank;
       userData.sex = user.sex;
       userData.ownerId = user.ownerId;
       userData.ownerName = user.ownerName;
@@ -318,7 +318,7 @@ var RoomUsersHandler = class extends BaseHandler {
       );
     }
   }
-  _r7c0e070eb7f25e(event) {
+  onPetPlacingError(event) {
     let parser = event.getParser();
     let session = this.getSession();
     if (parser == null || session == null) return;
@@ -373,7 +373,7 @@ var RoomUsersHandler = class extends BaseHandler {
       this.dispatch(new RoomSessionErrorMessageEvent(errorType, session));
     }
   }
-  _r641883411516b0(event) {
+  onNewFriendRequestReceived(event) {
     let parser = event.getParser();
     let session = this.getSession();
     let req = parser?.req;

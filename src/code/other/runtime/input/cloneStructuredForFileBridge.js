@@ -20,7 +20,7 @@ function installKeyboardBridge(canvas, stage, isMac) {
       return;
     let keyboardEvent = createKeyboardEvent(type, event, isMac);
     keyboardEvent.forwardedFromDom = true;
-    stage._r3197faf107a697(keyboardEvent);
+    stage.dispatchKeyboardEventWithCapture(keyboardEvent);
     !(isPasteShortcut(event) && !keyboardEvent.isDefaultPrevented()) &&
       ((altOnly && event.key === "Alt") || event.preventDefault());
   }, "forwardKey");
@@ -52,7 +52,7 @@ function installKeyboardBridge(canvas, stage, isMac) {
     if (isPasteShortcut(event)) return;
     let charCode = resolveCharCode(event, isMac);
     if (charCode >= 32) {
-      stage._r3197faf107a697(new FlashKeyboardEvent(FlashKeyboardEvent.KEY_DOWN, true, true, charCode));
+      stage.dispatchKeyboardEventWithCapture(new FlashKeyboardEvent(FlashKeyboardEvent.KEY_DOWN, true, true, charCode));
     }
     event.preventDefault();
   });
@@ -152,7 +152,7 @@ function installMobileTextInputBridge(canvas, stage, findTextFieldAtPoint, isAct
         textEnd++;
         valueEnd++;
       }
-      textField._r48648951991421(prefixLength, textEnd, value.slice(prefixLength, valueEnd));
+      textField.replaceSelectionRange(prefixLength, textEnd, value.slice(prefixLength, valueEnd));
       if (textField == null || editor == null) return;
       lastSelection = "";
       sync();
@@ -160,9 +160,15 @@ function installMobileTextInputBridge(canvas, stage, findTextFieldAtPoint, isAct
   }, "commit");
   let sendEnter = __name(() => {
     if (textField != null) {
-      stage._r3197faf107a697(new FlashKeyboardEvent(FlashKeyboardEvent.KEY_DOWN, true, true, 13, 13), textField);
+      stage.dispatchKeyboardEventWithCapture(
+        new FlashKeyboardEvent(FlashKeyboardEvent.KEY_DOWN, true, true, 13, 13),
+        textField,
+      );
       if (textField != null) {
-        stage._r3197faf107a697(new FlashKeyboardEvent(FlashKeyboardEvent.KEY_UP, true, true, 13, 13), textField);
+        stage.dispatchKeyboardEventWithCapture(
+          new FlashKeyboardEvent(FlashKeyboardEvent.KEY_UP, true, true, 13, 13),
+          textField,
+        );
       }
       sync();
     }
@@ -248,7 +254,7 @@ function installMobileTextInputBridge(canvas, stage, findTextFieldAtPoint, isAct
       let keyboardEvent = createKeyboardEvent(FlashKeyboardEvent.KEY_DOWN, keyEvent, isMac);
       let isCommitKey = keyEvent.key === "Enter" || keyEvent.key === "Tab";
       keyboardEvent.handledByNativeInput = !isCommitKey;
-      stage._r3197faf107a697(keyboardEvent, textField);
+      stage.dispatchKeyboardEventWithCapture(keyboardEvent, textField);
       if (isCommitKey || keyboardEvent.isDefaultPrevented()) {
         keyEvent.preventDefault();
       }
@@ -260,7 +266,10 @@ function installMobileTextInputBridge(canvas, stage, findTextFieldAtPoint, isAct
     editor.addEventListener("keyup", (event) => {
       let keyEvent = event;
       if (textField != null && !keyEvent.isComposing) {
-        stage._r3197faf107a697(createKeyboardEvent(FlashKeyboardEvent.KEY_UP, keyEvent, isMac), textField);
+        stage.dispatchKeyboardEventWithCapture(
+          createKeyboardEvent(FlashKeyboardEvent.KEY_UP, keyEvent, isMac),
+          textField,
+        );
       }
       if (keyEvent.key === "Enter") {
         enterSentByKeydown = false;

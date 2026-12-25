@@ -1,4 +1,4 @@
-var requireInherits = __commonJS((dVi, _Xe) => {
+var requireInherits = __commonJS((unused, _Xe) => {
   "use strict";
 
   if (typeof Object.create == "function") {

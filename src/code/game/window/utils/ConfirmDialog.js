@@ -5,7 +5,7 @@ var ConfirmDialog = class extends AlertDialog {
   constructor(windowManagerComponent, xml, title, summary, flags, callback, modal) {
     super(windowManagerComponent, xml, title, summary, flags, callback, modal);
   }
-  _r2bd26f38bb7373(assetUri) {
+  addIllustration(assetUri) {
     let window = this._window;
     let description = window?.findChildByTag("DESCRIPTION");
     let okButton = window?.findChildByName(AlertDialog.BUTTON_OK);
@@ -43,7 +43,7 @@ var ConfirmDialog = class extends AlertDialog {
           window.center();
         });
       }
-    }, "_iecce6ced6c1fb8");
+    }, "onIllustrationResized_");
     illustration.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, onIllustrationResized);
     illustration.fitSizeToContents = true;
     illustration.assetUri = assetUri;

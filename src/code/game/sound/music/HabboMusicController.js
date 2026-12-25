@@ -32,10 +32,10 @@ var HabboMusicController = class HabboMusicController {
   _songDataEntries = new HabboMap();
   _samplesRequestedBySong = new HabboMap();
   _pendingSongInfoRequests = [];
-  _r615c8051eb1749 = new Set();
+  _soundMachineObjectIds = new Set();
   disposeRoomPlaylist = new Set();
   _roomItemPlaylist = null;
-  _r5a184d9d655f80 = null;
+  _jukeboxPlaylist = null;
   _disposed = false;
   _songStartRequests = [];
   _songRequestCounts = [];
@@ -84,9 +84,9 @@ var HabboMusicController = class HabboMusicController {
       this._connection = null;
       this._roomItemPlaylist?.dispose();
       this._roomItemPlaylist = null;
-      this._r615c8051eb1749.clear();
-      this._r5a184d9d655f80?.dispose();
-      this._r5a184d9d655f80 = null;
+      this._soundMachineObjectIds.clear();
+      this._jukeboxPlaylist?.dispose();
+      this._jukeboxPlaylist = null;
       this.disposeRoomPlaylist.clear();
       for (let i = 0; i < this._songDataEntries.length; i++) {
         let withIndex = this._songDataEntries.getWithIndex(i);
@@ -112,9 +112,9 @@ var HabboMusicController = class HabboMusicController {
     }
   }
   getRoomItemPlaylist(objectId = -1) {
-    return this._r615c8051eb1749.has(objectId)
+    return this._soundMachineObjectIds.has(objectId)
       ? this._roomItemPlaylist
-      : (this._r5a184d9d655f80 ?? this._roomItemPlaylist);
+      : (this._jukeboxPlaylist ?? this._roomItemPlaylist);
   }
   static wrapMessageListener(listener) {
     return (...args) => {
@@ -415,7 +415,7 @@ var HabboMusicController = class HabboMusicController {
     }
   }, "onSongDiskInventoryMessage");
   onSoundMachineInit = __name((event) => {
-    this._r615c8051eb1749.add(event.objectId);
+    this._soundMachineObjectIds.add(event.objectId);
     this._roomItemPlaylist ??= new SoundMachinePlayListController(
       this._soundManager,
       this,
@@ -425,20 +425,20 @@ var HabboMusicController = class HabboMusicController {
     );
   }, "onSoundMachineInit");
   onSoundMachineDispose = __name((event) => {
-    if (this._r615c8051eb1749.delete(event.objectId) && this._r615c8051eb1749.size === 0) {
+    if (this._soundMachineObjectIds.delete(event.objectId) && this._soundMachineObjectIds.size === 0) {
       this._roomItemPlaylist?.dispose();
       this._roomItemPlaylist = null;
     }
   }, "onSoundMachineDispose");
   onJukeboxInit = __name((event) => {
     this.disposeRoomPlaylist.add(event.objectId);
-    this._r5a184d9d655f80 ??= new JukeboxPlayListController(this._soundManager, this, this._events, this._connection);
+    this._jukeboxPlaylist ??= new JukeboxPlayListController(this._soundManager, this, this._events, this._connection);
     this._connection?.send(new GetNowPlayingMessageComposer());
   }, "onJukeboxInit");
   onJukeboxDispose = __name((event) => {
     if (this.disposeRoomPlaylist.delete(event.objectId) && this.disposeRoomPlaylist.size === 0) {
-      this._r5a184d9d655f80?.dispose();
-      this._r5a184d9d655f80 = null;
+      this._jukeboxPlaylist?.dispose();
+      this._jukeboxPlaylist = null;
     }
   }, "onJukeboxDispose");
 };

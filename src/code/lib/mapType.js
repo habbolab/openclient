@@ -11,11 +11,11 @@ function mapType(gl, glType) {
 }
 function mapGlToVertexFormat(gl, glType) {
   let glslType = mapType(gl, glType);
-  return __j_r_[glslType] || "float32";
+  return GLSL_TO_VERTEX_TYPES[glslType] || "float32";
 }
 var glTable;
 var GL_TO_GLSL_TYPES;
-var __j_r_;
+var GLSL_TO_VERTEX_TYPES;
 var initMapType = __esm(() => {
   "use strict";
 
@@ -56,7 +56,7 @@ var initMapType = __esm(() => {
     INT_SAMPLER_3D: "sampler3D",
     UNSIGNED_INT_SAMPLER_3D: "sampler3D",
   };
-  __j_r_ = {
+  GLSL_TO_VERTEX_TYPES = {
     float: "float32",
     vec2: "float32x2",
     vec3: "float32x3",

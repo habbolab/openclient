@@ -41,9 +41,9 @@ var BottomBarLeft = class BottomBarLeft {
   _unseenAchievementCount = 0;
   _unseenDailyTasksCount = 0;
   _unseenRewardTrackRewardsCount = 0;
-  _rd578e7f51d04d3 = 0;
-  set _ra190b485157f6d(rd578e7f51d04d3) {
-    this._rd578e7f51d04d3 = rd578e7f51d04d3;
+  _unseenGroupInvitationsCount = 0;
+  set unseenGroupInvitationsCount(unseenGroupInvitationsCount) {
+    this._unseenGroupInvitationsCount = unseenGroupInvitationsCount;
   }
   _unseenForumsCount = 0;
   _collapsed = false;
@@ -116,7 +116,7 @@ var BottomBarLeft = class BottomBarLeft {
     return "toolbar/";
   }
   get unseenMeMenuCount() {
-    return this._unseenMiniMailCount + this._unseenForumsCount + this._rd578e7f51d04d3;
+    return this._unseenMiniMailCount + this._unseenForumsCount + this._unseenGroupInvitationsCount;
   }
   get unseenProgMenuCount() {
     return this._unseenAchievementCount + this._unseenDailyTasksCount + this._unseenRewardTrackRewardsCount;

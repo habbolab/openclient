@@ -1,4 +1,4 @@
-var desktopNullProcedure = __name((...i) => {}, "nullProcedure");
+var desktopNullProcedure = __name((...unused) => {}, "nullProcedure");
 var DesktopController = class extends ActivatorController {
   static {
     __name(this, "DesktopController");
