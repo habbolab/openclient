@@ -2,39 +2,39 @@ var HabboMap = class HabboMap extends FlashProxy {
   static {
     __name(this, "HabboMap");
   }
-  constructor() {
-    super();
-    return new globalThis.Proxy(this, {
-      get: __name(
-        (target, property, receiver) =>
-          target.disposed
-            ? Reflect.get(target, property, receiver)
-            : typeof property == "string" && !(property in target)
-              ? target._dictionary.get(property)
-              : Reflect.get(target, property, receiver),
-        "get",
-      ),
-      set: __name(
-        (target, property, value, receiver) =>
-          target.disposed
-            ? Reflect.set(target, property, value, receiver)
-            : typeof property == "string" && !(property in target)
-              ? (target.setProperty(property, value), true)
-              : Reflect.set(target, property, value, receiver),
-        "set",
-      ),
-      ownKeys: __name((target) => {
-        let keys = Reflect.ownKeys(target);
-        return target.disposed ? keys : [...keys, ...target._keys.map((key) => String(key))];
-      }, "ownKeys"),
-      getOwnPropertyDescriptor: __name(
-        (target, property) =>
-          !target.disposed && typeof property == "string" && target._dictionary.has(property)
-            ? { configurable: true, enumerable: true, value: target._dictionary.get(property), writable: true }
-            : Reflect.getOwnPropertyDescriptor(target, property),
-        "getOwnPropertyDescriptor",
-      ),
-    });
+  constructor({ dynamicProperties: e = true } = {}) {
+    if ((super(), !!e))
+      return new globalThis.Proxy(this, {
+        get: __name(
+          (target, property, receiver) =>
+            target.disposed
+              ? Reflect.get(target, property, receiver)
+              : typeof property == "string" && !(property in target)
+                ? target._dictionary.get(property)
+                : Reflect.get(target, property, receiver),
+          "get",
+        ),
+        set: __name(
+          (target, property, value, receiver) =>
+            target.disposed
+              ? Reflect.set(target, property, value, receiver)
+              : typeof property == "string" && !(property in target)
+                ? (target.setProperty(property, value), true)
+                : Reflect.set(target, property, value, receiver),
+          "set",
+        ),
+        ownKeys: __name((target) => {
+          let keys = Reflect.ownKeys(target);
+          return target.disposed ? keys : [...keys, ...target._keys.map((key) => String(key))];
+        }, "ownKeys"),
+        getOwnPropertyDescriptor: __name(
+          (target, property) =>
+            !target.disposed && typeof property == "string" && target._dictionary.has(property)
+              ? { configurable: true, enumerable: true, value: target._dictionary.get(property), writable: true }
+              : Reflect.getOwnPropertyDescriptor(target, property),
+          "getOwnPropertyDescriptor",
+        ),
+      });
   }
   _length = 0;
   _dictionary = new globalThis.Map();
@@ -82,7 +82,11 @@ var HabboMap = class HabboMap extends FlashProxy {
   remove(key) {
     let value = this._dictionary.get(key) ?? null;
     if (value == null) return null;
-    let index = this._keys.indexOf(key);
+    let r =
+      typeof key == "string" && typeof value == "object" && this._dictionary.size === this._length
+        ? this._array.indexOf(value)
+        : -1;
+    let index = r >= 0 && this._keys[r] === key ? r : this._keys.indexOf(key);
     if (index >= 0) {
       this._array.splice(index, 1);
       this._keys.splice(index, 1);

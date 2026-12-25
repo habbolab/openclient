@@ -12,7 +12,6 @@ var BadgeEditorPartItem = class BadgeEditorPartItem {
   _parentCtrl;
   _partIndex;
   _type;
-  _badgePartBaseUrl;
   _disposed = false;
   _fileName = null;
   _maskFileName = null;
@@ -20,7 +19,6 @@ var BadgeEditorPartItem = class BadgeEditorPartItem {
   _mask = null;
   _composite = null;
   _colorTransform = new ColorTransform(1, 1, 1);
-  _hasMask = false;
   _isLoaded = false;
   _isStatic = false;
   constructor(manager, parentCtrl, partIndex, type, badgePartData = null) {
@@ -28,7 +26,6 @@ var BadgeEditorPartItem = class BadgeEditorPartItem {
     this._manager = manager;
     this._parentCtrl = parentCtrl;
     this._type = type;
-    this._badgePartBaseUrl = this._manager.getProperty("image.library.badgepart.url");
     this._composite = new BitmapData(BadgeEditorPartItem.IMAGE_WIDTH, BadgeEditorPartItem.IMAGE_HEIGHT);
     if (badgePartData == null) {
       this._isLoaded = true;
@@ -36,14 +33,15 @@ var BadgeEditorPartItem = class BadgeEditorPartItem {
       this._image = this._manager.getButtonImage("badge_part_empty");
       return;
     }
-    this._fileName = badgePartData.fileName.replace(".gif", "").replace(".png", "");
-    this._maskFileName = badgePartData.maskFileName.replace(".gif", "").replace(".png", "");
-    this._hasMask = this._maskFileName.length > 0;
-    this._composite = new BitmapData(BadgeEditorPartItem.IMAGE_WIDTH, BadgeEditorPartItem.IMAGE_HEIGHT);
-    this._fileName = `${this._badgePartBaseUrl}badgepart_${this._fileName}.png`;
-    this._maskFileName = `${this._badgePartBaseUrl}badgepart_${this._maskFileName}.png`;
+    let o = this._manager.getProperty("image.library.badgepart.url").replace(/([^:/])\/{2,}/g, "$1/");
+    let d = badgePartData.fileName.replace(".gif", "").replace(".png", "");
+    let c = badgePartData.maskFileName.replace(".gif", "").replace(".png", "");
+    this._fileName = `${o}badgepart_${d}.png`;
+    this._maskFileName = c ? `${o}badgepart_${c}.png` : null;
     this._manager.windowManager.resourceManager?.retrieveAsset(this._fileName, this);
-    this._manager.windowManager.resourceManager?.retrieveAsset(this._maskFileName, this);
+    if (this._maskFileName != null) {
+      this._manager.windowManager.resourceManager?.retrieveAsset(this._maskFileName, this);
+    }
   }
   get disposed() {
     return this._disposed;
@@ -92,14 +90,14 @@ var BadgeEditorPartItem = class BadgeEditorPartItem {
     this._composite = new BitmapData(BadgeEditorPartItem.IMAGE_WIDTH, BadgeEditorPartItem.IMAGE_HEIGHT, true, 0);
     this._composite.copyPixels(this._image, this._image.rect, position);
     this._composite.colorTransform(this._composite.rect, this._colorTransform);
-    if (this._hasMask && this._mask != null) {
+    if (this._mask != null) {
       this._composite.copyPixels(this._mask, this._mask.rect, position, null, null, true);
     }
     return this._composite;
   }
   checkIsImageLoaded() {
     if (this._image != null) {
-      if (!(this._hasMask && this._mask == null)) {
+      if (!(this._maskFileName != null && this._mask == null)) {
         this._isLoaded = true;
         if (this._type === BadgeEditorPartItem.BASE_PART) {
           this._parentCtrl?.onBaseImageLoaded(this);

@@ -4,9 +4,13 @@ function createAssetLibraryHandle(libraryName, libraryUrl, fetchContentsOnLoad =
   return {
     name: libraryName,
     get() {
-      return library;
+      return library?.disposed ? null : library;
     },
     load() {
+      if (library?.disposed) {
+        library = null;
+        pendingLoad = null;
+      }
       if (library != null) return Promise.resolve(library);
       if (pendingLoad != null) return pendingLoad;
       let resolvedUrl = globalThis.__habboResolveAssetLibraryUrl?.(libraryUrl, libraryName) ?? libraryUrl;

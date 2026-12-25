@@ -1,3 +1,6 @@
+var __E0t = 32;
+var __JUe = 32;
+var __mzr = 64;
 var RoomSpriteCanvas = class RoomSpriteCanvas {
   constructor(container, canvasId, width, height, scale) {
     this.container = container;
@@ -8,7 +11,7 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
     this.display.name = "canvas";
     this.display.mouseEnabled = false;
     this.master.addChild(this.display);
-    this.scene = new FlashSprite();
+    this.scene = new FlashSprite(new _icc2706bd3a1600());
     this.scene.name = "canvas_scene";
     this.scene.mouseEnabled = false;
     this.scene.mouseChildren = false;
@@ -50,6 +53,8 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
   _bitmapDataCache;
   _roomObjectCache;
   _sortableSprites = [];
+  _r97bca2ae239703 = null;
+  _r07ff0b6fea5e03 = null;
   _spritePool = [];
   _eventCache = new Map();
   _bitmapSpriteKeys = new Set();
@@ -71,6 +76,7 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
   _renderedHeight = 0;
   _screenOffsetX = 0;
   _screenOffsetY = 0;
+  _r5ddff3620d6704 = null;
   _roomSpriteCanvasRenderTimestamp = -1;
   _mouseOldX = -1e7;
   _mouseOldY = -1e7;
@@ -78,6 +84,8 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
   _mouseSpriteWasHit = false;
   _eventId = 0;
   activeSpriteCount = 0;
+  _ra76ec92b6ff15e = false;
+  _rcd6b7fdfbf0c13 = null;
   _spriteCount = 0;
   _skipObjectUpdate = false;
   _averageUpdateInterval = 0;
@@ -102,7 +110,12 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
     return this._useMask;
   }
   set useMask(useMask) {
+    this._r07ff0b6fea5e03?.clear();
+    this._r19a58d5c50fc69();
     this._useMask = useMask;
+    if (useMask) {
+      this.display.getPixiContainer().disableRenderGroup();
+    }
     this.ensureMaskSprite();
     if (this._canvasMaskSprite != null) {
       if (useMask) {
@@ -192,6 +205,8 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
     this.positionFpsCounterField();
   }
   dispose() {
+    this._r07ff0b6fea5e03?.clear();
+    this._r19a58d5c50fc69();
     this.cleanSprites(0, true);
     this._bitmapDataCache.dispose();
     this._roomObjectCache.dispose();
@@ -208,6 +223,8 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
         this._spriteCount = 0,
         this.disposeZoomProxyTexture(),
         this._sortableSprites.length = 0,
+        this._r97bca2ae239703 = null,
+        this._r07ff0b6fea5e03 = null,
         this._mouseListener = null,
         this.container = null,
         this._canvasGeometry.dispose(),
@@ -217,10 +234,12 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
       this.master.numChildren > 0;
     )
       this.master.removeChildAt(0);
+    this.display.getPixiContainer().disableRenderGroup();
     this._canvasMaskSprite?.getPixiContainer().destroy({ children: true, context: true });
     this._canvasMaskSprite = null;
   }
   roomObjectRemoved(objectId) {
+    this._ra76ec92b6ff15e = true;
     this._roomObjectCache.removeObjectCache(objectId);
     this._mouseActiveObjects.delete(objectId);
     if (objectId === this._highlightedObjectId) {
@@ -240,57 +259,148 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
     if (this._bitmapDataCache.memUsage > this._bitmapDataCache.memLimit) {
       this._bitmapDataCache.compress();
     }
-    if (this.updateZoomProxy()) {
+    this._rcd6b7fdfbf0c13?._rd9028921d6496d();
+    this._rcd6b7fdfbf0c13 = null;
+    let a = this.updateZoomProxy();
+    if (a) {
       forceRender = true;
     }
+    let s = this.display.x !== this._screenOffsetX || this.display.y !== this._screenOffsetY;
+    let o = this._canvasWidth !== this._renderedWidth || this._canvasHeight !== this._renderedHeight;
+    let d = this._r5ddff3620d6704 != null;
     if (
-      this.display.x !== this._screenOffsetX ||
-      this.display.y !== this._screenOffsetY ||
-      this._canvasWidth !== this._renderedWidth ||
-      this._canvasHeight !== this._renderedHeight
+      s &&
+      !forceRender &&
+      !o &&
+      this._r92783d270bd600() &&
+      Math.abs(this.display.x - this._screenOffsetX) <= __JUe &&
+      Math.abs(this.display.y - this._screenOffsetY) <= __JUe
     ) {
+      let T = this._r5ddff3620d6704;
+      if (
+        T == null ||
+        Math.abs(this._screenOffsetX - T.x) > T.margin ||
+        Math.abs(this._screenOffsetY - T.y) > T.margin
+      ) {
+        let R = Math.floor(Math.min(this._canvasWidth, this._canvasHeight) / 8);
+        let S = this.displayScale === 0.5 ? Math.max(__JUe, Math.min(__mzr, R)) : __JUe;
+        this._r5ddff3620d6704 = { x: this._screenOffsetX, y: this._screenOffsetY, margin: S };
+      }
+    } else this._r5ddff3620d6704 = null;
+    if (s || o || d) {
       this.display.x = this._screenOffsetX;
       this.display.y = this._screenOffsetY;
       forceRender = true;
     }
-    let activeCount = 0;
+    let c = 0;
     let roomObjectCount = this.container.getRoomObjectCount();
     for (let i = 0; i < roomObjectCount; i++) {
       let roomObjectWithIndex = this.container.getRoomObjectWithIndex(i);
       if (roomObjectWithIndex == null) continue;
       let roomObjectIdWithIndex = this.container.getRoomObjectIdWithIndex(i);
       if (roomObjectIdWithIndex != null) {
-        activeCount += this.renderObject(
+        c += this.renderObject(
           roomObjectWithIndex,
           roomObjectIdWithIndex,
           roomSpriteCanvasRenderTimestamp,
           forceRender,
-          activeCount,
+          c,
         );
       }
     }
-    if (this._sortableSprites.length > 1) {
-      this._sortableSprites.sort((spriteA, spriteB) => spriteA.z - spriteB.z);
-      this._sortableSprites.reverse();
+    let l = this._sortableSprites.length > c;
+    let _ = ((s && (!a || l)) || (d && l)) && this._spriteCount > 0;
+    let u = false;
+    if (this._sortableSprites.length > 0) {
+      this._r97bca2ae239703 ??= new _id3a2e522182d52();
+      let length = this._sortableSprites.length;
+      let R = this._r97bca2ae239703.sort(this._sortableSprites, c);
+      if (R != null && length === this.activeSpriteCount) {
+        let pixiContainer = this.scene.getPixiContainer();
+        let H = _;
+        if (!_ && pixiContainer instanceof _icc2706bd3a1600 && !this._r3a50f9f38df3f8(R)) {
+          H = pixiContainer._rb174feb223236e(this.scene, R);
+        }
+        u = H && this._ra76ec92b6ff15e && length - c >= __E0t;
+      }
     }
-    if (activeCount < this._sortableSprites.length) {
-      this._sortableSprites.splice(activeCount);
+    this._ra76ec92b6ff15e = false;
+    if (_) {
+      this._rd2581e8b8165c0(c);
     }
+    let p = !l && (this._r97bca2ae239703?._r8e966bef0d8ff9 ?? 0) >= c / 2 && !_ && !s && c === this.activeSpriteCount;
+    let m =
+      c >= 2048 &&
+      (p || u) &&
+      !this._zoomProxyActive &&
+      !this._noSpriteVisibilityChecking &&
+      this._spriteRoomColor === 16777215 &&
+      this._highlightedObjectId == null &&
+      this._previousHighlightedObjectId == null &&
+      !this._useMask &&
+      !RoomEnterEffect.isVisualizationOn() &&
+      this.display.getPixiContainer().renderGroup != null &&
+      getApplicationRenderer()?.name !== "canvas";
+    let v =
+      c >= 4096 &&
+      c === this.activeSpriteCount &&
+      !l &&
+      !forceRender &&
+      !s &&
+      !m &&
+      this._r97bca2ae239703?._r8e966bef0d8ff9 === 0 &&
+      (this.displayScale === 1 || this.displayScale === 0.5) &&
+      this._r92783d270bd600() &&
+      this._highlightedObjectId == null &&
+      this._previousHighlightedObjectId == null &&
+      !RoomEnterEffect.isVisualizationOn() &&
+      this.display.getPixiContainer().renderGroup != null;
+    if (!v) {
+      this._r07ff0b6fea5e03?.clear();
+    }
+    let w = this._r07ff0b6fea5e03?._rb2b49fc2a555fd;
+    let I = m ? this.scene.getDisplayChildren() : null;
+    let C = 0;
     let hasBlendedSprites = false;
-    for (let i = 0; i < activeCount; i++) {
-      let sortableSprite = this._sortableSprites[i];
-      this.updateSprite(i, sortableSprite);
-      if (sortableSprite.sprite != null && sortableSprite.sprite.blendMode !== BlendMode.NORMAL) {
+    for (let T = 0; T < c; T++) {
+      let sortableSprite = this._sortableSprites[T];
+      let S = w?.[T];
+      if (S) {
+        let sprite = sortableSprite.sprite;
+        if (sprite && S._r634a4c933b6f5d(sprite.instanceId, sprite.updateId, sortableSprite.x, sortableSprite.y))
+          continue;
+        this._r07ff0b6fea5e03.clear();
+      }
+      if (I != null && T >= C && ((C = this._rf9c3ecbb536878(T, c)), C - T >= __E0t)) {
+        this._rf52acc2995b088(I, T, C);
+        T = C - 1;
+        continue;
+      }
+      this.updateSprite(T, sortableSprite, _ || m);
+      if (
+        sortableSprite._re5281da1ca022a &&
+        sortableSprite.sprite != null &&
+        sortableSprite.sprite.blendMode !== BlendMode.NORMAL
+      ) {
         hasBlendedSprites = true;
       }
     }
     this._previousHighlightedObjectId = this._highlightedObjectId;
-    this.cleanSprites(activeCount);
+    this.cleanSprites(c);
     if (hasBlendedSprites !== this._hasBlendedSprites) {
       this._hasBlendedSprites = hasBlendedSprites;
       this.updateZoomProxy();
     }
-    this.renderZoomProxy(forceRender || activeCount > 0);
+    if (v) {
+      this._r07ff0b6fea5e03 ??= new SpriteOcclusion(this.scene.getPixiContainer());
+      this._r07ff0b6fea5e03.update(
+        this._sortableSprites,
+        this.scene.getDisplayChildren(),
+        Math.round(this._screenOffsetX / this.displayScale),
+        Math.round(this._screenOffsetY / this.displayScale),
+      );
+    }
+    this.renderZoomProxy(forceRender || c > 0);
     this._lastRenderDuration = getTimer() - timer;
     this.calculateUpdateInterval(roomSpriteCanvasRenderTimestamp);
     this._roomSpriteCanvasRenderTimestamp = roomSpriteCanvasRenderTimestamp;
@@ -323,6 +433,31 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
     this.screenOffsetY = destinationPoint.y - flashPoint.y * this.displayScale;
     this._zoomProxyDirty = true;
   }
+  _r12fae71a61f48a(e) {
+    for (let i = 0; i < this.activeSpriteCount; i++) {
+      if (this._sortableSprites[i]?._re5281da1ca022a) continue;
+      let sprite = this.getSprite(i);
+      if (sprite?.visible) {
+        e.push(sprite);
+        sprite.visible = false;
+      }
+    }
+  }
+  _r4411d8617d75db(e, t, r) {
+    this._r07ff0b6fea5e03?.clear();
+    this._r19a58d5c50fc69();
+    if (this._r5ddff3620d6704 == null) {
+      e.draw(this.displayObject, t, null, null, null, r);
+      return;
+    }
+    let a = [];
+    try {
+      this._r12fae71a61f48a(a);
+      e.draw(this.displayObject, t, null, null, null, r);
+    } finally {
+      for (let s of a) s.visible = true;
+    }
+  }
   createSnapshotBitmap(fillColor = 0, fullCanvas = false, overrideResolver, noSpriteVisibilityChecking = false) {
     if (fullCanvas) return this.renderSnapshotBitmap(fillColor, true, noSpriteVisibilityChecking, overrideResolver);
     let scale = this._noSpriteVisibilityChecking;
@@ -353,6 +488,8 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
     }
   }
   renderSnapshotBitmap(fillColor, fullCanvas, overrideResolver, map) {
+    this._r07ff0b6fea5e03?.clear();
+    this._r19a58d5c50fc69();
     let hiddenSprites = new Map();
     let boundsSprites = [];
     let savedFilters = [];
@@ -366,6 +503,11 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
         let sprite = this.getSprite(i);
         let sprite2 = this._sortableSprites[i]?.sprite;
         if (!sprite?.visible || sprite2 == null) continue;
+        if (!this._sortableSprites[i]?._re5281da1ca022a) {
+          boundsSprites.push(sprite);
+          sprite.visible = false;
+          continue;
+        }
         let objectInfo = hiddenSprites.get(sprite.identifier);
         if (map && !objectInfo) {
           let roomObject = this.container?.getRoomObject(sprite.identifier);
@@ -529,8 +671,9 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
     let localY = (canvasY - this._screenOffsetY) / this.displayScale;
     let map = new Map();
     for (let i = this.activeSpriteCount - 1; i >= 0; i--) {
+      if (!this._sortableSprites[i]?._re5281da1ca022a) continue;
       let sprite = this.getSprite(i);
-      if (sprite == null || sprite.skipMouseHandling) continue;
+      if (!sprite?.visible || sprite.skipMouseHandling) continue;
       let objectId = this.getObjectId(sprite);
       if (!map.has(objectId) && sprite.hitTestWithTolerance(localX - sprite.x, localY - sprite.y, tolerance)) {
         let roomObject = this.container?.getRoomObject(objectId);
@@ -548,19 +691,22 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
   }
   setRoomColor(spriteRoomColor) {
     if (spriteRoomColor !== this._spriteRoomColor) {
+      this._r07ff0b6fea5e03?.clear();
+      this._r19a58d5c50fc69();
       this._spriteRoomColor = spriteRoomColor;
       for (let i = 0; i < this.activeSpriteCount; i++) {
         let sprite = this.getSprite(i);
         if (sprite != null) {
-          this.applyRoomColor(sprite);
+          this.applyRoomColor(sprite, this._sortableSprites[i]);
         }
       }
       this._zoomProxyDirty = true;
     }
   }
-  applyRoomColor(sprite) {
-    let ignoresRoomColor = sprite.blendMode === BlendMode.ADD || sprite.blendMode === BlendMode.SCREEN;
-    sprite.roomColor = ignoresRoomColor ? 16777215 : this._spriteRoomColor;
+  applyRoomColor(sprite, t) {
+    let ignoresRoomColor = t.additional && sprite.tag === __aIe;
+    let a = sprite.blendMode === BlendMode.ADD || sprite.blendMode === BlendMode.SCREEN;
+    sprite.roomColor = ignoresRoomColor || a ? 16777215 : this._spriteRoomColor;
   }
   update() {
     this._mouseCheckCount = 0;
@@ -625,6 +771,10 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
       this._zoomProxyActive = useZoomProxy;
       this._zoomProxyDirty = true;
       changed = true;
+    }
+    let pixiContainer = this.display.getPixiContainer();
+    if (!pixiContainer.renderGroup && this._r92783d270bd600()) {
+      pixiContainer.enableRenderGroup();
     }
     if (this.display.scaleX !== this.displayScale || this.display.scaleY !== this.displayScale) {
       this.display.scaleX = this.displayScale;
@@ -703,8 +853,13 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
   }
   renderZoomProxy(contentChanged) {
     if (!this._zoomProxyActive || this._zoomProxyTexture == null || (!this._zoomProxyDirty && !contentChanged)) return;
+    this._r19a58d5c50fc69();
     let visible = this.scene.visible;
+    let r = this._r5ddff3620d6704 == null ? null : [];
     try {
+      if (r) {
+        this._r12fae71a61f48a(r);
+      }
       this.scene.visible = true;
       let flashMatrix = new FlashMatrix(1, 0, 0, 1, -this._zoomProxy.x, -this._zoomProxy.y);
       if (renderDisplayObject(this.scene, this._zoomProxyTexture, true, flashMatrix)) {
@@ -712,6 +867,7 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
       }
     } finally {
       this.scene.visible = visible;
+      if (r) for (let a of r) a.visible = true;
     }
   }
   getRoomObjectCacheItem(objectId) {
@@ -741,8 +897,10 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
     if (location.locationChanged) {
       forceUpdate = true;
     }
-    if (!sprites.needsUpdate(visualization.instanceId, visualization.updateId) && !forceUpdate)
-      return sprites.spriteCount;
+    let b = sprites.needsUpdate(visualization.instanceId, visualization.updateId);
+    if (!b && !forceUpdate) return sprites.spriteCount;
+    let _ = this.displayScale === 0.5 ? this._r5ddff3620d6704 : null;
+    let u = _ != null && !b && !location.locationChanged;
     let spriteCount = visualization.spriteCount;
     let additionalSprites = hasAdditionalSprites(visualization) ? visualization : null;
     let totalSpriteCount = spriteCount + (additionalSprites?.additionalSpriteCount ?? 0);
@@ -759,6 +917,21 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
       let asset = roomObjectSprite?.asset ?? null;
       let nativeTexture = roomObjectSprite?.nativeTexture ?? null;
       if (roomObjectSprite == null || !roomObjectSprite.visible || (asset == null && nativeTexture == null)) continue;
+      let Q = sprites.getSprite(sortableCount);
+      if (
+        u &&
+        Q != null &&
+        Q._r1e757590655f38 === _ &&
+        Q.sprite === roomObjectSprite &&
+        Q._re0f33ef105bb9e === roomObjectSprite.updateId
+      ) {
+        Q._r0c0f240541ea59 = true;
+        Q.z = screenZ + roomObjectSprite.relativeDepth + 37e-12 * spriteOffset;
+        Q.additional = i >= spriteCount;
+        sortableCount++;
+        spriteOffset++;
+        continue;
+      }
       this.trackBitmapSprite(roomObject, objectId, roomObjectSprite);
       let width = roomObjectSprite.width;
       let height = roomObjectSprite.height;
@@ -775,27 +948,61 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
       let displayY = spriteY + this._screenOffsetY;
       let boundsX = nativeTexture != null && roomObjectSprite.flipH ? displayX - width : displayX;
       let boundsY = nativeTexture != null && roomObjectSprite.flipV ? displayY - height : displayY;
-      if (!this._noSpriteVisibilityChecking && !this.rectangleVisible(boundsX, boundsY, width, height)) continue;
-      let sortableSprite = sprites.getSprite(sortableCount);
-      if (sortableSprite == null) {
-        sortableSprite = new SortableSprite();
-        sprites.addSprite(sortableSprite);
-        this._sortableSprites.push(sortableSprite);
-        sortableSprite.name = objectId;
+      let noSpriteVisibilityChecking =
+        this._noSpriteVisibilityChecking || this.rectangleVisible(boundsX, boundsY, width, height);
+      if (!(
+        !noSpriteVisibilityChecking &&
+        (this._r5ddff3620d6704 == null ||
+          !this.rectangleVisible(boundsX, boundsY, width, height, this._r5ddff3620d6704) ||
+          roomObjectSprite.filters?.length)
+      )) {
+        if (Q == null) {
+          Q = new SortableSprite();
+          sprites.addSprite(Q);
+          this._sortableSprites.push(Q);
+          Q.name = objectId;
+        }
+        if (
+          roomObjectSprite.spriteType === RoomObjectSpriteType.AVATAR ||
+          roomObjectSprite.spriteType === RoomObjectSpriteType.AVATAR_OWN
+        ) {
+          roomObjectSprite.libraryAssetName = roomObject.getAvatarLibraryAssetName();
+        }
+        Q.x = spriteX;
+        Q.y = spriteY;
+        Q.z = screenZ + roomObjectSprite.relativeDepth + 37e-12 * spriteOffset;
+        Q.sprite = roomObjectSprite;
+        Q.additional = i >= spriteCount;
+        Q._re5281da1ca022a = noSpriteVisibilityChecking;
+        Q._r0c0f240541ea59 = false;
+        Q._re0f33ef105bb9e = roomObjectSprite.updateId;
+        if (nativeTexture != null) {
+          let orig = nativeTexture.orig ?? nativeTexture;
+          let Le = Math.abs(roomObjectSprite.renderScale);
+          Q._r630dcb40a9f136 = (Math.round(orig.width) + 1) * Le;
+          Q._r76b8ab45aae236 = (Math.round(orig.height) + 1) * Le;
+        } else Q._r630dcb40a9f136 = Q._r76b8ab45aae236 = 1 / 0;
+        Q._r1e757590655f38 = null;
+        if (
+          _ != null &&
+          noSpriteVisibilityChecking &&
+          roomObjectSprite.spriteType !== RoomObjectSpriteType.AVATAR &&
+          roomObjectSprite.spriteType !== RoomObjectSpriteType.AVATAR_OWN
+        ) {
+          let Pe = (boundsX - this._screenOffsetX) * 0.5 + _.x;
+          let Le = (boundsY - this._screenOffsetY) * 0.5 + _.y;
+          if (
+            Pe + width * 0.5 > _.margin &&
+            Pe < this._canvasWidth - _.margin &&
+            Le + height * 0.5 > _.margin &&
+            Le < this._canvasHeight - _.margin
+          ) {
+            Q._r1e757590655f38 = _;
+          }
+        }
+        sortableCount++;
+        spriteOffset++;
       }
-      if (
-        roomObjectSprite.spriteType === RoomObjectSpriteType.AVATAR ||
-        roomObjectSprite.spriteType === RoomObjectSpriteType.AVATAR_OWN
-      ) {
-        roomObjectSprite.libraryAssetName = roomObject.getAvatarLibraryAssetName();
-      }
-      sortableSprite.x = spriteX;
-      sortableSprite.y = spriteY;
-      sortableSprite.z = screenZ + roomObjectSprite.relativeDepth + 37e-12 * spriteOffset;
-      sortableSprite.sprite = roomObjectSprite;
-      sortableSprite.additional = i >= spriteCount;
-      sortableCount++;
-      spriteOffset++;
     }
     sprites.setSpriteCount(sortableCount);
     return sortableCount;
@@ -805,7 +1012,19 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
       ? coordinate
       : (Math.round(screenOffset + coordinate * this.displayScale) - screenOffset) / this.displayScale;
   }
-  rectangleVisible(x, y, width, height) {
+  _r92783d270bd600() {
+    let applicationRenderer = getApplicationRenderer();
+    return (
+      applicationRenderer != null &&
+      applicationRenderer.name !== "canvas" &&
+      this._canvasWidth === applicationRenderer.screen.width &&
+      this._canvasHeight === applicationRenderer.screen.height &&
+      !this._useMask &&
+      !this._zoomProxyActive &&
+      !this._noSpriteVisibilityChecking
+    );
+  }
+  rectangleVisible(x, y, width, height, s) {
     if (this.displayScale !== 1) {
       x = (x - this._screenOffsetX) * this.displayScale + this._screenOffsetX;
       y = (y - this._screenOffsetY) * this.displayScale + this._screenOffsetY;
@@ -820,7 +1039,14 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
         height = -height;
       }
     }
-    return x < this._canvasWidth && x + width >= 0 && y < this._canvasHeight && y + height >= 0;
+    return s != null
+      ? ((x += s.x - this._screenOffsetX),
+        (y += s.y - this._screenOffsetY),
+        x < this._canvasWidth + s.margin &&
+          x + width >= -s.margin &&
+          y < this._canvasHeight + s.margin &&
+          y + height >= -s.margin)
+      : x < this._canvasWidth && x + width >= 0 && y < this._canvasHeight && y + height >= 0;
   }
   calculateUpdateInterval(timestamp) {
     if (this._roomSpriteCanvasRenderTimestamp <= 0) return;
@@ -920,6 +1146,7 @@ halted ${this._haltedInterval}ms`;
     let flashMatrix = new FlashMatrix();
     let display = this.display;
     for (let i = 0; i < this.activeSpriteCount; i++) {
+      if (this._r5ddff3620d6704 != null && !this._sortableSprites[i]?._re5281da1ca022a) continue;
       let sprite = this.getSprite(i);
       if (!sprite?.visible || sprite.alpha === 0 || sprite.blendMode === BlendMode.ADD) continue;
       let roomObject = this.container?.getRoomObject(sprite.identifier);
@@ -951,46 +1178,174 @@ halted ${this._haltedInterval}ms`;
     }
   }
   getSprite(index) {
-    return index < 0 || index >= this._spriteCount || index >= this.scene.numChildren
-      ? null
-      : this.scene.getChildAt(index);
+    if (index < 0 || index >= this._spriteCount || index >= this.scene.numChildren) return null;
+    let t = this.scene.getChildAt(index);
+    t._r35ef982874d5a6();
+    return t;
   }
-  createSprite(sortableSprite, index = -1) {
-    let sprite = sortableSprite.sprite;
-    if (sprite == null) return;
-    let extendedSprite = this._spritePool.pop() ?? null;
-    if (extendedSprite == null) {
-      extendedSprite = new ExtendedSprite();
+  _rf9c3ecbb536878(e, t) {
+    let sprite = this._sortableSprites[e].sprite?.nativeTexture?.source;
+    if (sprite == null) return e;
+    let a = e;
+    for (; a < t; a++) {
+      let sprite2 = this._sortableSprites[a].sprite;
+      let nativeTexture = sprite2?.nativeTexture;
+      if (
+        !sprite2?.visible ||
+        !nativeTexture ||
+        nativeTexture.source !== sprite ||
+        nativeTexture.dynamic ||
+        nativeTexture.destroyed ||
+        sprite2.asset != null ||
+        sprite2.varyingDepth ||
+        sprite2.spriteType !== RoomObjectSpriteType.DEFAULT ||
+        sprite2.blendMode !== BlendMode.NORMAL ||
+        sprite2.filters != null ||
+        sprite2.renderScale !== 1 ||
+        sprite2.flipH ||
+        sprite2.flipV ||
+        (sprite2.color & 16777215) !== 16777215
+      )
+        break;
     }
-    extendedSprite.x = sortableSprite.x;
-    extendedSprite.y = sortableSprite.y;
-    extendedSprite.offsetRefX = sprite.offsetX;
-    extendedSprite.offsetRefY = sprite.offsetY;
-    extendedSprite.identifier = sortableSprite.name;
-    extendedSprite.alpha = sprite.alpha / 255;
-    extendedSprite.tag = sprite.tag;
-    extendedSprite.blendMode = sprite.blendMode;
-    this.applyRoomColor(extendedSprite);
-    this.updateSpriteFilters(extendedSprite, sortableSprite, sprite);
-    extendedSprite.varyingDepth = sprite.varyingDepth;
-    extendedSprite.clickHandling = sprite.clickHandling;
-    extendedSprite.skipMouseHandling = sprite.skipMouseHandling;
-    extendedSprite.smoothing = false;
-    extendedSprite._pixelSnapping = "always";
-    extendedSprite.visible = true;
-    this.updateSpriteBitmap(extendedSprite, sprite);
-    this.updateEnterRoomEffect(extendedSprite, sprite, RoomEnterEffect.isVisualizationOn());
-    extendedSprite.alphaTolerance = sprite.alphaTolerance;
-    if (index < 0 || index >= this._spriteCount) {
-      this.scene.addChild(extendedSprite);
+    return a;
+  }
+  _ra533024d2ca551(e) {
+    return (
+      e.visible &&
+      !e.varyingDepth &&
+      e.bitmapData == null &&
+      e.filters.length === 0 &&
+      e.blendMode === BlendMode.NORMAL &&
+      e.tintColor === 16777215 &&
+      e.scaleX === 1 &&
+      e.scaleY === 1
+    );
+  }
+  _rf52acc2995b088(e, t, r) {
+    for (let i = t; i < r; i++) {
+      let s = this._sortableSprites[i];
+      let sprite = s.sprite;
+      let d = e[i];
+      if (!d.nativeTexture?.source || (d._r5207cca4498fba < 0 && !this._ra533024d2ca551(d))) {
+        this.updateSprite(i, s, true);
+        d = e[i];
+      } else {
+        if (d.needsUpdate(sprite.instanceId, sprite.updateId)) {
+          this._r44580a8ba62ab8(d, s, sprite);
+          d.nativeTexture = sprite.nativeTexture;
+          d.offsetRefX = sprite.offsetX;
+          d.offsetRefY = sprite.offsetY;
+        }
+      }
+      d._rc697d0c51b56de = s.x;
+      d._red1fd58a63505f = s.y;
+      d._r5207cca4498fba = sprite.alpha;
+    }
+    this._rcd6b7fdfbf0c13 ??= this.scene.getPixiContainer();
+    this._rcd6b7fdfbf0c13._r424f7ab7685e60(e, t, r);
+  }
+  _r19a58d5c50fc69() {
+    if (this._rcd6b7fdfbf0c13 != null) {
+      this._rcd6b7fdfbf0c13._rd9028921d6496d();
+      this._rcd6b7fdfbf0c13 = null;
+      for (let e of this.scene.getDisplayChildren()) e._r35ef982874d5a6();
+    }
+  }
+  _r3a50f9f38df3f8(e) {
+    let t = -1;
+    for (let i = 0; i < e.length; i++) {
+      let a = e[i];
+      for (let j = t + 1; j < a; j++) if (this.getSprite(j)?.varyingDepth) return true;
+      t = a;
+    }
+    return false;
+  }
+  _rd2581e8b8165c0(e) {
+    for (; this._spriteCount < e;) {
+      this.scene.addChild(this._rd45b81c7260c8e());
       this._spriteCount++;
-    } else {
-      this.scene.addChildAt(extendedSprite, index);
     }
+    let displayChildren = this.scene.getDisplayChildren();
+    let r;
+    for (let i = 0; i < this.activeSpriteCount; i++) {
+      let s = displayChildren[i]._r32950ecbbb4f2f;
+      if (s !== this._sortableSprites[i]?.sprite?.instanceId) {
+        r ??= new Map();
+        r.set(s, i);
+      }
+    }
+    if (r != null)
+      for (let a = 0; a < e; a++) {
+        let sprite = this._sortableSprites[a]?.sprite;
+        let o = displayChildren[a];
+        if (sprite == null || o._r32950ecbbb4f2f === sprite.instanceId) continue;
+        let d = r.get(sprite.instanceId);
+        if (!(d == null || displayChildren[d]._r32950ecbbb4f2f !== sprite.instanceId)) {
+          if (d === a + 1 && this._r3bd2e521b25695(sprite, o, a + 1)) {
+            a++;
+            continue;
+          }
+          this.scene.swapChildrenAt(d, a);
+          r.set(o._r32950ecbbb4f2f, d);
+        }
+      }
+  }
+  _r3bd2e521b25695(e, t, r) {
+    let sprite = this._sortableSprites[r]?.sprite;
+    return sprite == null ||
+      t._r32950ecbbb4f2f !== sprite.instanceId ||
+      e.varyingDepth ||
+      sprite.varyingDepth ||
+      e.blendMode !== BlendMode.NORMAL ||
+      sprite.blendMode !== BlendMode.NORMAL
+      ? false
+      : e.nativeTexture != null
+        ? e.nativeTexture.source === sprite.nativeTexture?.source
+        : (e.spriteType === RoomObjectSpriteType.AVATAR || e.spriteType === RoomObjectSpriteType.AVATAR_OWN) &&
+          (sprite.spriteType === RoomObjectSpriteType.AVATAR || sprite.spriteType === RoomObjectSpriteType.AVATAR_OWN);
+  }
+  _rd45b81c7260c8e() {
+    let e = this._spritePool.pop() ?? new ExtendedSprite();
+    e.smoothing = false;
+    e._pixelSnapping = "always";
+    return e;
+  }
+  createSprite(e, index = -1) {
+    let sprite = e.sprite;
+    if (sprite == null) return;
+    let a = this._rd45b81c7260c8e();
+    a.x = e.x;
+    a.y = e.y;
+    a.offsetRefX = sprite.offsetX;
+    a.offsetRefY = sprite.offsetY;
+    this._r44580a8ba62ab8(a, e, sprite);
+    a.alpha = sprite.alpha / 255;
+    a.blendMode = sprite.blendMode;
+    this.applyRoomColor(a, e);
+    this.updateSpriteFilters(a, e, sprite);
+    a.varyingDepth = sprite.varyingDepth;
+    a.visible = sprite.visible;
+    this.updateSpriteBitmap(a, sprite);
+    this.updateEnterRoomEffect(a, sprite, RoomEnterEffect.isVisualizationOn());
+    if (index < 0 || index >= this._spriteCount) {
+      this.scene.addChild(a);
+    } else {
+      this.scene.addChildAt(a, index);
+    }
+    this._spriteCount++;
     this.activeSpriteCount++;
     this._zoomProxyDirty = true;
   }
-  updateSprite(index, sortableSprite) {
+  _r44580a8ba62ab8(e, t, r) {
+    e._r32950ecbbb4f2f = r.instanceId;
+    e.identifier = t.name;
+    e.alphaTolerance = r.alphaTolerance;
+    e.tag = r.tag;
+    e.clickHandling = r.clickHandling;
+    e.skipMouseHandling = r.skipMouseHandling;
+  }
+  updateSprite(index, sortableSprite, r) {
     if (index >= this._spriteCount) {
       this.createSprite(sortableSprite);
       return true;
@@ -999,37 +1354,46 @@ halted ${this._haltedInterval}ms`;
     if (sprite == null) return false;
     let displaySprite = this.getSprite(index);
     if (displaySprite == null) return false;
-    let nativeTexture = displaySprite.nativeTexture;
-    let nextNativeTexture = sprite.nativeTexture;
-    let hasEmptyTexture = nativeTexture != null && nativeTexture.source == null;
-    let nextHasEmptyTexture = nextNativeTexture != null && nextNativeTexture.source == null;
-    if (hasEmptyTexture && !nextHasEmptyTexture) {
+    let o = displaySprite.nativeTexture != null && displaySprite.nativeTexture.source == null;
+    if (o && (sprite.nativeTexture == null || sprite.nativeTexture.source != null)) {
+      this._r07ff0b6fea5e03?.clear();
       this.scene.removeChildAt(index);
+      this._spriteCount--;
       this.cleanSprite(displaySprite, true);
       this.createSprite(sortableSprite, index);
       return true;
     }
-    if (displaySprite.varyingDepth !== sprite.varyingDepth)
-      return displaySprite.varyingDepth && !sprite.varyingDepth
-        ? (this.scene.removeChildAt(index),
-          this._spritePool.push(displaySprite),
-          (this._zoomProxyDirty = true),
-          this.updateSprite(index, sortableSprite))
-        : (this.createSprite(sortableSprite, index), true);
+    if (displaySprite.varyingDepth !== sprite.varyingDepth && !r) {
+      this._r07ff0b6fea5e03?.clear();
+      if (displaySprite.varyingDepth && !sprite.varyingDepth) {
+        this.scene.removeChildAt(index);
+        this._spriteCount--;
+        displaySprite._ra42745e9049ea3();
+        this._spritePool.push(displaySprite);
+        this._zoomProxyDirty = true;
+        return this.updateSprite(index, sortableSprite, r);
+      }
+      if (this.activeSpriteCount < this._spriteCount) {
+        let _ = this.scene.getChildAt(this._spriteCount - 1);
+        this.scene.setChildIndex(_, index);
+        this.activeSpriteCount++;
+        return this.updateSprite(index, sortableSprite, true);
+      }
+      this.createSprite(sortableSprite, index);
+      return true;
+    }
     let enterEffectOn = RoomEnterEffect.isVisualizationOn();
     let spriteChanged = false;
-    let contentChanged =
-      hasEmptyTexture || displaySprite.needsUpdate(sprite.instanceId, sprite.updateId) || enterEffectOn;
+    let contentChanged = o || displaySprite.needsUpdate(sprite.instanceId, sprite.updateId) || enterEffectOn;
     if (contentChanged) {
-      displaySprite.alphaTolerance = sprite.alphaTolerance;
-      displaySprite.alpha = sprite.alpha / 255;
-      displaySprite.tag = sprite.tag;
-      displaySprite.identifier = sortableSprite.name;
+      this._r44580a8ba62ab8(displaySprite, sortableSprite, sprite);
+      let _ = sprite.alpha / 255;
+      if (displaySprite.alpha !== _) {
+        displaySprite.alpha = _;
+      }
       displaySprite.varyingDepth = sprite.varyingDepth;
       displaySprite.blendMode = sprite.blendMode;
-      this.applyRoomColor(displaySprite);
-      displaySprite.clickHandling = sprite.clickHandling;
-      displaySprite.skipMouseHandling = sprite.skipMouseHandling;
+      this.applyRoomColor(displaySprite, sortableSprite);
       this.updateSpriteBitmap(displaySprite, sprite);
       this.updateEnterRoomEffect(displaySprite, sprite, enterEffectOn);
       spriteChanged = true;
@@ -1041,22 +1405,23 @@ halted ${this._haltedInterval}ms`;
     if (contentChanged || highlightChanged) {
       this.updateSpriteFilters(displaySprite, sortableSprite, sprite);
       spriteChanged = true;
-    }
+    } else if (sortableSprite._r0c0f240541ea59 && displaySprite._r32950ecbbb4f2f === sprite.instanceId) return true;
     if (displaySprite.visible !== sprite.visible) {
+      displaySprite.visible = sprite.visible;
       spriteChanged = true;
     }
-    if (displaySprite.x !== sortableSprite.x || displaySprite.y !== sortableSprite.y) {
+    let position = displaySprite.getPixiContainer().position;
+    if (position.x !== sortableSprite.x || position.y !== sortableSprite.y) {
+      position.set(sortableSprite.x, sortableSprite.y);
       spriteChanged = true;
     }
     if (displaySprite.offsetRefX !== sprite.offsetX || displaySprite.offsetRefY !== sprite.offsetY) {
+      displaySprite.offsetRefX = sprite.offsetX;
+      displaySprite.offsetRefY = sprite.offsetY;
       spriteChanged = true;
     }
-    displaySprite.visible = sprite.visible;
-    displaySprite.x = sortableSprite.x;
-    displaySprite.y = sortableSprite.y;
-    displaySprite.offsetRefX = sprite.offsetX;
-    displaySprite.offsetRefY = sprite.offsetY;
     if (spriteChanged) {
+      this._r07ff0b6fea5e03?._r378fc6891d03b5(sprite);
       this._zoomProxyDirty = true;
     }
     return true;
@@ -1095,6 +1460,7 @@ halted ${this._haltedInterval}ms`;
         highlightFilter = this._canvasHighlightFilter;
       }
     }
+    if (highlightFilter == null && roomObjectSprite.filters == null && extendedSprite.filters.length === 0) return;
     let filters = roomObjectSprite.filters ?? [];
     extendedSprite.filters = highlightFilter == null ? filters : [...filters, highlightFilter];
   }
@@ -1118,8 +1484,9 @@ halted ${this._haltedInterval}ms`;
     if (activeSpriteCount < 0) {
       activeSpriteCount = 0;
     }
-    if (activeSpriteCount < this.activeSpriteCount || this.activeSpriteCount === 0) {
-      for (let i = this._spriteCount - 1; i >= activeSpriteCount; i--) {
+    let r = disposeSprites ? this._spriteCount : this.activeSpriteCount;
+    if (activeSpriteCount < r) {
+      for (let i = r - 1; i >= activeSpriteCount; i--) {
         let sprite = this.getSprite(i);
         if (sprite != null) {
           this.cleanSprite(sprite, disposeSprites);
@@ -1130,6 +1497,7 @@ halted ${this._haltedInterval}ms`;
     this.activeSpriteCount = activeSpriteCount;
   }
   cleanSprite(extendedSprite, disposeSprite) {
+    extendedSprite._r32950ecbbb4f2f = -1;
     if (extendedSprite.filters.length > 0) {
       extendedSprite.filters = [];
     }
@@ -1255,8 +1623,9 @@ halted ${this._haltedInterval}ms`;
     let hitObjectIds = [];
     let eventType = isDoubleClick ? FlashMouseEvent.DOUBLE_CLICK : FlashMouseEvent.CLICK;
     for (let i = this.activeSpriteCount - 1; i >= 0; i--) {
+      if (!this._sortableSprites[i]?._r8b6d93cf3266be(canvasX, canvasY)) continue;
       let sprite = this.getSprite(i);
-      if (!(sprite == null || !sprite.clickHandling) && sprite.hitTest(canvasX - sprite.x, canvasY - sprite.y)) {
+      if (!(!sprite?.visible || !sprite.clickHandling) && sprite.hitTest(canvasX - sprite.x, canvasY - sprite.y)) {
         let objectId = this.getObjectId(sprite);
         if (!hitObjectIds.includes(objectId)) {
           let mouseEvent = this.createMouseEvent(
@@ -1293,9 +1662,10 @@ halted ${this._haltedInterval}ms`;
     let hitObjectIds = [];
     let checkHitMask = true;
     for (let i = this.activeSpriteCount - 1; i >= 0; i--) {
+      if (!this._sortableSprites[i]?._r8b6d93cf3266be(mouseOldX, mouseOldY)) continue;
       let sprite = this.getSprite(i);
       if (
-        sprite == null ||
+        !sprite?.visible ||
         !sprite.hitTest(mouseOldX - sprite.x, mouseOldY - sprite.y, checkHitMask) ||
         sprite.skipMouseHandling ||
         (sprite.clickHandling && (eventType === FlashMouseEvent.CLICK || eventType === FlashMouseEvent.DOUBLE_CLICK))

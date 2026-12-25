@@ -1,7 +1,8 @@
 var AvatarEditor = class AvatarEditor extends FlashSprite {
-  constructor(context) {
+  constructor(context, r) {
     super();
     this._context = context;
+    this._r053737fe609638 = r;
     this.addEventListener(FlashEvent.ADDED_TO_STAGE, this.onAddedToStage);
     this.addEventListener(FlashEvent.REMOVED_FROM_STAGE, this.handleRemovedFromStage);
   }
@@ -188,6 +189,11 @@ var AvatarEditor = class AvatarEditor extends FlashSprite {
     }
     if (this._saveButton != null) {
       this._saveButton.visible = visible;
+    }
+  }
+  _r6ebcd9303ed4d9(t) {
+    if (this._saveButton != null) {
+      this._saveButton.active = t;
     }
   }
   showHideButtons(visible) {
@@ -694,6 +700,10 @@ var AvatarEditor = class AvatarEditor extends FlashSprite {
     this.renderColors();
   }, "gridClick");
   saveOutfit = __name((event) => {
+    if (this._r053737fe609638 != null) {
+      this._r053737fe609638(this.getFigure(), this._gender);
+      return;
+    }
     this._context.communicationManager?.connection.send(
       new UpdateFigureDataMessageComposer(this.getFigure(), this._gender.toLowerCase()),
     );

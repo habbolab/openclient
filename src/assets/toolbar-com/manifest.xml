@@ -19,6 +19,8 @@
             <asset mimeType="image/png" name="account_provider_google_png" />
             <asset mimeType="text/xml" name="me_menu_other_settings_xml" />
             <asset mimeType="text/xml" name="me_menu_account_connections_xml" />
+            <asset mimeType="text/xml" name="avatar_switcher_xml" />
+            <asset mimeType="text/xml" name="avatar_switcher_tile_xml" />
             <asset mimeType="text/xml" name="third_party_licenses_xml" />
             <asset mimeType="text/xml" name="toolbar_chat_settings_xml" />
             <asset mimeType="text/xml" name="prog_menu_view_xml" />

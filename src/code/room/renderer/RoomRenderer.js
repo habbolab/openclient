@@ -5,7 +5,7 @@ var RoomRenderer = class {
   static {
     __name(this, "RoomRenderer");
   }
-  _objects = new HabboMap();
+  _objects = new HabboMap({ dynamicProperties: false });
   _canvases = new HabboMap();
   _disposed = false;
   _roomObjectVariableAccurateZ = null;

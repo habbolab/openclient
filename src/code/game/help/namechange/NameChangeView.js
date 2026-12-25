@@ -139,6 +139,9 @@ var NameChangeView = class NameChangeView {
       }
     }
   }
+  _rc2638ed1f433aa(e) {
+    return this._nameCheckPending && this.getName() === e;
+  }
   nameCheckWaitBegin() {
     if (this._window != null && !this._window.disposed) {
       this._window.findChildByName("select_name_button")?.disable();

@@ -9,6 +9,7 @@ var HabboWindowManagerComponent = class extends Component {
   static {
     __name(this, "HabboWindowManagerComponent");
   }
+  _r4ca6bd415850e4 = 0;
   constructor(context, flags = 0, assetLibraryCollection = null) {
     super(context, flags, assetLibraryCollection);
     this._localization ??= null;
@@ -143,7 +144,8 @@ var HabboWindowManagerComponent = class extends Component {
           (this._habbletLinkHandler = null)),
           this._elementPointerHandler?.dispose(),
           this._elementPointerHandler = null,
-          this.removeUpdateReceiver(this);
+          this.removeUpdateReceiver(this),
+          ModalDialog._rc6311e9a472a1b(this);
         this._windowContextArray.length > 0;
       )
         this._windowContextArray.pop()?.dispose();
@@ -444,8 +446,25 @@ var HabboWindowManagerComponent = class extends Component {
   get roomEngine() {
     return this._roomEngine;
   }
+  _r2774b5da9faaf7() {
+    this._r4ca6bd415850e4++;
+    WindowContext.inputEventQueue?.flush();
+    let e = false;
+    return () => {
+      if (!e) {
+        e = true;
+        if (--this._r4ca6bd415850e4 === 0 && !this.disposed) {
+          WindowContext.inputEventQueue?.flush();
+        }
+      }
+    };
+  }
   update(elapsedMs) {
-    if (WindowContext.inputEventQueue != null && WindowContext.inputEventQueue.length > 0) {
+    if (
+      this._r4ca6bd415850e4 === 0 &&
+      WindowContext.inputEventQueue != null &&
+      WindowContext.inputEventQueue.length > 0
+    ) {
       this.events.dispatchEvent?.(windowTrackingInputEvent);
       for (let i = windowContextCount - 1; i >= 0; i--) this._windowContextArray[i]?.update(elapsedMs);
     }

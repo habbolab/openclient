@@ -12,6 +12,7 @@ var FurnitureParticleSystem = class {
   _offsetY = 0;
   _currentEmitter = null;
   _canvas = null;
+  _r3d6b1e2a7f482d = false;
   _roomSprite = null;
   _hasIgnited = false;
   _centerX = 0;
@@ -24,6 +25,7 @@ var FurnitureParticleSystem = class {
   _translationMatrix = new FlashMatrix();
   _blend = 1;
   _bgColor = 4278190080;
+  _rc6c3e64ee8f3f4 = 0;
   dispose() {
     for (let emitter of this._emitters.getValues()) emitter.dispose();
     this._emitters.dispose();
@@ -55,7 +57,7 @@ var FurnitureParticleSystem = class {
   updateSprites() {
     if (
       !(this._currentEmitter == null || this._roomSprite == null) &&
-      (this._canvas != null && (this.applyCanvasToSprite(), this._roomSprite.asset?.width),
+      (this._canvas != null && !this._r3d6b1e2a7f482d && (this.applyCanvasToSprite(), this._roomSprite.asset?.width),
       this._hasIgnited && this._currentEmitter.roomObjectSpriteId >= 0)
     ) {
       let sprite = this._visualization.getSprite(this._currentEmitter.roomObjectSpriteId);
@@ -67,60 +69,84 @@ var FurnitureParticleSystem = class {
   updateAnimation() {
     if (this._currentEmitter == null || this._roomSprite == null) return;
     let particleScale = 10;
-    !this._hasIgnited && this._currentEmitter.hasIgnited && (this._hasIgnited = true);
+    if (!this._hasIgnited && this._currentEmitter.hasIgnited) {
+      this._hasIgnited = true;
+    }
     let offsetY = this._offsetY * this._scaleMultiplier;
-    if ((this._currentEmitter.update(), !!this._hasIgnited)) {
-      if (this._currentEmitter.roomObjectSpriteId >= 0) {
-        let sprite = this._visualization.getSprite(this._currentEmitter.roomObjectSpriteId);
-        sprite != null && (sprite.visible = false);
+    this._currentEmitter.update();
+    if (!this._hasIgnited) {
+      if (this._currentEmitter.hasIgnited && this._canvas == null) {
+        this._r3d6b1e2a7f482d = this._r580cb733102d00(this._roomSprite);
       }
-      if ((this._canvas == null && this.updateCanvas(), this._canvas != null)) {
-        (this._canvas.lock(),
-          this._blackOverlayAlphaTransform.alphaMultiplier === 1
-            ? this._canvas.fillRect(this._canvas.rect, this._bgColor)
-            : this._blackOverlay != null &&
-              this._canvas.draw(
-                this._blackOverlay,
-                this._identityMatrix,
-                this._blackOverlayAlphaTransform,
-                BlendMode.NORMAL,
-                null,
-                false,
-              ));
-        for (let particle of this._currentEmitter.particles) {
-          let particleY = particle.y,
-            screenX = this._centerX + (((particle.x - particle.z) * particleScale) / 10) * this._scaleMultiplier,
-            screenY =
-              this._centerY -
-              offsetY +
-              (((particleY + (particle.x + particle.z) / 2) * particleScale) / 10) * this._scaleMultiplier,
-            asset = particle.getAsset();
-          if (asset != null) {
-            let content = asset.asset?.content;
-            if (content == null) continue;
-            if (particle.fade && particle.alphaMultiplier < 1)
-              (this._translationMatrix.identity(),
-                this._translationMatrix.translate(screenX + asset.offsetX, screenY + asset.offsetY),
-                (this._particleColorTransform.alphaMultiplier = particle.alphaMultiplier),
-                this._canvas.draw(
-                  content,
-                  this._translationMatrix,
-                  this._particleColorTransform,
-                  BlendMode.NORMAL,
-                  null,
-                  false,
-                ));
-            else {
-              let flashPoint = new FlashPoint(screenX + asset.offsetX, screenY + asset.offsetY);
-              this._canvas.copyPixels(content, content.rect, flashPoint, null, null, true);
-            }
-          } else {
-            let flashRectangle = new FlashRectangle(screenX - 1, screenY - 1, 2, 2);
-            this._canvas.fillRect(flashRectangle, 4294967295);
+      return;
+    }
+    if (this._currentEmitter.roomObjectSpriteId >= 0) {
+      let sprite = this._visualization.getSprite(this._currentEmitter.roomObjectSpriteId);
+      if (sprite != null) {
+        sprite.visible = false;
+      }
+    }
+    let r = this._canvas == null || this._r3d6b1e2a7f482d;
+    if (r) {
+      this.updateCanvas();
+    }
+    if (this._canvas != null) {
+      if (this._currentEmitter.particles.length > 0) this._rc6c3e64ee8f3f4 = 0;
+      else {
+        let a = this._blend === 1 ? 1 : this._blend === 0.5 && this._bgColor === 4278190080 ? 10 : 1 / 0;
+        if (this._rc6c3e64ee8f3f4 >= a) return;
+        this._rc6c3e64ee8f3f4++;
+      }
+      this._canvas.lock();
+      if (!r || this._bgColor !== 4278190080) {
+        if (this._blackOverlayAlphaTransform.alphaMultiplier === 1) {
+          this._canvas.fillRect(this._canvas.rect, this._bgColor);
+        } else {
+          if (this._blackOverlay != null) {
+            this._canvas.draw(
+              this._blackOverlay,
+              this._identityMatrix,
+              this._blackOverlayAlphaTransform,
+              BlendMode.NORMAL,
+              null,
+              false,
+            );
           }
         }
-        this._canvas.unlock();
       }
+      for (let particle of this._currentEmitter.particles) {
+        let particleY = particle.y;
+        let screenX = this._centerX + (((particle.x - particle.z) * particleScale) / 10) * this._scaleMultiplier;
+        let screenY =
+          this._centerY -
+          offsetY +
+          (((particleY + (particle.x + particle.z) / 2) * particleScale) / 10) * this._scaleMultiplier;
+        let asset = particle.getAsset();
+        if (asset != null) {
+          let content = asset.asset?.content;
+          if (content == null) continue;
+          if (particle.fade && particle.alphaMultiplier < 1) {
+            this._translationMatrix.identity();
+            this._translationMatrix.translate(screenX + asset.offsetX, screenY + asset.offsetY);
+            this._particleColorTransform.alphaMultiplier = particle.alphaMultiplier;
+            this._canvas.draw(
+              content,
+              this._translationMatrix,
+              this._particleColorTransform,
+              BlendMode.NORMAL,
+              null,
+              false,
+            );
+          } else {
+            let flashPoint = new FlashPoint(screenX + asset.offsetX, screenY + asset.offsetY);
+            this._canvas.copyPixels(content, content.rect, flashPoint, null, null, true);
+          }
+        } else {
+          let flashRectangle = new FlashRectangle(screenX - 1, screenY - 1, 2, 2);
+          this._canvas.fillRect(flashRectangle, 4294967295);
+        }
+      }
+      this._canvas.unlock();
     }
   }
   parseData(xml) {
@@ -201,34 +227,44 @@ var FurnitureParticleSystem = class {
     this._roomSprite = null;
   }
   updateCanvas() {
-    if (
-      this._currentEmitter == null ||
-      this._canvasId < 0 ||
-      ((this._roomSprite = this._visualization.getSprite(this._canvasId)), this._roomSprite == null)
-    )
-      return;
-    let width = this._roomSprite.asset?.width ?? this._roomSprite.width;
-    let height = this._roomSprite.asset?.height ?? this._roomSprite.height;
-    if (!(width <= 1 || height <= 1)) {
-      if (this._canvas != null && (this._canvas.width !== width || this._canvas.height !== height)) {
-        this.disposeCanvas();
-      }
-      if (this._canvas == null) {
-        this._canvas = new BitmapData(width, height, true, this._bgColor);
-        if (this._blackOverlayAlphaTransform.alphaMultiplier !== 1) {
-          this._blackOverlay = new BitmapData(this._canvas.width, this._canvas.height, true, this._bgColor);
+    this._rc6c3e64ee8f3f4 = 0;
+    if (this._r3d6b1e2a7f482d && !this._hasIgnited) {
+      this.disposeCanvas();
+    }
+    if (!(this._currentEmitter == null || this._canvasId < 0)) {
+      this._roomSprite = this._visualization.getSprite(this._canvasId);
+      if (this._roomSprite == null || !this._r580cb733102d00(this._roomSprite)) {
+        if (this._r3d6b1e2a7f482d) {
+          this.disposeCanvas();
         }
+        return;
       }
+      this._r3d6b1e2a7f482d = false;
       this._centerX = -this._roomSprite.offsetX;
       this._centerY = -this._roomSprite.offsetY;
       this.applyCanvasToSprite();
-      if (this._canvas != null) {
-        this._canvas.fillRect(this._canvas.rect, this._bgColor);
-      }
-      if (this._blackOverlay != null) {
-        this._blackOverlay.fillRect(this._blackOverlay.rect, this._bgColor);
-      }
     }
+  }
+  _r580cb733102d00(e) {
+    let width = e.asset?.width ?? e.width;
+    let height = e.asset?.height ?? e.height;
+    return width <= 1 || height <= 1
+      ? false
+      : (this._canvas != null &&
+          (this._canvas.width !== width || this._canvas.height !== height) &&
+          this.disposeCanvas(),
+        this._canvas == null
+          ? ((this._canvas = new BitmapData(width, height, true, this._bgColor)),
+            this._blackOverlayAlphaTransform.alphaMultiplier !== 1 &&
+              (this._blackOverlay = new BitmapData(
+                this._canvas.width,
+                this._canvas.height,
+                true,
+                this._bgColor,
+                false,
+              )))
+          : this._r3d6b1e2a7f482d || this._canvas.fillRect(this._canvas.rect, this._bgColor),
+        true);
   }
   applyCanvasToSprite() {
     if (!(this._roomSprite == null || this._canvas == null)) {
@@ -237,6 +273,7 @@ var FurnitureParticleSystem = class {
     }
   }
   disposeCanvas() {
+    this._r3d6b1e2a7f482d = false;
     this._canvas?.dispose();
     this._canvas = null;
     this._blackOverlay?.dispose();

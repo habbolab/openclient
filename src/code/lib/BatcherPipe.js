@@ -57,6 +57,10 @@ var initBatcherPipe = __esm(() => {
       for (let batcherName in activeBatches) {
         let batcher = activeBatches[batcherName];
         let geometry = batcher.geometry;
+        if (batcher.indexSize === 0 && batcher.attributeSize === 0) {
+          batcher.dirty = false;
+          continue;
+        }
         geometry.indexBuffer.setDataWithSize(batcher.indexBuffer, batcher.indexSize, true);
         geometry.buffers[0].setDataWithSize(batcher.attributeBuffer.float32View, batcher.attributeSize, false);
       }

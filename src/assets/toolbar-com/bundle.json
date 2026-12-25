@@ -12,6 +12,8 @@
   {"name":"account_provider_google_png","file":"account_provider_google.png","mimeType":"image/png"},
   {"name":"me_menu_other_settings_xml","file":"me_menu_other_settings.xml","mimeType":"text/xml"},
   {"name":"me_menu_account_connections_xml","file":"me_menu_account_connections.xml","mimeType":"text/xml"},
+  {"name":"avatar_switcher_xml","file":"avatar_switcher.xml","mimeType":"text/xml"},
+  {"name":"avatar_switcher_tile_xml","file":"avatar_switcher_tile.xml","mimeType":"text/xml"},
   {"name":"third_party_licenses_xml","file":"third_party_licenses.xml","mimeType":"text/xml"},
   {"name":"toolbar_chat_settings_xml","file":"toolbar_chat_settings.xml","mimeType":"text/xml"},
   {"name":"prog_menu_view_xml","file":"prog_menu_view.xml","mimeType":"text/xml"},

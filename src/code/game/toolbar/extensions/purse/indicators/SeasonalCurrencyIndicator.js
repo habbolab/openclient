@@ -98,6 +98,11 @@ var SeasonalCurrencyIndicator = class SeasonalCurrencyIndicator extends Currency
     return this._toolbar?.getProperty(`seasonalcurrency.id.${this.displayedActivityPointType}`) ?? "";
   }
   get catalogPageName() {
+    let seasonalCurrencyId = this.seasonalCurrencyId;
+    if (seasonalCurrencyId) {
+      let t = this._toolbar?.getProperty(`seasonalcurrency.${seasonalCurrencyId}.page`).trim();
+      if (t) return t;
+    }
     return this._toolbar?.getProperty("seasonalcurrencyindicator.page") ?? "";
   }
   get currencyColor() {

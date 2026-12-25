@@ -318,6 +318,9 @@ var BitmapData = class BitmapData {
         ? ((this.getPixel32(localX, localY) >>> 24) & 255) >= (alphaThreshold & 255)
         : true;
   }
+  _r0feec2755bb153() {
+    return this._isDisposed || this._pixelsDirty || this._textureDirty ? null : this.createAlphaHitMask(255);
+  }
   createAlphaHitMask(alphaThreshold = 128) {
     this.syncPixelsFromCanvas();
     let threshold = Math.max(0, Math.min(255, alphaThreshold | 0));
@@ -373,6 +376,18 @@ var BitmapData = class BitmapData {
       sourceBitmapData.flushPixelsToCanvas(),
       this._context != null && sourceBitmapData._surfaceCanvas != null)
     ) {
+      if (
+        mergeAlpha &&
+        sourceX === 0 &&
+        sourceY === 0 &&
+        width === sourceBitmapData.width &&
+        height === sourceBitmapData.height &&
+        this._context.globalCompositeOperation === "source-over"
+      ) {
+        this._context.drawImage(sourceBitmapData._surfaceCanvas, destX, destY);
+        this.markCanvasDirty(destX, destY, width, height);
+        return;
+      }
       this._context.save();
       this._context.imageSmoothingEnabled = false;
       this._context.beginPath();

@@ -46,7 +46,7 @@ var RoomGeometry = class RoomGeometry {
     } else {
       this.setDepthVector(direction);
     }
-    this._displacements = new HabboMap();
+    this._displacements = new HabboMap({ dynamicProperties: false });
   }
   get updateId() {
     return this._updateId;

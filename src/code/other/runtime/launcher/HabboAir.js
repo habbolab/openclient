@@ -301,6 +301,7 @@ var HabboAir = class HabboAir extends FlashSprite {
         let coreEventDispatcher = this.getCoreEventDispatcher();
         coreEventDispatcher?.addEventListener?.(Component.COMPONENT_EVENT_ERROR, this.onCoreError);
         coreEventDispatcher?.addEventListener?.(Component.COMPONENT_EVENT_REBOOT, this.onCoreReboot);
+        coreEventDispatcher?.addEventListener?.(_i3fdd6962eadfb9._rc55f718b6f3d39, this._r15dda499f5ac0c);
         let airDesktopHost = getAirDesktopHost();
         CoreComponentContext.fileProxy = new FileProxy(airDesktopHost?.fileProxy);
         PlatformData.nativeApplicationProxy?.dispose();
@@ -437,6 +438,11 @@ Details: ${details}`;
   onApplicationExiting = __name(() => {
     this.shutdownCore();
   }, "onApplicationExiting");
+  _r15dda499f5ac0c = __name((e) => {
+    if (e instanceof _i3fdd6962eadfb9 && !this._coreShutDown) {
+      this.dispatchEvent(new _i3fdd6962eadfb9(e.ticket));
+    }
+  }, "_r15dda499f5ac0c");
   shutdownCore() {
     if (this._coreShutDown) return;
     this._coreShutDown = true;
@@ -448,6 +454,7 @@ Details: ${details}`;
     let coreEventDispatcher = this.getCoreEventDispatcher();
     coreEventDispatcher?.removeEventListener?.(Component.COMPONENT_EVENT_ERROR, this.onCoreError);
     coreEventDispatcher?.removeEventListener?.(Component.COMPONENT_EVENT_REBOOT, this.onCoreReboot);
+    coreEventDispatcher?.removeEventListener?.(_i3fdd6962eadfb9._rc55f718b6f3d39, this._r15dda499f5ac0c);
     coreEventDispatcher?.removeEventListener?.(Component.COMPONENT_EVENT_RUNNING, this.onCoreRunning);
     PlatformData.nativeApplicationProxy?.dispose();
     PlatformData.nativeApplicationProxy = null;

@@ -70,7 +70,7 @@ var AvatarRenderManager = class AvatarRenderManager extends Component {
       this._avatarStructure = null;
       this._aliasCollection?.dispose();
       this._aliasCollection = null;
-      this._petImageListeners.clear();
+      this._petImageListeners?.clear();
       this._avatarAssetDownloadManager?.removeEventListener?.(
         FlashEvent.COMPLETE,
         this.onAvatarAssetsDownloadManagerReady,

@@ -7,7 +7,7 @@ var ModalDialog = class ModalDialog {
   static _windowManager = null;
   static _container = null;
   static _refreshCountdown = 0;
-  static _modalDialogStageListenersAdded = false;
+  static _displayStage = null;
   _disposed = false;
   _rootWindow = null;
   _background = null;
@@ -56,11 +56,21 @@ var ModalDialog = class ModalDialog {
       this._disposed = true;
     }
   }
+  static _rc6311e9a472a1b(e) {
+    if (ModalDialog._windowManager === e) {
+      ModalDialog._displayStage?.removeEventListener(FlashEvent.RESIZE, ModalDialog.onResize);
+      ModalDialog._displayStage?.removeEventListener(FlashEvent.ENTER_FRAME, ModalDialog.onEnterFrame);
+      ModalDialog._displayStage = null;
+      ModalDialog._refreshCountdown = 0;
+      ModalDialog._container = null;
+      ModalDialog._windowManager = null;
+    }
+  }
   static initialiseStaticMembers(windowManagerComponent) {
     if (ModalDialog._windowManager != null) return;
-    ModalDialog._windowManager = windowManagerComponent;
     let windowContext = windowManagerComponent.getWindowContext(ModalDialog.MODAL_DIALOG_LAYER);
     if (windowContext == null) return;
+    ModalDialog._windowManager = windowManagerComponent;
     ModalDialog._container = windowContext.create(
       "",
       "",
@@ -73,10 +83,10 @@ var ModalDialog = class ModalDialog {
       0,
     );
     let stage = windowManagerComponent.context.displayObjectContainer_?.stage ?? null;
-    if (stage != null && !ModalDialog._modalDialogStageListenersAdded) {
+    if (stage != null) {
       stage.addEventListener(FlashEvent.RESIZE, ModalDialog.onResize);
       stage.addEventListener(FlashEvent.ENTER_FRAME, ModalDialog.onEnterFrame);
-      ModalDialog._modalDialogStageListenersAdded = true;
+      ModalDialog._displayStage = stage;
     }
   }
   static get modalContext() {
@@ -108,13 +118,14 @@ var ModalDialog = class ModalDialog {
       }
     }
     let backdropBitmap = new BitmapData(flashRectangle.width, flashRectangle.height, false, 0);
+    let flashMatrix = new FlashMatrix();
     for (let i = 0; i < ModalDialog.MODAL_DIALOG_LAYER; i++) {
       let windowContext = windowManager.getWindowContext(i);
       if (windowContext != null)
         try {
           let displayObject = windowContext.getDesktopWindow().getDisplayObject();
           if (displayObject != null) {
-            backdropBitmap.draw(displayObject);
+            backdropBitmap.draw(displayObject, flashMatrix);
           }
         } catch {}
     }

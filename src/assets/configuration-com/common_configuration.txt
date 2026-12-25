@@ -4,6 +4,9 @@
 #=================================================#
 
 
+# Use the windowed starter-look picker instead by setting this to false.
+classic.avatar.creation.fullscreen.enabled=true
+
 #====== LIVE ENVIRONMENTS ======
 
 connection.info.name.en=Habbo.com

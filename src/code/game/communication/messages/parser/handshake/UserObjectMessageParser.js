@@ -3,6 +3,7 @@ var UserObjectMessageParser = class {
     __name(this, "UserObjectMessageParser");
   }
   _id = 0;
+  _r5c4035139c041f = null;
   _name = "";
   _figure = "";
   _sex = "";
@@ -21,6 +22,7 @@ var UserObjectMessageParser = class {
   _respectReplenishesLeft = 0;
   _maxRespectPerDay = 3;
   flush() {
+    this._r5c4035139c041f = null;
     return true;
   }
   parse(wrapper) {
@@ -46,7 +48,11 @@ var UserObjectMessageParser = class {
       this._respectReplenishesLeft = wrapper.readInteger();
       this._maxRespectPerDay = wrapper.readInteger();
     }
+    this._r5c4035139c041f = wrapper.bytesAvailable > 0 ? wrapper.readString() : null;
     return true;
+  }
+  get _r223901a9a7e2b7() {
+    return this._r5c4035139c041f;
   }
   get id() {
     return this._id;

@@ -74,9 +74,39 @@ async function main() {
   );
   installKeyboardBridge(graphicsApplication.canvas, habboAirLaunchStage, /Mac|iPhone|iPad/u.test(navigator.platform));
   let startupArguments = await readStartupArguments();
-  let habboAir = new HabboAir(startupArguments);
-  habboAirLaunchStage.addChild(habboAir);
-  await habboAir.initialize();
+  let _ = new HabboAir(startupArguments);
+  let u = false;
+  let switchAvatar = __name((w) => {
+    if (!(!(w instanceof _i3fdd6962eadfb9) || w.ticket === "" || u)) {
+      u = true;
+      queueMicrotask(() => {
+        startAvatarSession(w)
+          .catch(() => {
+            _.dispose();
+            if (_.parent === habboAirLaunchStage) {
+              habboAirLaunchStage.removeChild(_);
+            }
+            renderFatalError("The selected avatar could not sign in. Reopen Classic from the launcher to try again.");
+          })
+          .finally(() => {
+            u = false;
+          });
+      });
+    }
+  }, "switchAvatar");
+  let startAvatarSession = __name(async (w) => {
+    let I = avatarSwitchArguments(startupArguments, w.ticket);
+    _.removeEventListener(_i3fdd6962eadfb9._rc55f718b6f3d39, switchAvatar);
+    _.dispose();
+    habboAirLaunchStage.removeChild(_);
+    _ = new HabboAir(I);
+    _.addEventListener(_i3fdd6962eadfb9._rc55f718b6f3d39, switchAvatar);
+    habboAirLaunchStage.addChild(_);
+    await _.initialize();
+  }, "startAvatarSession");
+  _.addEventListener(_i3fdd6962eadfb9._rc55f718b6f3d39, switchAvatar);
+  habboAirLaunchStage.addChild(_);
+  await _.initialize();
   let updateStageSize = __name(() => {
     let nextPresentation = readPresentation();
     let sizeChanged = nextPresentation.width !== presentation.width || nextPresentation.height !== presentation.height;

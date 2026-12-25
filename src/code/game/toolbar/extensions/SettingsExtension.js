@@ -9,6 +9,7 @@ var SettingsExtension = class SettingsExtension {
   _buttons = [];
   _disposed = false;
   _connectedAccountsView = null;
+  _ra33a956a6e06fd = null;
   constructor(toolbar) {
     this._toolbar = toolbar;
     let settingsXml = toolbar.assets.getAssetByName("settings_xml");
@@ -46,6 +47,19 @@ var SettingsExtension = class SettingsExtension {
     );
     this._window.visible = false;
   }
+  _r9058c25817ed15(e) {
+    let selectAvatar = this._window?.findChildByName("select_avatar");
+    if (e && selectAvatar == null) {
+      let localization = this._toolbar?.localization?.getLocalization("login.select_avatar.title", "Select avatar");
+      this.addButton("select_avatar", localization ?? "Select avatar");
+    } else if (!e && selectAvatar != null && this._window != null) {
+      this._ra33a956a6e06fd?.close();
+      this._buttons.pop();
+      this._window.removeChild(selectAvatar);
+      selectAvatar.dispose();
+      this._window.height = this._buttons[this._buttons.length - 1].bottom + SettingsExtension.PADDING;
+    }
+  }
   get disposed() {
     return this._disposed;
   }
@@ -57,6 +71,8 @@ var SettingsExtension = class SettingsExtension {
     if (!this._disposed) {
       this._connectedAccountsView?.dispose();
       this._connectedAccountsView = null;
+      this._ra33a956a6e06fd?.dispose();
+      this._ra33a956a6e06fd = null;
       this._buttons = [];
       this._window?.dispose();
       this._window = null;
@@ -141,6 +157,11 @@ var SettingsExtension = class SettingsExtension {
         case "account_connections":
           this._connectedAccountsView ??= new ConnectedAccountsSettingsView(this._toolbar);
           this._connectedAccountsView.open();
+          this._toolbar.toggleSettingVisibility();
+          break;
+        case "select_avatar":
+          this._ra33a956a6e06fd ??= new _icdd557bdd56f91(this._toolbar);
+          this._ra33a956a6e06fd.open();
           this._toolbar.toggleSettingVisibility();
           break;
         case "word_filter":

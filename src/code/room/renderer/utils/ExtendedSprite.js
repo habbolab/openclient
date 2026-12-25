@@ -1,6 +1,28 @@
+var _ie0c486d987a4f5 = class {
+  static {
+    __name(this, "_ie0c486d987a4f5");
+  }
+  first = null;
+  last = null;
+  clear = __name(() => {
+    for (; this.first != null;) this.first.nativeTexture = null;
+  }, "clear");
+};
 var ExtendedSprite = class ExtendedSprite extends Bitmap {
   static {
     __name(this, "ExtendedSprite");
+  }
+  static _r3426791a5fba24 = new WeakMap();
+  _r32950ecbbb4f2f = -1;
+  _rc697d0c51b56de = Number.NaN;
+  _red1fd58a63505f = Number.NaN;
+  _r5207cca4498fba = -1;
+  _r35ef982874d5a6() {
+    if (!(this._r5207cca4498fba < 0)) {
+      this.pixiObject.position.set(this._rc697d0c51b56de, this._red1fd58a63505f);
+      this.pixiObject.alpha = this._r5207cca4498fba / 255;
+      this._r5207cca4498fba = -1;
+    }
   }
   _spriteAlphaTolerance = 128;
   _tag = "";
@@ -10,9 +32,9 @@ var ExtendedSprite = class ExtendedSprite extends Bitmap {
   _varyingDepth = false;
   _bitmapData = null;
   _nativeTexture = null;
-  onNativeTextureDestroyed = __name(() => {
-    this.nativeTexture = null;
-  }, "onNativeTextureDestroyed");
+  _r22250c22992574 = null;
+  _r1abeff41f0dbcc = null;
+  _r12d06829738d67 = null;
   _tintColor = 16777215;
   _spriteRoomColor = 16777215;
   _width = 0;
@@ -74,23 +96,59 @@ var ExtendedSprite = class ExtendedSprite extends Bitmap {
   }
   set nativeTexture(nativeTexture) {
     if (nativeTexture !== this._nativeTexture) {
-      if (this._nativeTexture != null) {
-        removeDestroyCallback(this._nativeTexture, this.onNativeTextureDestroyed);
+      if (this._nativeTexture != null && this._r12d06829738d67 != null) {
+        this._r862ae4ec062337(this._nativeTexture, this._r12d06829738d67);
+      }
+      if (nativeTexture?.destroyed) {
+        nativeTexture = null;
       }
       this._nativeTexture = nativeTexture;
       if (nativeTexture != null) {
         this._width = Math.max(0, Math.round(nativeTexture.orig?.width ?? nativeTexture.width));
         this._height = Math.max(0, Math.round(nativeTexture.orig?.height ?? nativeTexture.height));
-        addDestroyCallback(nativeTexture, this.onNativeTextureDestroyed);
+        this._rb987b1af274330(nativeTexture);
       } else {
         if (this.bitmapData == null) {
           this._width = 0;
           this._height = 0;
-          this._updateID1 = -1;
-          this._updateID2 = -1;
+          this._ra42745e9049ea3();
         }
       }
       this.syncSpriteTexture();
+    }
+  }
+  _rb987b1af274330(e) {
+    let t = ExtendedSprite._r3426791a5fba24.get(e);
+    if (t == null) {
+      t = new _ie0c486d987a4f5();
+      ExtendedSprite._r3426791a5fba24.set(e, t);
+      addDestroyCallback(e, t.clear);
+    }
+    this._r12d06829738d67 = t;
+    this._r22250c22992574 = t.last;
+    if (t.last != null) {
+      t.last._r1abeff41f0dbcc = this;
+    } else {
+      t.first = this;
+    }
+    t.last = this;
+  }
+  _r862ae4ec062337(e, t) {
+    if (this._r22250c22992574 != null) {
+      this._r22250c22992574._r1abeff41f0dbcc = this._r1abeff41f0dbcc;
+    } else {
+      t.first = this._r1abeff41f0dbcc;
+    }
+    if (this._r1abeff41f0dbcc != null) {
+      this._r1abeff41f0dbcc._r22250c22992574 = this._r22250c22992574;
+    } else {
+      t.last = this._r22250c22992574;
+    }
+    this._r22250c22992574 = this._r1abeff41f0dbcc = null;
+    this._r12d06829738d67 = null;
+    if (t.first == null) {
+      removeDestroyCallback(e, t.clear);
+      ExtendedSprite._r3426791a5fba24.delete(e);
     }
   }
   get tintColor() {
@@ -126,8 +184,7 @@ var ExtendedSprite = class ExtendedSprite extends Bitmap {
       } else {
         this._width = 0;
         this._height = 0;
-        this._updateID1 = -1;
-        this._updateID2 = -1;
+        this._ra42745e9049ea3();
       }
       super.bitmapData = bitmapData;
       if (this._nativeTexture != null) {
@@ -145,6 +202,14 @@ var ExtendedSprite = class ExtendedSprite extends Bitmap {
     }
     this.nativeTexture = null;
     this.bitmapData = null;
+  }
+  _ra42745e9049ea3() {
+    this._updateID1 = -1;
+    this._updateID2 = -1;
+  }
+  _r634a4c933b6f5d(e, t, r, a) {
+    let position = this.pixiObject.position;
+    return this._updateID1 === e && this._updateID2 === t && position.x === r && position.y === a;
   }
   needsUpdate(updateID1, updateID2) {
     return updateID1 !== this._updateID1 || updateID2 !== this._updateID2
@@ -309,12 +374,15 @@ var ExtendedSprite = class ExtendedSprite extends Bitmap {
     if (pixiContainer.tint !== void 0) {
       let tintColor = this._tintColor;
       let spriteRoomColor = this._spriteRoomColor;
-      pixiContainer.tint =
+      let a =
         spriteRoomColor === 16777215
           ? tintColor
           : (Math.round((((tintColor >> 16) & 255) * ((spriteRoomColor >> 16) & 255)) / 255) << 16) |
             (Math.round((((tintColor >> 8) & 255) * ((spriteRoomColor >> 8) & 255)) / 255) << 8) |
             Math.round(((tintColor & 255) * (spriteRoomColor & 255)) / 255);
+      if (pixiContainer.tint !== a) {
+        pixiContainer.tint = a;
+      }
     }
   }
 };

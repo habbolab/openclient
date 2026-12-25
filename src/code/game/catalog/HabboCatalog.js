@@ -190,7 +190,7 @@ var HabboCatalog = class HabboCatalog extends Component {
   dispose() {
     if (!this.disposed) {
       this.context.removeLinkEventTracker(this);
-      if (this._communication != null)
+      if (this._messageEvents != null && this._communication != null)
         for (let messageEvent of this._messageEvents)
           this._communication.removeHabboConnectionMessageEvent(messageEvent);
       this.reset(true);

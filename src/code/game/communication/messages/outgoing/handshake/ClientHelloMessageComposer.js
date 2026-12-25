@@ -1,5 +1,8 @@
 var defaultClientCapabilities = [
   "avatar_collectibles",
+  "avatar_management",
+  "avatar_management_state",
+  "avatar_roster_capacity",
   "paid_name_change",
   "pet_inventory_locations",
   "private_marketplace_offers",
@@ -13,7 +16,7 @@ var ClientHelloMessageComposer = class extends IPreEncryptionMessage {
   _clientTypeName = "FLASH34";
   dispose() {}
   getMessageArray() {
-    let defaultRelease = "147_classic-js-0922c19fdb53";
+    let defaultRelease = "148_classic-js-d45bb3b9dc94";
     let hostMode = Reflect.get(globalThis, "__HABBO_AIR_HOST_MODE__");
     let platform = ClientPlatformEnum.HTML;
     if (hostMode === "electron") {

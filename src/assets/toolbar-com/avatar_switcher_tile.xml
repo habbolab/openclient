@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<layout name="avatar_switcher_tile_xml" width="86" height="162" version="0.1">
+  <window>
+    <!-- Each tile has its own drawing surface, clipped to the grid viewport. -->
+    <region x="0" y="0" width="86" height="162" params="1073741825" style="3" name="avatar_tile" treshold="0">
+      <children>
+        <shape x="0" y="0" width="86" height="132" params="16" style="0" name="tile_outline" color="0xffa4b3ad">
+          <variables>
+            <var key="shape" value="round_rectangle" type="String"/>
+            <var key="radius" value="8" type="Number"/>
+          </variables>
+          <children>
+            <shape x="1" y="1" width="84" height="130" params="16" style="0" name="tile_background" color="0xffc7d0ca">
+              <variables>
+                <var key="shape" value="round_rectangle" type="String"/>
+                <var key="radius" value="7" type="Number"/>
+              </variables>
+            </shape>
+            <widget x="1" y="1" width="84" height="130" params="3280" style="0" name="figure" visible="false">
+              <variables>
+                <var key="widget_type" value="avatar_image" type="String"/>
+                <var key="avatar_image:cropped" value="true" type="Boolean"/>
+                <var key="avatar_image:direction" value="southwest" type="String"/>
+              </variables>
+            </widget>
+          </children>
+        </shape>
+        <shape x="26" y="49" width="34" height="34" params="16" style="0" name="plus" visible="false" color="0xff4c7977">
+          <variables>
+            <var key="shape" value="ellipse" type="String"/>
+          </variables>
+          <children>
+            <container x="9" y="15" width="16" height="4" params="16" style="0" background="true" color="0xfff6faf6"/>
+            <container x="15" y="9" width="4" height="16" params="16" style="0" background="true" color="0xfff6faf6"/>
+          </children>
+        </shape>
+        <text x="0" y="135" width="86" height="27" params="16" style="100" name="avatar_label" visible="false">
+          <variables>
+            <var key="text_color" value="0x000000" type="hex"/>
+            <var key="word_wrap" value="true" type="Boolean"/>
+            <var key="multiline" value="true" type="Boolean"/>
+          </variables>
+        </text>
+      </children>
+    </region>
+  </window>
+</layout>

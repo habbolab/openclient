@@ -105,7 +105,29 @@ var DisplayObjectContainer = class extends DisplayObject {
     this.children[secondChildIndex] = firstChild;
     this.getContentContainer().swapChildren(firstChild.getPixiContainer(), secondChild.getPixiContainer());
   }
-  swapChildrenAt(firstIndex, secondIndex) {
-    this.swapChildren(this.getChildAt(firstIndex), this.getChildAt(secondIndex));
+  swapChildrenAt(e, t) {
+    let r = this.getChildAt(e);
+    let a = this.getChildAt(t);
+    if (r === a) return;
+    let contentContainer = this.getContentContainer();
+    let graphicsChildCount = this.getGraphicsChildCount();
+    let d = e + graphicsChildCount;
+    let c = t + graphicsChildCount;
+    if (
+      contentContainer.children[d] !== r.getPixiContainer() ||
+      contentContainer.children[c] !== a.getPixiContainer()
+    ) {
+      this.swapChildren(r, a);
+      return;
+    }
+    this.children[e] = a;
+    this.children[t] = r;
+    contentContainer.children[d] = a.getPixiContainer();
+    contentContainer.children[c] = r.getPixiContainer();
+    let renderGroup = contentContainer.renderGroup ?? contentContainer.parentRenderGroup;
+    if (renderGroup) {
+      renderGroup.structureDidChange = true;
+    }
+    contentContainer._didContainerChangeTick++;
   }
 };

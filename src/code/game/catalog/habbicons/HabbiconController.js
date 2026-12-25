@@ -466,17 +466,19 @@ var HabbiconController = class HabbiconController extends Component {
   }
   dispose() {
     if (!this.disposed) {
-      for (let messageEvent of this._messageEvents) this.removeMessageEvent(messageEvent);
+      for (let messageEvent of this._messageEvents ?? []) this.removeMessageEvent(messageEvent);
       if (this._view) {
         this._view.dispose();
         this._view = null;
       }
       this.closeHabbiconPurchaseConfirmation();
-      HabbiconAssetManager.removeEventListener(HabbiconAssetManager.ASSETS_LOADED, this._assetsLoadedListener);
+      if (this._assetsLoadedListener != null) {
+        HabbiconAssetManager.removeEventListener(HabbiconAssetManager.ASSETS_LOADED, this._assetsLoadedListener);
+      }
       this._messageEvents = null;
       this._eventDispatcher = null;
       this._ownedHabbiconsById = null;
-      this._unseenHabbiconIds.clear();
+      this._unseenHabbiconIds?.clear();
       this._recentHabbiconIds = null;
       this._shopSetsByCollectionId = null;
       this._shopEntriesByHabbiconId = null;

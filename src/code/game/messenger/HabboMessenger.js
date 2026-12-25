@@ -58,7 +58,7 @@ var HabboMessenger = class extends Component {
   }
   dispose() {
     if (!this.disposed) {
-      if (this._communication != null)
+      if (this._messageEvents != null && this._communication != null)
         for (let messageEvent of this._messageEvents)
           this._communication.removeHabboConnectionMessageEvent(messageEvent);
       this.context.removeLinkEventTracker(this);

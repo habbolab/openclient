@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<layout name="avatar_switcher_xml" width="428" height="366" version="0.1">
+  <window>
+    <frame x="0" y="0" width="428" height="366" params="33025" style="3" name="avatar_switcher" color="0xff517d83">
+      <children>
+        <container x="0" y="0" width="428" height="317" params="16" style="0" name="avatar_selection">
+          <children>
+            <itemgrid_vertical x="19" y="15" width="373" height="302" params="1" style="3" name="avatar_grid">
+              <variables>
+                <var key="spacing" value="8" type="int"/>
+                <var key="scale_to_fit_items" value="true" type="Boolean"/>
+              </variables>
+            </itemgrid_vertical>
+            <scrollbar_vertical x="400" y="15" width="9" height="302" params="17" style="100" name="avatar_scrollbar" visible="false">
+              <variables>
+                <var key="scrollable" value="avatar_grid" type="String"/>
+              </variables>
+            </scrollbar_vertical>
+          </children>
+        </container>
+        <container x="0" y="0" width="428" height="337" params="16" style="0" name="avatar_creation" visible="false">
+          <children>
+            <container x="0" y="0" width="428" height="186" params="16" style="0" name="starter_looks">
+              <children>
+                <label x="19" y="14" width="390" height="18" params="16" style="100" name="look_label">
+                  <variables>
+                    <var key="text_style" value="bold" type="String"/>
+                  </variables>
+                </label>
+                <itemgrid_vertical x="19" y="38" width="373" height="132" params="1" style="3" name="look_grid">
+                  <variables>
+                    <var key="spacing" value="8" type="int"/>
+                    <var key="scale_to_fit_items" value="true" type="Boolean"/>
+                  </variables>
+                </itemgrid_vertical>
+                <scrollbar_vertical x="400" y="38" width="9" height="132" params="17" style="100" name="look_scrollbar" visible="false">
+                  <variables>
+                    <var key="scrollable" value="look_grid" type="String"/>
+                  </variables>
+                </scrollbar_vertical>
+                <container x="19" y="185" width="390" height="1" params="16" style="0" background="true" color="0xffc9cec4"/>
+              </children>
+            </container>
+            <container x="0" y="183" width="428" height="154" params="16" style="0" name="creation_details">
+              <children>
+                <label x="19" y="14" width="390" height="18" params="16" style="100" name="name_label">
+                  <variables>
+                    <var key="text_style" value="bold" type="String"/>
+                  </variables>
+                </label>
+                <shape x="19" y="37" width="390" height="30" params="16" style="0" name="name_box" color="0xfffafaf5">
+                  <variables>
+                    <var key="shape" value="round_rectangle" type="String"/>
+                    <var key="radius" value="5" type="Number"/>
+                    <var key="stroke_color" value="0xff9dafa7" type="hex"/>
+                    <var key="stroke_thickness" value="1" type="Number"/>
+                  </variables>
+                </shape>
+                <input x="26" y="44" width="376" height="22" params="1" style="3" name="avatar_name"/>
+                <text x="19" y="69" width="390" height="18" params="16" style="100" name="name_error" visible="false">
+                  <variables>
+                    <var key="text_color" value="0x923c3a" type="hex"/>
+                    <var key="word_wrap" value="true" type="Boolean"/>
+                    <var key="multiline" value="true" type="Boolean"/>
+                  </variables>
+                </text>
+                <container x="0" y="67" width="428" height="87" params="16" style="0" name="creation_footer">
+                  <children>
+                    <checkbox x="19" y="13" width="17" height="17" params="17" style="3" name="profile_visible"/>
+                    <label x="42" y="12" width="367" height="18" params="16" style="100" name="privacy_label"/>
+                    <container x="19" y="45" width="390" height="1" params="16" style="0" background="true" color="0xffc9cec4"/>
+                    <button x="19" y="58" width="108" height="29" params="131153" style="3" name="cancel_creation" width_min="108" width_max="108"/>
+                    <button_thick x="251" y="58" width="158" height="29" params="131153" style="5" name="confirm_creation" color="0xff527e7a" width_min="158" width_max="158"/>
+                  </children>
+                </container>
+              </children>
+            </container>
+          </children>
+        </container>
+        <text x="19" y="323" width="390" height="26" params="16" style="100" name="status" visible="false">
+          <variables>
+            <var key="word_wrap" value="true" type="Boolean"/>
+            <var key="multiline" value="true" type="Boolean"/>
+          </variables>
+        </text>
+      </children>
+    </frame>
+  </window>
+</layout>

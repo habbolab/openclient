@@ -263,10 +263,6 @@ var HabboCommunicationDemo = class extends Component {
     this._loginName = CommunicationUtils.readSOLString(CommunicationUtils.SOL_PROPERTY_LOGIN_NAME) ?? "";
     this._password = CommunicationUtils.restorePassword() ?? "";
     let environment = CommunicationUtils.readSOLString(CommunicationUtils.SOL_PROPERTY_ENVIRONMENT) ?? "";
-    this._autoLogin =
-      CommunicationUtils.readSOLBoolean(CommunicationUtils.SOL_PROPERTY_REMEMBER_LOGIN) ||
-      CommunicationUtils.forcedAutoLoginEnabled;
-    CommunicationUtils.forcedAutoLoginEnabled = false;
     let environments = (this.getProperty(HabboProperty.LIVE_ENVIRONMENTS) || "")
       .split("/")
       .filter((environmentName) => environmentName !== "");
@@ -282,6 +278,11 @@ var HabboCommunicationDemo = class extends Component {
       this.initEnvironment(environment);
     }
     this._ssoTicket = this.getProperty(HabboProperty.SSO_TOKEN);
+    this._autoLogin =
+      this._ssoTicket === "" &&
+      (CommunicationUtils.readSOLBoolean(CommunicationUtils.SOL_PROPERTY_REMEMBER_LOGIN) ||
+        CommunicationUtils.forcedAutoLoginEnabled);
+    CommunicationUtils.forcedAutoLoginEnabled = false;
     this._flashClientUrl = this.getProperty(HabboProperty.CLIENT_URL);
     this._externalVariablesUrl = this.getProperty(HabboProperty.EXTERNAL_VARIABLES);
   }

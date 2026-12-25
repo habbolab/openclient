@@ -70,15 +70,15 @@
 
 		<layout name="illumina_light_scrollbar_track_vertical" transparent="false">
             <entities>
-                <entity name="trtop" id="0">
+                <entity name="trtop" id="0" colorize="true">
                     <region><Rectangle x="0" y="0" width="$width" height="2" /></region>
                     <scale horizontal="fixed" vertical="fixed" />
                 </entity>
-                <entity name="trmid" id="0">
+                <entity name="trmid" id="0" colorize="true">
                     <region><Rectangle x="0" y="2" width="$width" height="5" /></region>
                     <scale horizontal="fixed" vertical="strech" />
                 </entity>
-                <entity name="trbtm" id="0">
+                <entity name="trbtm" id="0" colorize="true">
                     <region><Rectangle x="0" y="7" width="$width" height="2" /></region>
                     <scale horizontal="fixed" vertical="move" />
                 </entity>
@@ -87,15 +87,15 @@
 		
 		<layout name="illumina_light_scrollbar_lift_vertical" transparent="true">
 			<entities>
-				<entity name="top" id="0">
+				<entity name="top" id="0" colorize="true">
 					<region><Rectangle x="0" y="0" width="$width" height="4" /></region>
 					<scale horizontal="fixed" vertical="fixed" />
 				</entity>
-				<entity name="mid" id="0">
+				<entity name="mid" id="0" colorize="true">
 					<region><Rectangle x="0" y="4" width="$width" height="1" /></region>
 					<scale horizontal="fixed" vertical="strech" />
 				</entity>
-				<entity name="btm" id="0">
+				<entity name="btm" id="0" colorize="true">
 					<region><Rectangle x="0" y="5" width="$width" height="4" /></region>
 					<scale horizontal="fixed" vertical="move" />
 				</entity>

@@ -44,7 +44,7 @@ var AvatarEditorMessageHandler = class {
     let avatarEditorNameChangeView = editor?.view.avatarEditorNameChangeView ?? null;
     if (editor == null || avatarEditorNameChangeView == null) return;
     let parser = ClassUtils.getParserAs(event, CheckUserNameResultMessageParser);
-    if (parser != null) {
+    if (!(parser == null || !avatarEditorNameChangeView._rc2638ed1f433aa(parser.name))) {
       if (parser.resultCode === ChangeUserNameResultMessageEvent.NAME_OK) {
         avatarEditorNameChangeView.checkedName = parser.name;
       } else {

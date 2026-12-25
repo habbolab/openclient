@@ -14,6 +14,9 @@ var AnimatedFurnitureVisualization = class AnimatedFurnitureVisualization extend
   get animatedLayerCount() {
     return this._animatedLayerCount;
   }
+  _r034bc2f62738d0() {
+    return this.constructor === AnimatedFurnitureVisualization;
+  }
   get frameIncrease() {
     return this._baseFrameIncrease;
   }

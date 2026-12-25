@@ -2,7 +2,7 @@ var RoomObjectManager = class {
   static {
     __name(this, "RoomObjectManager");
   }
-  _objects = new HabboMap();
+  _objects = new HabboMap({ dynamicProperties: false });
   _objectsPerType = new HabboMap();
   dispose() {
     this.reset();

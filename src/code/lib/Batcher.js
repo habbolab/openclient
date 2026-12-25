@@ -104,12 +104,51 @@ var initBatcher = __esm(() => {
       this.indexSize += element.indexSize;
       this.attributeSize += element.attributeSize * this.vertexSize;
     }
-    checkAndUpdateTexture(element, texture) {
-      if (element._batch.textures.textures[element._textureId] !== texture._source) return false;
-      let textureId = element._batch.textures.ids[texture._source.uid];
-      return !textureId && textureId !== 0
-        ? false
-        : ((element._textureId = textureId), (element.texture = texture), true);
+    checkAndUpdateTexture(e, texture) {
+      let batch = e._batch;
+      let textures = batch.textures;
+      let textureId = e._textureId;
+      let o = textures.textures[textureId];
+      let source = texture._source;
+      if (o !== source) {
+        if (
+          e.renderable?.renderPipeId !== "sprite" ||
+          !o ||
+          !source ||
+          o.alphaMode !== source.alphaMode ||
+          !batch.elements
+        )
+          return false;
+        let c = textures.ids[source.uid];
+        let f = null;
+        for (let b of batch.elements)
+          if (b !== e) {
+            if (b._textureId === textureId) return false;
+            if (b._textureId === c) {
+              if (f) return false;
+              f = b;
+            }
+          }
+        if (c !== void 0) {
+          let renderable = f?.renderable;
+          if (renderable?.renderPipeId !== "sprite" || !renderable.didViewUpdate || renderable._texture?._source !== o)
+            return false;
+          textures.textures[c] = o;
+        }
+        textures.textures[textureId] = source;
+        textures.ids[source.uid] = textureId;
+        let l = c ?? textures.textures.indexOf(o);
+        if (l === -1) {
+          delete textures.ids[o.uid];
+        } else {
+          textures.ids[o.uid] = l;
+        }
+        batch.bindGroup?.destroy();
+        batch.bindGroup = null;
+        batch.gpuBindGroup = null;
+      }
+      e.texture = texture;
+      return true;
     }
     updateElement(element) {
       this.dirty = true;

@@ -13,9 +13,12 @@ var OnBoardingHcFlow = class OnBoardingHcFlow extends FlashSprite {
   static NEW_ROOM_SELECT = 1;
   static LOGO_AREA_HEIGHT = 95;
   static MAIN_AREA_MARGIN = 0;
+  static _rccfb2e8ff3a557 = 1040;
+  static _rfc222ff4f0c0a1 = 590;
   _background = null;
   _avatarEditor = null;
   _nameChangeContainer = null;
+  _reccf0549895d0f = null;
   _dialogFrame = null;
   _roomPickerContainer = null;
   _roomPicker = null;
@@ -51,7 +54,7 @@ var OnBoardingHcFlow = class OnBoardingHcFlow extends FlashSprite {
   get debugText() {
     return null;
   }
-  init(suggestedLoginActions) {
+  init(suggestedLoginActions, r) {
     this._suggestedLoginActions = suggestedLoginActions ?? [];
     this.stage?.addEventListener(FlashEvent.RESIZE, this.onStageResize);
     this._background = new HcOnboardingBackground();
@@ -66,7 +69,13 @@ var OnBoardingHcFlow = class OnBoardingHcFlow extends FlashSprite {
     this.addChild(this._mainSprite);
     this._mainSprite.y = OnBoardingHcFlow.LOGO_AREA_HEIGHT;
     this._mainSprite.x = OnBoardingHcFlow.MAIN_AREA_MARGIN;
-    this._avatarEditor = new AvatarEditor(this);
+    this._avatarEditor = new AvatarEditor(
+      this,
+      r &&
+        ((s, o) => {
+          r.submit(s, o, this._reccf0549895d0f._re35bed05050ac3);
+        }),
+    );
     this._avatarEditor.showHcItems(this._showHcItems);
     this._mainSprite.addChild(this._avatarEditor);
     this._nameChangeContainer = new FlashSprite();
@@ -83,20 +92,42 @@ var OnBoardingHcFlow = class OnBoardingHcFlow extends FlashSprite {
       this._roomPicker = new RoomPicker(this, this._roomPickerContainer);
       this._roomPicker.fetchThumbnails();
     }
-    if (this._suggestedLoginActions.length === 0) {
+    if (r != null) {
+      this._reccf0549895d0f = new _if1553e77ef1a65(this, r);
+      this._mainSprite.addChild(this._reccf0549895d0f);
+      if (this.stage != null) {
+        this.stage.focus = null;
+        this.stage.addEventListener(FlashKeyboardEvent.KEY_DOWN, this._rb6986010139bd6, false, 1);
+        this.stage.addEventListener(FlashKeyboardEvent.KEY_UP, this._rb6986010139bd6, false, 1);
+      }
+      this.layoutMainElements();
+      this.showChooseStyleHeader();
+    } else if (this._suggestedLoginActions.length === 0) {
       this.dispatchEvent(new FlashEvent(OnBoardingHcFlow.NEW_USER_FLOW_FINISHED_EVENT));
       return;
-    }
-    if (this._suggestedLoginActions.includes(OnBoardingHcFlow.AVATAR_NAME_CHANGE)) {
+    } else if (this._suggestedLoginActions.includes(OnBoardingHcFlow.AVATAR_NAME_CHANGE)) {
       this.startNameChange();
     } else {
       this.startRoomPicking();
     }
     this.layoutMainElements();
   }
+  get _r7104ae572608cb() {
+    return this._reccf0549895d0f?.nameText ?? "";
+  }
+  _r7829ca5477a51b(t, r, a, s) {
+    this._reccf0549895d0f?.update(t, r, s);
+    if (this._avatarEditor != null) {
+      this._avatarEditor.mouseChildren = !s;
+      this._avatarEditor._r6ebcd9303ed4d9(a);
+    }
+  }
   dispose() {
     if (!this._previewerDisposed) {
       this.stage?.removeEventListener(FlashEvent.RESIZE, this.onStageResize);
+      this.stage?.removeEventListener(FlashKeyboardEvent.KEY_DOWN, this._rb6986010139bd6);
+      this.stage?.removeEventListener(FlashKeyboardEvent.KEY_UP, this._rb6986010139bd6);
+      this._reccf0549895d0f?._rf09237a91d348c();
       this._roomPicker?.dispose();
       this._roomPicker = null;
       this._avatarEditor?.dispose();
@@ -108,6 +139,7 @@ var OnBoardingHcFlow = class OnBoardingHcFlow extends FlashSprite {
       if (this._mainSprite != null && this.contains(this._mainSprite)) {
         this.removeChild(this._mainSprite);
       }
+      this._reccf0549895d0f = null;
       this._mainSprite = null;
       this.habbo_logo_png = null;
       this._nameChangeContainer = null;
@@ -169,7 +201,6 @@ var OnBoardingHcFlow = class OnBoardingHcFlow extends FlashSprite {
       this._dialogFrame.submitName();
       return;
     }
-    this.nameChangeCompleted();
     this.editorFinished();
   }
   setNameGender(selectedName, isFemale) {
@@ -210,6 +241,12 @@ var OnBoardingHcFlow = class OnBoardingHcFlow extends FlashSprite {
   get isRoomPickingNeeded() {
     return this._suggestedLoginActions.includes(OnBoardingHcFlow.NEW_ROOM_SELECT);
   }
+  _rb6986010139bd6 = __name((t) => {
+    if (t instanceof FlashKeyboardEvent && t.keyCode === 9) {
+      t.preventDefault();
+    }
+    t.stopImmediatePropagation();
+  }, "_rb6986010139bd6");
   onStageResize = __name((event) => {
     if (!this._previewerDisposed) {
       this.layoutMainElements();
@@ -240,6 +277,18 @@ var OnBoardingHcFlow = class OnBoardingHcFlow extends FlashSprite {
       this._headerTextField = textField;
     }
     if (this._mainSprite == null) return;
+    if (this._reccf0549895d0f != null && this.stage != null && this.habbo_logo_png != null) {
+      let r = Math.min(
+        1,
+        this.stage.stageWidth / OnBoardingHcFlow._rccfb2e8ff3a557,
+        this.stage.stageHeight / OnBoardingHcFlow._rfc222ff4f0c0a1,
+      );
+      this.habbo_logo_png.scaleX = this.habbo_logo_png.scaleY = r;
+      this._mainSprite.scaleX = this._mainSprite.scaleY = r;
+      this._mainSprite.x = Math.floor((this.stage.stageWidth - OnBoardingHcFlow._rccfb2e8ff3a557 * r) / 2);
+      this._mainSprite.y = OnBoardingHcFlow.LOGO_AREA_HEIGHT * r;
+      return;
+    }
     let requiredWidth = this._mainSprite.width + 20;
     if ((this.stage?.stageWidth ?? 0) > requiredWidth) {
       let mainSpriteX = Math.trunc(((this.stage?.stageWidth ?? 0) - requiredWidth) / 2);
