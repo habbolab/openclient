@@ -118,8 +118,8 @@
 
   const builtMajor = String(oc.release.config?.habbo ?? "").split("_")[0];
   const mirror = () => {
-    const address = source();
-    return address.includes("{hotel}") ? address.slice(0, address.indexOf("{hotel}")).replace(/\/$/, "") : null;
+    const address = [source(), defaultSource()].find((each) => each.includes("{hotel}"));
+    return address ? address.slice(0, address.indexOf("{hotel}")).replace(/\/$/, "") : null;
   };
   let versionsLoaded = null;
   let versionsFrom = null;
