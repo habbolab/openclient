@@ -133,6 +133,9 @@ and member with a readable name. Compiled back, it is the same program Habbo shi
 Each change is wrapped in a patch comment that says what it does, so it is easy to review and to carry over to a new
 Habbo release.
 
+The tool behind that is [unbobba](https://github.com/habbolab/unbobba). It takes out what Habbo's build scrambles,
+gives everything its name, and proves that the result is still the same program.
+
 On top of that sit openclient's own parts: the extension API in [src/sdk](src/sdk), a cache for assets, the start
 page and the built-in windows, which are extensions themselves.
 
@@ -145,6 +148,12 @@ page and the built-in windows, which are extensions themselves.
 | [extensions](extensions) | the built-in extensions: [start page](extensions/start), [openclient window](extensions/settings), [packets](extensions/packets) |
 | [docs](docs), [types](types) | the extension guide, and types for the API and every message |
 | [tools](tools), [test](test) | the build, the screenshot check and the tests |
+
+### New Habbo releases
+
+unbobba checks for a new release every ten minutes. When there is one, habbolab[bot] opens a pull request here with
+the new code merged in, under the names it already had. What is new gets its names in that same pull request, so every
+Habbo release is one commit that shows exactly what Habbo changed.
 
 ### Protocol files
 
