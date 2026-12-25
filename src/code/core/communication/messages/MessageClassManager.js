@@ -20,6 +20,9 @@ var MessageClassManager = class {
   registerMessageEvent(messageEvent) {
     let simpleQualifiedClassName = ClassUtils.getSimpleQualifiedClassName(messageEvent);
     let messageId = this.#eventIdsByClassName.get(simpleQualifiedClassName);
+    // patch 081-messages-the-hotel-lacks
+    if (messageId == null && globalThis.__ocProtocol != null) return;
+    // end patch 081-messages-the-hotel-lacks
     if (messageId == null) throw new Error(`${simpleQualifiedClassName}`);
     let existingEvents = this.#messageEventsById.get(messageId);
     if (existingEvents != null && existingEvents.length > 0) {

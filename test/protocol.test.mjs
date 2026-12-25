@@ -49,3 +49,29 @@ test('ClientHelloMessageComposer passes string capabilities from the protocol fi
   const msg = [...new ctx.ClientHelloMessageComposer().getMessageArray()];
   assert.deepEqual(msg, ['140_classic-js-017c98ab5911', 'FLASH34', 0, 1, 2, 'avatar_collectibles', 'trax_playlist_machine_id']);
 });
+
+test('a message the hotel does not have is left alone, and one missing from our own table is an error', () => {
+  const file = new URL('../src/code/core/communication/messages/MessageClassManager.js', import.meta.url);
+  const manager = (protocol) => {
+    const context = vm.createContext({ __ocProtocol: protocol });
+    vm.runInContext(
+      `var __name = (target) => target;
+      var IMessageEvent, IMessageComposer;
+      var IPreEncryptionMessage = class {};
+      var ClassUtils = { getSimpleQualifiedClassName: (of) => (typeof of == 'function' ? of : of.constructor).name, implementsInterface: () => true };
+      ${readFileSync(file, 'utf8')}
+      class NewEvent { parserClass = class {}; }
+      globalThis.add = () => {
+        const [manager, event] = [new MessageClassManager(), new NewEvent()];
+        manager.registerMessages({ events: {}, composers: {} });
+        manager.registerMessageEvent(event);
+        manager.unregisterMessageEvent(event);
+        return event.parser === undefined;
+      };`,
+      context,
+    );
+    return context.add;
+  };
+  assert.equal(manager({ format: 1 })(), true);
+  assert.throws(manager(undefined), /NewEvent/);
+});
