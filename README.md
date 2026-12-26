@@ -1,11 +1,13 @@
 # openclient
 
 The official Habbo HTML5 client as readable source, with extensions that can change any window and any packet.
-It runs in your browser, there is nothing to install, and you log in with your own Habbo account.
+
+In short: it is the real Habbo, with the same rooms, furni and friends, on your own account. It runs in your browser, and
+you can add extensions that give the game new windows, commands and tools.
 
 ![The start page](docs/images/start.png)
 
-**[Play in your browser](https://habbolab.github.io/openclient)** ·
+**[Play now](https://habbolab.github.io/openclient)** ·
 **[Download](https://github.com/habbolab/openclient/releases/latest)** ·
 **[Extension store](https://github.com/habbolab/extensions)** ·
 **[Write an extension](docs/extensions.md)**
@@ -17,15 +19,18 @@ runs in your browser and connects straight to Habbo. Pick the way that suits you
 
 | Way | How | Good to know |
 |---|---|---|
-| Online | open [habbolab.github.io/openclient](https://habbolab.github.io/openclient) | nothing to download, always the newest version |
+| Online | open [habbolab.github.io/openclient](https://habbolab.github.io/openclient) | the easiest; nothing to download, always the newest version |
 | From your computer | download openclient.zip from the [latest release](https://github.com/habbolab/openclient/releases/latest), unzip it and double-click index.html | works from the folder, and stays on the version you downloaded until you download a new one |
 | On your own website | put the unzipped folder on any web server, or [build it yourself](#build-it) | any static hosting works; nothing runs on the server |
 
 Then, whichever way you picked:
 
-1. Log in on the Habbo site, open the hotel and copy your login ticket. A ticket works once and only for a few
-   minutes, so copy a fresh one each time.
-2. Paste it on the start page and press Play. openclient finds your hotel from the ticket.
+1. Log in on the Habbo site, open the hotel and copy your login ticket.
+2. Paste it on the start page. openclient finds your hotel from the ticket.
+3. Press Play. You can leave Version as it is.
+
+A ticket is a one-time code that logs you in, and looks like `hhus.1a2b3c4d-....v4`. It works once and only for a few
+minutes, so copy a fresh one each time. Never give it to anyone: whoever has it can log in as you.
 
 ## What you get
 
@@ -39,12 +44,15 @@ Then, whichever way you picked:
   Open it with Ctrl+Shift+P, or type :packets in a room.
 - **Any Habbo version.** When Habbo releases a new version, openclient can usually connect to it without an update.
   See [Versions](#versions).
+- **Readable code.** Every class, function and variable has a name, and every Habbo release is one commit, so you can
+  see what Habbo changed.
 
 ## Extensions
 
 ![Extensions from the store: Catalog watch, Outfits and Packet triggers](docs/images/extensions.png)
 
-In the game, open the settings menu at the top right, pick openclient and then Store to browse what is available.
+In the game, open the settings menu at the top right, pick openclient and then Store. Choose an extension and press
+Install.
 You can also add an extension that is not in the store, from a link (a GitHub repository or an extension.json
 address) or from a file (a zip, or the extension's files).
 
@@ -52,7 +60,9 @@ An extension can do anything the client can, with the account you are logged in 
 reviewed have had their code read; for anything else the client asks you to confirm, so only install what you
 trust.
 
-Writing one takes a few lines:
+### Write your own
+
+It takes a few lines of JavaScript:
 
 ```js
 const ext = oc.extension();
@@ -69,11 +79,12 @@ window with the real client and gives you the XML, a script that opens it with `
 
 ## Versions
 
-Habbo changes its packet ids with every release. Version, next to Play, picks which release to talk:
+The game and the hotel talk in numbered messages, packets, and Habbo changes those numbers with every release. Version,
+next to Play, picks which release to talk:
 
 | Choice | What it does |
 |---|---|
-| Public | the release your hotel runs now; the right choice almost always |
+| Public | the release your hotel runs now; already picked, and the right choice almost always |
 | Beta | the release the sandbox hotel runs |
 | The numbers after it | every older release with a protocol file in the [gamedata copy](https://github.com/habbolab/gamedata) or in src/protocols |
 
@@ -82,18 +93,25 @@ Windows that Habbo adds in a new release need a new build of openclient.
 
 ## Questions
 
-**My ticket does not work.** Tickets work once and expire after a few minutes. Copy a new one and paste it right
-away. If the start page says it did not work in any hotel, the ticket is used or expired.
-
-**It says the gamedata could not load.** A hotel only gives its gamedata to its own pages, so openclient reads a copy
-from [habbolab/gamedata](https://github.com/habbolab/gamedata). Check that the gamedata address under Settings on
-the start page is empty or points to a working copy.
+**My ticket does not work.** Tickets work once and expire after a few minutes. Copy a new one and paste it right away.
 
 **I opened it from my disk and see a warning.** Pages opened from disk share their storage, so another file you open
 in the same browser could change your extensions. Use the online version, or serve the folder from any web server.
 
-**Is it allowed?** openclient connects like the official client and uses your own account. What you do with
-extensions is up to you; tools that automate play can break the Habbo Way.
+**Is it allowed?** openclient connects like the official client and uses your own account, but it is not made by Habbo.
+Tools that automate play can break the Habbo Way.
+
+## Where to go next
+
+| I want to | Go to |
+|---|---|
+| find more extensions | the [extension store](https://github.com/habbolab/extensions) |
+| write an extension | [Writing extensions](docs/extensions.md) |
+| draw a window in Habbo's own style | [openGlaze](https://habbolab.github.io/openglaze/) |
+| see and send packets | the packet window: Ctrl+Shift+P, or :packets in a room |
+| build openclient or change the client | [For developers](#for-developers) |
+| know how Habbo's code was made readable | [unbobba](https://github.com/habbolab/unbobba) |
+| report a problem or share an idea | [Issues](https://github.com/habbolab/openclient/issues) |
 
 ## For developers
 
@@ -147,11 +165,11 @@ page and the built-in windows, which are extensions themselves.
 | [src/assets](src/assets) | the client's images, layouts and texts, one file per entry |
 | [extensions](extensions) | the built-in extensions: [start page](extensions/start), [openclient window](extensions/settings), [packets](extensions/packets) |
 | [docs](docs), [types](types) | the extension guide, and types for the API and every message |
-| [tools](tools), [test](test) | the build, the screenshot check and the tests |
+| [tools](tools), [test](test) | the build tools and the tests |
 
 ### New Habbo releases
 
-unbobba checks for a new release every ten minutes. When there is one, habbolab[bot] opens a pull request here with
+unbobba looks for new releases through the day. When there is one, habbolab[bot] opens a pull request here with
 the new code merged in, under the names it already had. What is new gets its names in that same pull request, so every
 Habbo release is one commit that shows exactly what Habbo changed.
 
@@ -173,23 +191,6 @@ Files in src/protocols ship with the build and show up in the Version list too.
 
 Every push to main is checked, built and published by GitHub Actions: the build goes live on GitHub Pages and
 openclient.zip is attached to the [latest release](https://github.com/habbolab/openclient/releases/latest).
-
-### Screenshots
-
-The check opens the build in Chrome, takes a picture of the start page and every built-in window, and compares them
-with the pictures in test/screens. The step fails when more than 1.5% of a picture changed; until the pictures in
-test/screens come from a CI run it does not fail the check, and the release does not run it. Pictures are taken with a
-fixed release name, clock, time zone, Habbo versions and an empty store. When a window changes on purpose, update the
-pictures and commit them with the change:
-
-```sh
-npm run build
-node tools/screens.mjs --update
-```
-
-This writes the start page, extensions, updates, settings and packets pictures to test/screens, and leaves them as
-they were when any picture fails. The store is left out. Every check run also keeps its pictures as the screens artifact; if pictures taken on
-your computer differ from the ones CI takes, copy those five from a good run instead.
 
 ### Contributing
 
