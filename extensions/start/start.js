@@ -442,6 +442,17 @@
     });
     return;
   }
+  const launch = globalThis.openclientLaunch;
+  if (launch?.session) {
+    oc.onMessage("AuthenticationOK", () => launch.report?.("in"));
+    oc.onMessage("DisconnectReason", () => launch.report?.("out"));
+    oc.ready(async () => {
+      await useVersion(launch.hotel, launch.version);
+      const { gamedataUrl } = sessionFor(launch.hotel, "");
+      globalThis.__GAME_SESSION__ = { ...(gamedataUrl ? { gamedataUrl } : {}), ...launch.session };
+    });
+    return;
+  }
   const choices = () => JSON.stringify([saved().source, saved().version, saved().host]);
   const play = (given, booted) => {
     const hotels = given.hotel ? [given.hotel] : preferred();

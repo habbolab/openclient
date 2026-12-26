@@ -154,3 +154,29 @@ test('the page does nothing else when loaded without the client', () => {
   vm.runInNewContext(readFileSync(new URL('../extensions/start/start.js', import.meta.url), 'utf8'), context);
   assert.deepEqual(Object.keys(context), ['startPage']);
 });
+
+test('a program that brings a session goes in without the start page, and hears how it goes', async () => {
+  const [heard, reports] = [{}, []];
+  let used = null;
+  const context = {
+    URL, URLSearchParams, AbortSignal, console, setTimeout,
+    location: { search: '' },
+    localStorage: { getItem: () => null },
+    fetch: async (address) => ({ ok: true, json: async () => (String(address).endsWith('versions.json') ? { hotels: { nl: '147', sandbox: '148' }, protocols: ['147', '148'] } : { from: String(address) }) }),
+    openclientLaunch: { hotel: 'sandbox', version: 'beta', session: { server: 'hhs1', ticket: TICKET, websocketUrl: 'wss://game-s1.habbo.com:30001/websocket' }, report: (state) => reports.push(state) },
+    oc: {
+      base: () => '',
+      release: { config: { habbo: '147_a', gamedata: 'https://copy.test/{hotel}' }, script: 'https://client.test/launcher.js' },
+      ready: (action) => (context.ready = action()),
+      onMessage: (name, action) => (heard[name] = action),
+      useProtocol: (protocol, name) => (used = name),
+    },
+  };
+  vm.runInNewContext(readFileSync(new URL('../extensions/start/start.js', import.meta.url), 'utf8'), context);
+  await context.ready;
+  assert.equal(used, 'protocols/148.json');
+  assert.deepEqual(plain(context.__GAME_SESSION__), { gamedataUrl: 'https://copy.test/sandbox', server: 'hhs1', ticket: TICKET, websocketUrl: 'wss://game-s1.habbo.com:30001/websocket' });
+  heard.AuthenticationOK();
+  heard.DisconnectReason();
+  assert.deepEqual(reports, ['in', 'out']);
+});

@@ -393,6 +393,11 @@ an iframe of its own and draws windows with it. `hotel` picks the hotel (`com`, 
 nothing. Only the built-in extensions and temporary ones run there; the player's own extensions stay installed but do
 not start, and the start page's settings are not changed. The windows show the hotel's texts, in its language.
 
+A program that shows openclient and has logged in itself sets `openclientLaunch` before the page's scripts run, and
+the game goes straight in: `session` is what the client connects with (`server`, `ticket`, `websocketUrl`,
+`websiteUrl`, and `gamedataUrl` when it is not the usual copy), `hotel` and `version` pick the protocol as the start
+page does (`auto`, `beta` or a number), and `report` is called with `in` and `out` as the login succeeds and ends.
+
 ## Compared with traditional scripting
 
 Traditional packet scripting runs outside the game: a proxy between the client and the server sees bytes, and an
