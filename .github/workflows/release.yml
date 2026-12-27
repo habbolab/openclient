@@ -68,16 +68,22 @@ jobs:
   release:
     needs: [build, deploy]
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
+      - id: bot
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3
+        with:
+          client-id: ${{ vars.BOT_CLIENT_ID }}
+          private-key: ${{ secrets.BOT_KEY }}
+          permission-contents: write
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          token: ${{ steps.bot.outputs.token }}
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: openclient
       - name: Latest release
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
           NAME: ${{ needs.build.outputs.name }}
         run: |
           gh release view latest >/dev/null 2>&1 || gh release create latest --title "$NAME" --notes "Download openclient.zip, unzip it and open index.html."
