@@ -354,11 +354,16 @@
     drawnAs.set(target, key);
     return false;
   };
+  const listed = new WeakMap();
   const fillGrid = (name, items, pickedId, dim, pick) => {
     const target = find(name);
     if (!target) return;
     const flagged = (item) => Boolean(state.updates[item.id]) && name === "ext_grid";
     if (unchanged(target, JSON.stringify(items.map((item) => [item.id, iconKey(item, 50), item.id === pickedId, dim(item), flagged(item)])))) return;
+    // The same list drawn again, as after a click, stays where you scrolled it.
+    const ids = items.map((item) => item.id).join();
+    const scroll = listed.get(target) === ids ? target.scrollV : 0;
+    listed.set(target, ids);
     target.destroyGridItems();
     for (const item of items) {
       const element = cell(item, item.id === pickedId, dim(item), flagged(item));
@@ -366,6 +371,7 @@
       element.procedure = (event) => event.type === oc.class("WindowMouseEvent").DOWN && choose();
       target.addGridItem(element);
     }
+    target.scrollV = scroll;
   };
 
   const renderPreview = (prefix, item, status) => {
