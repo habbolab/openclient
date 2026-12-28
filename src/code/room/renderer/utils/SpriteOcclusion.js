@@ -15,6 +15,9 @@ var SpriteOcclusion = class {
   _occludedFlags = new Uint8Array(0);
   _occludedCount = 0;
   _isApplied = false;
+  get applied() {
+    return this._isApplied;
+  }
   get trackedSprites() {
     return this._trackedSprites.length ? this._trackedSprites : null;
   }

@@ -15,6 +15,10 @@ var ScrollListPreset = class ScrollListPreset extends WiredUIPreset {
   }
   setupPreset(elements, scrollParams, center = false) {
     this._container = this._presetManager.createLayout("vertical_scroll_list_view");
+    let palette = IlluminaWiredStyle.palette(this._presetWiredStyle.name);
+    if (palette) {
+      this._container.findChildByTag("_SCROLLBAR").style = palette.style;
+    }
     this._center = center;
     this._scrollParams = scrollParams;
     this._container.spacing = this._presetWiredStyle.genericVerticalSpacing;

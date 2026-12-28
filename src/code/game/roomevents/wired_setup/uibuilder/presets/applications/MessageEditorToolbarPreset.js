@@ -83,10 +83,10 @@ var MessageEditorToolbarPreset = class MessageEditorToolbarPreset extends WiredU
     this.counter.text = `${length | 0}/${maxLength | 0}`;
   }
   set colorIndicator(color) {
-    this.colorLabel.textColor = color >>> 0;
+    this.colorLabel.color = (4278190080 | color) >>> 0;
   }
   get colorIndicator() {
-    return this.colorLabel.textColor;
+    return this.colorLabel.color & 16777215;
   }
   get colorButtonWindow() {
     return this.colorButton;
@@ -181,7 +181,7 @@ var MessageEditorToolbarPreset = class MessageEditorToolbarPreset extends WiredU
     return this._container.findChildByName("underline_label");
   }
   get colorLabel() {
-    return this._container.findChildByName("color_label");
+    return this._container.findChildByName("color_indicator");
   }
   get counter() {
     return this._container.findChildByName("counter");

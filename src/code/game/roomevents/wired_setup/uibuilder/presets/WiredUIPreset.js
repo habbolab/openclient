@@ -146,8 +146,15 @@ var WiredUIPreset = class WiredUIPreset {
     }
   }
   resolveAssetFullName(assetName) {
-    let fullName = `wired_styles_${this._presetWiredStyle.name}_${assetName}`;
-    return this._roomEvents.windowManager.assets.getAssetByName(fullName) != null ? fullName : `wired_${assetName}`;
+    let palette = IlluminaWiredStyle.palette(this._presetWiredStyle.name);
+    let fullName =
+      (palette?.prefix ?? "wired_styles_" + this._presetWiredStyle.name.replace(" ", "_") + "_") + assetName;
+    if (this._roomEvents.windowManager.assets.getAssetByName(fullName) != null) return fullName;
+    if (palette) {
+      let fallbackName = (palette.dark ? "wired_styles_dark_illumina_" : "wired_styles_illumina_") + assetName;
+      if (this._roomEvents.windowManager.assets.getAssetByName(fallbackName)) return fallbackName;
+    }
+    return `wired_${assetName}`;
   }
   dispose() {
     this._disposing = true;

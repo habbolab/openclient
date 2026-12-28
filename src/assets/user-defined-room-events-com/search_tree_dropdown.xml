@@ -14,38 +14,43 @@
               <children>
                 <itemlist_vertical x="0" y="0" width="198" height="96" params="4327568" style="3" name="main_cont">
                   <children>
-                    <itemlist_horizontal x="1" y="0" width="196" height="20" params="4194448" style="3" name="button_list">
+                    <container x="1" y="0" width="196" height="20" params="4194448" style="3" name="tab_bar">
                       <children>
-                        <region x="0" y="1" width="30" height="20" params="17" style="3" name="button_template" treshold="0">
+                        <border x="4" y="1" width="188" height="18" params="144" style="3" name="tab_background" visible="false"/>
+                        <itemlist_horizontal x="0" y="0" width="196" height="20" params="4194448" style="3" name="button_list">
                           <children>
-                            <border x="0" y="0" width="30" height="20" params="12585104" style="3" name="button_border" color="0x0fafafa">
+                            <region x="0" y="1" width="30" height="20" params="17" style="3" name="button_template" treshold="0">
                               <children>
-                                <static_bitmap x="0" y="0" width="30" height="18" params="12585104" style="3" name="button_img">
-                                  <variables>
-                                    <var key="asset_uri" value="" type="String"/>
-                                    <var key="pivot_point" value="center" type="String"/>
-                                    <var key="stretched_x" value="false" type="Boolean"/>
-                                    <var key="stretched_y" value="false" type="Boolean"/>
-                                  </variables>
-                                </static_bitmap>
+                                <border x="0" y="0" width="30" height="20" params="12585104" style="3" name="button_border" color="0x0fafafa">
+                                  <children>
+                                    <static_bitmap x="0" y="0" width="30" height="18" params="12585104" style="3" name="button_img">
+                                      <variables>
+                                        <var key="asset_uri" value="" type="String"/>
+                                        <var key="pivot_point" value="center" type="String"/>
+                                        <var key="stretched_x" value="false" type="Boolean"/>
+                                        <var key="stretched_y" value="false" type="Boolean"/>
+                                      </variables>
+                                    </static_bitmap>
+                                  </children>
+                                </border>
+                                <container x="0" y="18" width="30" height="2" params="12584080" style="3" name="button_shadow" color="0xffffdddddd" background="true"/>
                               </children>
-                            </border>
-                            <container x="0" y="18" width="30" height="2" params="12584080" style="3" name="button_shadow" color="0xffffdddddd" background="true"/>
+                              <variables>
+                                <var key="tool_tip_delay" value="200" type="uint"/>
+                              </variables>
+                            </region>
                           </children>
                           <variables>
-                            <var key="tool_tip_delay" value="200" type="uint"/>
                           </variables>
-                        </region>
+                        </itemlist_horizontal>
                       </children>
-                      <variables>
-                      </variables>
-                    </itemlist_horizontal>
+                    </container>
                     <container x="0" y="20" width="196" height="20" params="4194448" style="3">
                       <children>
                         <container x="0" y="0" width="196" height="20" params="4194448" style="3" name="search_wrapper_expanded"/>
                         <region x="181" y="5" width="9" height="9" params="4194369" style="3" name="cancel_search" treshold="0">
                           <children>
-                            <static_bitmap x="0" y="0" width="9" height="9" params="16" style="3">
+                            <static_bitmap x="0" y="0" width="9" height="9" params="16" style="3" name="cancel_search_icon">
                               <variables>
                                 <var key="asset_uri" value="var_picker_cancel_search" type="String"/>
                                 <var key="stretched_x" value="false" type="Boolean"/>
@@ -66,7 +71,7 @@
                       <children>
                         <container x="0" y="0" width="195" height="52" params="4194448" style="3" name="empty_container" visible="false">
                           <children>
-                            <text x="0" y="19" width="195" height="13" params="4194448" style="3" caption="%24%7Bwiredfurni.variable_picker.empty%7D" blend="0.5">
+                            <text x="0" y="19" width="195" height="13" params="4194448" style="3" name="empty_label" caption="%24%7Bwiredfurni.variable_picker.empty%7D" blend="0.5">
                               <variables>
                                 <var key="antialias_type" value="advanced" type="String"/>
                                 <var key="auto_size" value="center" type="String"/>

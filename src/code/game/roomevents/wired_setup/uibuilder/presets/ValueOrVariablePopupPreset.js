@@ -50,6 +50,10 @@ var ValueOrVariablePopupPreset = class ValueOrVariablePopupPreset extends WiredU
     let presetWiredStyle = this._presetWiredStyle;
     this._externalPopupContent = presetManager.createLayout("vertical_list_view");
     this._externalPopupContent.spacing = presetWiredStyle.genericVerticalSpacing;
+    if (IlluminaWiredStyle.palette(presetWiredStyle.name)) {
+      this._externalPopupContent.background = true;
+      this._externalPopupContent.color = (4278190080 | presetWiredStyle.backgroundColor) >>> 0;
+    }
     if (referenceOnTargetSupported) {
       this._referenceVariableOnTargetGroup = presetManager.createCheckboxGroup(
         [new CheckboxOptionParam("${wiredfurni.params.variables.reference_value.same_holder}")],

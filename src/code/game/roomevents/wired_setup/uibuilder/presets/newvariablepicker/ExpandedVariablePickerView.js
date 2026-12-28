@@ -8,6 +8,11 @@ var ExpandedVariablePickerView = class {
     this._configs = new TabButtonConfigs(this._picker);
     this._tabButtons = [];
     this.expandedWindow.width = this._picker.window.width;
+    if (this.palette) {
+      let tabBackground = this.expandedWindow.findChildByName("tab_background");
+      tabBackground.color = this.palette.inactive;
+      tabBackground.visible = true;
+    }
     let tabWidth = (this.expandedWindow.width - 3) / this._configs.tabButtons.length;
     let remainder = tabWidth % this._configs.tabButtons.length;
     for (let tabConfig of this._configs.tabButtons) {
@@ -33,6 +38,9 @@ var ExpandedVariablePickerView = class {
   _disposed = false;
   get disposed() {
     return this._disposed;
+  }
+  get palette() {
+    return this._picker.palette;
   }
   get roomEvents() {
     return this._picker.roomEvents;

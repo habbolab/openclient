@@ -1,4 +1,4 @@
-var CheckUserNameResultMessageEvent = class extends CoreMessageEvent {
+var CheckUserNameResultMessageEvent = class CheckUserNameResultMessageEvent extends CoreMessageEvent {
   static {
     __name(this, "CheckUserNameResultMessageEvent");
   }
@@ -9,8 +9,11 @@ var CheckUserNameResultMessageEvent = class extends CoreMessageEvent {
   static ERROR_NAME_NOT_VALID = 4;
   static ERROR_NAME_IN_USE = 5;
   static ERROR_NAME_CHANGE_NOT_ALLOWED = 6;
-  constructor(callback) {
-    super(callback, CheckUserNameResultMessageParser);
+  constructor(callback, forNameChange = false) {
+    super((message) => {
+      if (message instanceof CheckUserNameResultMessageEvent && message.getParser()?.forNameChange === forNameChange)
+        return callback(message);
+    }, CheckUserNameResultMessageParser);
   }
   getParser() {
     return this._parser;

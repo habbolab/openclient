@@ -1,5 +1,6 @@
-var MIN_BATCH_RUN_LENGTH = 32;
+var LARGE_SCENE_SPRITE_COUNT = 2048;
 var PANNING_MARGIN = 32;
+var MIN_BATCH_RUN_LENGTH = 32;
 var MAX_PANNING_MARGIN = 64;
 var RoomSpriteCanvas = class RoomSpriteCanvas {
   constructor(container, canvasId, width, height, scale) {
@@ -259,8 +260,10 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
     if (this._bitmapDataCache.memUsage > this._bitmapDataCache.memLimit) {
       this._bitmapDataCache.compress();
     }
+    let hadBatchedContainer = this._batchedContainer != null;
     this._batchedContainer?.clearBitmapRuns();
     this._batchedContainer = null;
+    let isScaledUp = this.display.scaleX > this.displayScale && this.displayScale >= 0.5;
     let hasZoomProxyChanged = this.updateZoomProxy();
     if (hasZoomProxyChanged) {
       forceRender = true;
@@ -273,8 +276,8 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
       !forceRender &&
       !hasResized &&
       this.canUseRenderGroup() &&
-      Math.abs(this.display.x - this._screenOffsetX) <= PANNING_MARGIN &&
-      Math.abs(this.display.y - this._screenOffsetY) <= PANNING_MARGIN
+      Math.abs(this.display.x - this._screenOffsetX) <= MIN_BATCH_RUN_LENGTH &&
+      Math.abs(this.display.y - this._screenOffsetY) <= MIN_BATCH_RUN_LENGTH
     ) {
       let panningVisibleArea = this._panningVisibleArea;
       if (
@@ -285,11 +288,13 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
         let proportionalMargin = Math.floor(Math.min(this._canvasWidth, this._canvasHeight) / 8);
         let margin =
           this.displayScale === 0.5
-            ? Math.max(PANNING_MARGIN, Math.min(MAX_PANNING_MARGIN, proportionalMargin))
-            : PANNING_MARGIN;
+            ? Math.max(MIN_BATCH_RUN_LENGTH, Math.min(MAX_PANNING_MARGIN, proportionalMargin))
+            : MIN_BATCH_RUN_LENGTH;
         this._panningVisibleArea = { x: this._screenOffsetX, y: this._screenOffsetY, margin };
       }
     } else this._panningVisibleArea = null;
+    let isPanningRender =
+      !forceRender && !hasResized && (this._panningVisibleArea != null || (wasPanning && !hasScrolled));
     if (hasScrolled || hasResized || wasPanning) {
       this.display.x = this._screenOffsetX;
       this.display.y = this._screenOffsetY;
@@ -330,7 +335,7 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
         ) {
           isSceneOrdered = pixiContainer.applySortOrder(this.scene, keptIndices);
         }
-        hasBulkRemoval = isSceneOrdered && this._hasRemovedObjects && length - activeCount >= MIN_BATCH_RUN_LENGTH;
+        hasBulkRemoval = isSceneOrdered && this._hasRemovedObjects && length - activeCount >= PANNING_MARGIN;
       }
     }
     this._hasRemovedObjects = false;
@@ -343,9 +348,34 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
       !needsSceneAlignment &&
       !hasScrolled &&
       activeCount === this.activeSpriteCount;
-    let canBatchRuns =
-      activeCount >= 2048 &&
-      (hasManyMovedSprites || hasBulkRemoval) &&
+    let canTrackStableScene =
+      activeCount >= 4096 &&
+      activeCount === this.activeSpriteCount &&
+      !hasSurplusSprites &&
+      this._spriteSorter?.lastMoveCount === 0 &&
+      (this.displayScale === 1 || this.displayScale === 0.5) &&
+      this.canUseRenderGroup() &&
+      this._highlightedObjectId == null &&
+      this._previousHighlightedObjectId == null &&
+      !RoomEnterEffect.isVisualizationOn() &&
+      this.display.getPixiContainer().renderGroup != null;
+    let isOcclusionPanning = isPanningRender && canTrackStableScene && this._spriteOcclusion?.applied === true;
+    let endsOcclusionPanning =
+      !isOcclusionPanning && !wasPanning && this._panningVisibleArea != null && this._spriteOcclusion?.applied === true;
+    let hasAddedSprites =
+      isScaledUp &&
+      this.activeSpriteCount > 0 &&
+      (activeCount - this.activeSpriteCount >= LARGE_SCENE_SPRITE_COUNT || hadBatchedContainer);
+    let canBatchRenderGroup =
+      (hasAddedSprites || endsOcclusionPanning) &&
+      this.canUseRenderGroup() &&
+      !this._sortableSprites.some(
+        ({ sprite: entrySprite }) =>
+          entrySprite?.asset != null && entrySprite.nativeTexture == null && entrySprite.blendMode === BlendMode.ADD,
+      );
+    let canSkipVisibilityChecks =
+      activeCount >= LARGE_SCENE_SPRITE_COUNT &&
+      (hasManyMovedSprites || hasBulkRemoval || canBatchRenderGroup) &&
       !this._zoomProxyActive &&
       !this._noSpriteVisibilityChecking &&
       this._spriteRoomColor === 16777215 &&
@@ -355,25 +385,12 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
       !RoomEnterEffect.isVisualizationOn() &&
       this.display.getPixiContainer().renderGroup != null &&
       getApplicationRenderer()?.name !== "canvas";
-    let canTrackOcclusion =
-      activeCount >= 4096 &&
-      activeCount === this.activeSpriteCount &&
-      !hasSurplusSprites &&
-      !forceRender &&
-      !hasScrolled &&
-      !canBatchRuns &&
-      this._spriteSorter?.lastMoveCount === 0 &&
-      (this.displayScale === 1 || this.displayScale === 0.5) &&
-      this.canUseRenderGroup() &&
-      this._highlightedObjectId == null &&
-      this._previousHighlightedObjectId == null &&
-      !RoomEnterEffect.isVisualizationOn() &&
-      this.display.getPixiContainer().renderGroup != null;
-    if (!canTrackOcclusion) {
+    let canTrackOcclusion = canTrackStableScene && !forceRender && !hasScrolled && !canSkipVisibilityChecks;
+    if (!canTrackOcclusion && !isOcclusionPanning) {
       this._spriteOcclusion?.clear();
     }
     let trackedSprites = this._spriteOcclusion?.trackedSprites;
-    let batchChildren = canBatchRuns ? this.scene.getDisplayChildren() : null;
+    let displayChildren = canSkipVisibilityChecks || trackedSprites ? this.scene.getDisplayChildren() : null;
     let runEnd = 0;
     let hasBlendedSprites = false;
     for (let i = 0; i < activeCount; i++) {
@@ -381,20 +398,25 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
       let trackedSprite = trackedSprites?.[i];
       if (trackedSprite) {
         let sprite = sortableSprite.sprite;
-        if (sprite && trackedSprite.isUpToDate(sprite.instanceId, sprite.updateId, sortableSprite.x, sortableSprite.y))
+        if (
+          sprite &&
+          displayChildren?.[i] === trackedSprite &&
+          trackedSprite.isUpToDate(sprite.instanceId, sprite.updateId, sortableSprite.x, sortableSprite.y)
+        )
           continue;
         this._spriteOcclusion.clear();
       }
       if (
-        batchChildren != null &&
+        canSkipVisibilityChecks &&
+        displayChildren != null &&
         i >= runEnd &&
-        ((runEnd = this.findBatchRunEnd(i, activeCount)), runEnd - i >= MIN_BATCH_RUN_LENGTH)
+        ((runEnd = this.findBatchRunEnd(i, activeCount)), runEnd - i >= PANNING_MARGIN)
       ) {
-        this.batchSpriteRun(batchChildren, i, runEnd);
+        this.batchSpriteRun(displayChildren, i, runEnd);
         i = runEnd - 1;
         continue;
       }
-      this.updateSprite(i, sortableSprite, needsSceneAlignment || canBatchRuns);
+      this.updateSprite(i, sortableSprite, needsSceneAlignment || canSkipVisibilityChecks);
       if (
         sortableSprite.isOnScreen &&
         sortableSprite.sprite != null &&
@@ -403,13 +425,23 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
         hasBlendedSprites = true;
       }
     }
+    if (
+      hasAddedSprites &&
+      hadBatchedContainer &&
+      this.displayScale === 0.5 &&
+      this._batchedContainer &&
+      displayChildren
+    )
+      for (let i = 0; i < activeCount; i++) displayChildren[i].applyDeferredState();
     this._previousHighlightedObjectId = this._highlightedObjectId;
     this.cleanSprites(activeCount);
     if (hasBlendedSprites !== this._hasBlendedSprites) {
       this._hasBlendedSprites = hasBlendedSprites;
-      this.updateZoomProxy();
+      if (this.updateZoomProxy()) {
+        this._spriteOcclusion?.clear();
+      }
     }
-    if (canTrackOcclusion) {
+    if (canTrackOcclusion && !this._zoomProxyActive) {
       this._spriteOcclusion ??= new SpriteOcclusion(this.scene.getPixiContainer());
       this._spriteOcclusion.update(
         this._sortableSprites,
@@ -1066,7 +1098,12 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
       : x < this._canvasWidth && x + width >= 0 && y < this._canvasHeight && y + height >= 0;
   }
   calculateUpdateInterval(timestamp) {
-    if (this._roomSpriteCanvasRenderTimestamp <= 0) return;
+    let host = RendererSettings.host;
+    if (
+      this._roomSpriteCanvasRenderTimestamp <= 0 ||
+      (host != null && (host.visibleSince === null || this._roomSpriteCanvasRenderTimestamp < host.visibleSince))
+    )
+      return;
     let interval = timestamp - this._roomSpriteCanvasRenderTimestamp;
     if (
       !(interval <= 0) &&
@@ -1099,7 +1136,6 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
             ? `ping: ${this._pingMs}ms
 `
             : "";
-        let host = RendererSettings.host;
         fpsText += `render fps: ${host == null ? "unavailable" : host.renderFps.toFixed(1)}`;
         fpsText += `
 room update fps: ${updateFps}
@@ -1243,10 +1279,12 @@ halted ${this._haltedInterval}ms`;
     for (let i = start; i < end; i++) {
       let sortableSprite = this._sortableSprites[i];
       let sprite = sortableSprite.sprite;
-      let displaySprite = displayChildren[i];
+      let needsNewSprite = i >= this._spriteCount && this._spritePool.length === 0;
+      let displaySprite = needsNewSprite ? this.acquireSprite() : displayChildren[i];
       if (
-        !displaySprite.nativeTexture?.source ||
-        (displaySprite._deferredAlpha < 0 && !this.isPlainTextureSprite(displaySprite))
+        !needsNewSprite &&
+        (!displaySprite?.nativeTexture?.source ||
+          (displaySprite._deferredAlpha < 0 && !this.isPlainTextureSprite(displaySprite)))
       ) {
         this.updateSprite(i, sortableSprite, true);
         displaySprite = displayChildren[i];
@@ -1257,6 +1295,12 @@ halted ${this._haltedInterval}ms`;
           displaySprite.offsetRefX = sprite.offsetX;
           displaySprite.offsetRefY = sprite.offsetY;
         }
+      }
+      if (needsNewSprite) {
+        this.scene.addChild(displaySprite);
+        this._spriteCount++;
+        this.activeSpriteCount++;
+        this._zoomProxyDirty = true;
       }
       displaySprite._deferredX = sortableSprite.x;
       displaySprite._deferredY = sortableSprite.y;

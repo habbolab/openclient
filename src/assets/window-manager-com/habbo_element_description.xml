@@ -269,6 +269,144 @@
     <window type="closebutton"			intent="minimize" style="102"	    renderer="skin"	asset="illumina_light_skin_button_frame_minimize_xml"			    layout="illumina_light_button_frame_minimize"		treshold="0" background="true" />
     <window type="closebutton"			intent="close" style="103"	    renderer="skin"	asset="illumina_purple_skin_button_frame_close_xml"			layout="illumina_purple_button_frame_close"		treshold="0" background="true" />
 
+    <!-- WIRED dark Illumina -->
+    <window type="frame" intent="wired" 	style="202" renderer="skin" asset="illumina_dark_wired_skin_frame_xml" window_layout="illumina_dark_wired_frame_wired_xml" layout="illumina_dark_wired_frame" />
+    <window type="border" intent="sunk"         style="202" renderer="skin" asset="illumina_dark_wired_skin_border_sunk_xml"         layout="illumina_dark_wired_border_sunk"/>
+    <window type="dropmenu" intent="wired" style="200" renderer="skin" asset="illumina_dark_wired_skin_dropmenu_xml" window_layout="illumina_dark_wired_dropmenu_xml" layout="illumina_dark_wired_dropmenu_frame"/>
+    <window type="dropmenu_item" intent="wired" style="200" renderer="skin" asset="illumina_dark_wired_skin_dropmenu_xml" window_layout="illumina_dark_wired_dropmenu_item_xml" layout="illumina_dark_wired_dropmenu_item"/>
+    <window type="scrollable_itemlist_vertical" intent="wired" style="200" renderer="null" window_layout="illumina_dark_wired_scrollable_itemlist_vertical_xml"/>
+    <window type="border" intent="input"        style="205" renderer="skin" asset="illumina_dark_wired_skin_border_input_xml"        layout="illumina_dark_wired_border_input"/>
+    <window type="button" intent="plain"        style="202" renderer="skin" asset="illumina_dark_wired_skin_button_plain_xml" window_layout="illumina_dark_wired_button_plain_xml" layout="illumina_dark_wired_button_plain"/>
+    <window type="container_button" intent="plain"        style="202" renderer="skin" asset="illumina_dark_wired_skin_button_plain_xml" layout="illumina_dark_wired_button_plain"/>
+    <window type="container_button" intent="multi-left"   style="204" renderer="skin" asset="illumina_dark_wired_skin_button_multi_left_xml" layout="illumina_dark_wired_button_multi_left"/>
+    <window type="container_button" intent="multi-right"  style="205" renderer="skin" asset="illumina_dark_wired_skin_button_multi_right_xml" layout="illumina_dark_wired_button_multi_right"/>
+    <window type="container_button" intent="multi-middle"  style="206" renderer="skin" asset="illumina_dark_wired_skin_button_multi_middle_xml" layout="illumina_dark_wired_button_multi_middle"/>
+    <window type="checkbox" intent="basic"  style="201" renderer="skin"	asset="illumina_dark_wired_skin_checkbox_basic_xml" window_layout="illumina_light_checkbox_basic_xml" layout="button_checkbox" treshold="0" height_min="21" height_max="21" />
+    <window type="radiobutton" intent="default" style="200" renderer="skin"	asset="illumina_dark_wired_skin_radio_button_xml" window_layout="illumina_light_radio_button_xml" layout="button_radio" treshold="0" height_min="16" height_max="16" />
+    <window type="closebutton"			intent="close" style="200"	    renderer="skin"	asset="illumina_dark_wired_skin_button_frame_close_xml"			layout="illumina_dark_wired_button_frame_close"		treshold="0" background="true" />
+    <window type="closebutton"			intent="menu" style="201"	    renderer="skin"	asset="illumina_dark_wired_skin_button_frame_menu_xml"			    layout="illumina_dark_wired_button_frame_menu"		treshold="0" background="true" />
+
+    <!-- WIRED Illumina palettes -->
+    <!-- Midnight -->
+    <window type="frame" intent="wired" 	style="212" renderer="skin" asset="illumina_midnight_wired_skin_frame_xml" window_layout="illumina_midnight_wired_frame_wired_xml" layout="illumina_midnight_wired_frame" />
+    <window type="border" intent="sunk"         style="212" renderer="skin" asset="illumina_midnight_wired_skin_border_sunk_xml"         layout="illumina_midnight_wired_border_sunk"/>
+    <window type="dropmenu" intent="wired" style="210" renderer="skin" asset="illumina_midnight_wired_skin_dropmenu_xml" window_layout="illumina_midnight_wired_dropmenu_xml" layout="illumina_midnight_wired_dropmenu_frame"/>
+    <window type="dropmenu_item" intent="wired" style="210" renderer="skin" asset="illumina_midnight_wired_skin_dropmenu_xml" window_layout="illumina_midnight_wired_dropmenu_item_xml" layout="illumina_midnight_wired_dropmenu_item"/>
+    <window type="scrollable_itemlist_vertical" intent="wired" style="210" renderer="null" window_layout="illumina_midnight_wired_scrollable_itemlist_vertical_xml"/>
+    <window type="border" intent="input"        style="215" renderer="skin" asset="illumina_midnight_wired_skin_border_input_xml"        layout="illumina_midnight_wired_border_input"/>
+    <window type="button" intent="plain"        style="212" renderer="skin" asset="illumina_midnight_wired_skin_button_plain_xml" window_layout="illumina_midnight_wired_button_plain_xml" layout="illumina_midnight_wired_button_plain"/>
+    <window type="container_button" intent="plain"        style="212" renderer="skin" asset="illumina_midnight_wired_skin_button_plain_xml" layout="illumina_midnight_wired_button_plain"/>
+    <window type="container_button" intent="multi-left"   style="214" renderer="skin" asset="illumina_midnight_wired_skin_button_multi_left_xml" layout="illumina_midnight_wired_button_multi_left"/>
+    <window type="container_button" intent="multi-right"  style="215" renderer="skin" asset="illumina_midnight_wired_skin_button_multi_right_xml" layout="illumina_midnight_wired_button_multi_right"/>
+    <window type="container_button" intent="multi-middle"  style="216" renderer="skin" asset="illumina_midnight_wired_skin_button_multi_middle_xml" layout="illumina_midnight_wired_button_multi_middle"/>
+    <window type="checkbox" intent="basic"  style="211" renderer="skin"	asset="illumina_midnight_wired_skin_checkbox_basic_xml" window_layout="illumina_light_checkbox_basic_xml" layout="button_checkbox" treshold="0" height_min="21" height_max="21" />
+    <window type="radiobutton" intent="default" style="210" renderer="skin"	asset="illumina_midnight_wired_skin_radio_button_xml" window_layout="illumina_light_radio_button_xml" layout="button_radio" treshold="0" height_min="16" height_max="16" />
+    <window type="closebutton"			intent="close" style="210"	    renderer="skin"	asset="illumina_midnight_wired_skin_button_frame_close_xml"			layout="illumina_midnight_wired_button_frame_close"		treshold="0" background="true" />
+    <window type="closebutton"			intent="menu" style="211"	    renderer="skin"	asset="illumina_midnight_wired_skin_button_frame_menu_xml"			    layout="illumina_midnight_wired_button_frame_menu"		treshold="0" background="true" />
+    <window type="scrollbar_vertical"                 intent="default" 	style="210" 	renderer="skin" asset="illumina_midnight_wired_skin_scrollbar_xml" window_layout="illumina_dark_scrollbar_vertical_xml" layout="illumina_midnight_wired_scrollbar_vertical" />
+    <window type="scrollbar_slider_track_vertical"	  intent="default" 	style="210" 	renderer="skin" asset="illumina_midnight_wired_skin_scrollbar_xml" layout="illumina_midnight_wired_scrollbar_track_vertical" />
+    <window type="scrollbar_slider_bar_vertical"	  intent="default" 	style="210" 	renderer="skin" asset="illumina_midnight_wired_skin_scrollbar_xml" layout="illumina_midnight_wired_scrollbar_lift_vertical"	/>
+
+    <!-- Twilight -->
+    <window type="frame" intent="wired" 	style="222" renderer="skin" asset="illumina_twilight_wired_skin_frame_xml" window_layout="illumina_twilight_wired_frame_wired_xml" layout="illumina_twilight_wired_frame" />
+    <window type="border" intent="sunk"         style="222" renderer="skin" asset="illumina_twilight_wired_skin_border_sunk_xml"         layout="illumina_twilight_wired_border_sunk"/>
+    <window type="dropmenu" intent="wired" style="220" renderer="skin" asset="illumina_twilight_wired_skin_dropmenu_xml" window_layout="illumina_twilight_wired_dropmenu_xml" layout="illumina_twilight_wired_dropmenu_frame"/>
+    <window type="dropmenu_item" intent="wired" style="220" renderer="skin" asset="illumina_twilight_wired_skin_dropmenu_xml" window_layout="illumina_twilight_wired_dropmenu_item_xml" layout="illumina_twilight_wired_dropmenu_item"/>
+    <window type="scrollable_itemlist_vertical" intent="wired" style="220" renderer="null" window_layout="illumina_twilight_wired_scrollable_itemlist_vertical_xml"/>
+    <window type="border" intent="input"        style="225" renderer="skin" asset="illumina_twilight_wired_skin_border_input_xml"        layout="illumina_twilight_wired_border_input"/>
+    <window type="button" intent="plain"        style="222" renderer="skin" asset="illumina_twilight_wired_skin_button_plain_xml" window_layout="illumina_twilight_wired_button_plain_xml" layout="illumina_twilight_wired_button_plain"/>
+    <window type="container_button" intent="plain"        style="222" renderer="skin" asset="illumina_twilight_wired_skin_button_plain_xml" layout="illumina_twilight_wired_button_plain"/>
+    <window type="container_button" intent="multi-left"   style="224" renderer="skin" asset="illumina_twilight_wired_skin_button_multi_left_xml" layout="illumina_twilight_wired_button_multi_left"/>
+    <window type="container_button" intent="multi-right"  style="225" renderer="skin" asset="illumina_twilight_wired_skin_button_multi_right_xml" layout="illumina_twilight_wired_button_multi_right"/>
+    <window type="container_button" intent="multi-middle"  style="226" renderer="skin" asset="illumina_twilight_wired_skin_button_multi_middle_xml" layout="illumina_twilight_wired_button_multi_middle"/>
+    <window type="checkbox" intent="basic"  style="221" renderer="skin"	asset="illumina_twilight_wired_skin_checkbox_basic_xml" window_layout="illumina_light_checkbox_basic_xml" layout="button_checkbox" treshold="0" height_min="21" height_max="21" />
+    <window type="radiobutton" intent="default" style="220" renderer="skin"	asset="illumina_twilight_wired_skin_radio_button_xml" window_layout="illumina_light_radio_button_xml" layout="button_radio" treshold="0" height_min="16" height_max="16" />
+    <window type="closebutton"			intent="close" style="220"	    renderer="skin"	asset="illumina_twilight_wired_skin_button_frame_close_xml"			layout="illumina_twilight_wired_button_frame_close"		treshold="0" background="true" />
+    <window type="closebutton"			intent="menu" style="221"	    renderer="skin"	asset="illumina_twilight_wired_skin_button_frame_menu_xml"			    layout="illumina_twilight_wired_button_frame_menu"		treshold="0" background="true" />
+    <window type="scrollbar_vertical"                 intent="default" 	style="220" 	renderer="skin" asset="illumina_twilight_wired_skin_scrollbar_xml" window_layout="illumina_dark_scrollbar_vertical_xml" layout="illumina_twilight_wired_scrollbar_vertical" />
+    <window type="scrollbar_slider_track_vertical"	  intent="default" 	style="220" 	renderer="skin" asset="illumina_twilight_wired_skin_scrollbar_xml" layout="illumina_twilight_wired_scrollbar_track_vertical" />
+    <window type="scrollbar_slider_bar_vertical"	  intent="default" 	style="220" 	renderer="skin" asset="illumina_twilight_wired_skin_scrollbar_xml" layout="illumina_twilight_wired_scrollbar_lift_vertical"	/>
+
+    <!-- Forest -->
+    <window type="frame" intent="wired" 	style="232" renderer="skin" asset="illumina_forest_wired_skin_frame_xml" window_layout="illumina_forest_wired_frame_wired_xml" layout="illumina_forest_wired_frame" />
+    <window type="border" intent="sunk"         style="232" renderer="skin" asset="illumina_forest_wired_skin_border_sunk_xml"         layout="illumina_forest_wired_border_sunk"/>
+    <window type="dropmenu" intent="wired" style="230" renderer="skin" asset="illumina_forest_wired_skin_dropmenu_xml" window_layout="illumina_forest_wired_dropmenu_xml" layout="illumina_forest_wired_dropmenu_frame"/>
+    <window type="dropmenu_item" intent="wired" style="230" renderer="skin" asset="illumina_forest_wired_skin_dropmenu_xml" window_layout="illumina_forest_wired_dropmenu_item_xml" layout="illumina_forest_wired_dropmenu_item"/>
+    <window type="scrollable_itemlist_vertical" intent="wired" style="230" renderer="null" window_layout="illumina_forest_wired_scrollable_itemlist_vertical_xml"/>
+    <window type="border" intent="input"        style="235" renderer="skin" asset="illumina_forest_wired_skin_border_input_xml"        layout="illumina_forest_wired_border_input"/>
+    <window type="button" intent="plain"        style="232" renderer="skin" asset="illumina_forest_wired_skin_button_plain_xml" window_layout="illumina_forest_wired_button_plain_xml" layout="illumina_forest_wired_button_plain"/>
+    <window type="container_button" intent="plain"        style="232" renderer="skin" asset="illumina_forest_wired_skin_button_plain_xml" layout="illumina_forest_wired_button_plain"/>
+    <window type="container_button" intent="multi-left"   style="234" renderer="skin" asset="illumina_forest_wired_skin_button_multi_left_xml" layout="illumina_forest_wired_button_multi_left"/>
+    <window type="container_button" intent="multi-right"  style="235" renderer="skin" asset="illumina_forest_wired_skin_button_multi_right_xml" layout="illumina_forest_wired_button_multi_right"/>
+    <window type="container_button" intent="multi-middle"  style="236" renderer="skin" asset="illumina_forest_wired_skin_button_multi_middle_xml" layout="illumina_forest_wired_button_multi_middle"/>
+    <window type="checkbox" intent="basic"  style="231" renderer="skin"	asset="illumina_forest_wired_skin_checkbox_basic_xml" window_layout="illumina_light_checkbox_basic_xml" layout="button_checkbox" treshold="0" height_min="21" height_max="21" />
+    <window type="radiobutton" intent="default" style="230" renderer="skin"	asset="illumina_forest_wired_skin_radio_button_xml" window_layout="illumina_light_radio_button_xml" layout="button_radio" treshold="0" height_min="16" height_max="16" />
+    <window type="closebutton"			intent="close" style="230"	    renderer="skin"	asset="illumina_forest_wired_skin_button_frame_close_xml"			layout="illumina_forest_wired_button_frame_close"		treshold="0" background="true" />
+    <window type="closebutton"			intent="menu" style="231"	    renderer="skin"	asset="illumina_forest_wired_skin_button_frame_menu_xml"			    layout="illumina_forest_wired_button_frame_menu"		treshold="0" background="true" />
+    <window type="scrollbar_vertical"                 intent="default" 	style="230" 	renderer="skin" asset="illumina_forest_wired_skin_scrollbar_xml" window_layout="illumina_dark_scrollbar_vertical_xml" layout="illumina_forest_wired_scrollbar_vertical" />
+    <window type="scrollbar_slider_track_vertical"	  intent="default" 	style="230" 	renderer="skin" asset="illumina_forest_wired_skin_scrollbar_xml" layout="illumina_forest_wired_scrollbar_track_vertical" />
+    <window type="scrollbar_slider_bar_vertical"	  intent="default" 	style="230" 	renderer="skin" asset="illumina_forest_wired_skin_scrollbar_xml" layout="illumina_forest_wired_scrollbar_lift_vertical"	/>
+
+    <!-- Rose -->
+    <window type="frame" intent="wired" 	style="242" renderer="skin" asset="illumina_rose_wired_skin_frame_xml" window_layout="illumina_rose_wired_frame_wired_xml" layout="illumina_rose_wired_frame" />
+    <window type="border" intent="sunk"         style="242" renderer="skin" asset="illumina_rose_wired_skin_border_sunk_xml"         layout="illumina_rose_wired_border_sunk"/>
+    <window type="dropmenu" intent="wired" style="240" renderer="skin" asset="illumina_rose_wired_skin_dropmenu_xml" window_layout="illumina_rose_wired_dropmenu_xml" layout="illumina_rose_wired_dropmenu_frame"/>
+    <window type="dropmenu_item" intent="wired" style="240" renderer="skin" asset="illumina_rose_wired_skin_dropmenu_xml" window_layout="illumina_rose_wired_dropmenu_item_xml" layout="illumina_rose_wired_dropmenu_item"/>
+    <window type="scrollable_itemlist_vertical" intent="wired" style="240" renderer="null" window_layout="illumina_rose_wired_scrollable_itemlist_vertical_xml"/>
+    <window type="border" intent="input"        style="245" renderer="skin" asset="illumina_rose_wired_skin_border_input_xml"        layout="illumina_rose_wired_border_input"/>
+    <window type="button" intent="plain"        style="242" renderer="skin" asset="illumina_rose_wired_skin_button_plain_xml" window_layout="illumina_rose_wired_button_plain_xml" layout="illumina_rose_wired_button_plain"/>
+    <window type="container_button" intent="plain"        style="242" renderer="skin" asset="illumina_rose_wired_skin_button_plain_xml" layout="illumina_rose_wired_button_plain"/>
+    <window type="container_button" intent="multi-left"   style="244" renderer="skin" asset="illumina_rose_wired_skin_button_multi_left_xml" layout="illumina_rose_wired_button_multi_left"/>
+    <window type="container_button" intent="multi-right"  style="245" renderer="skin" asset="illumina_rose_wired_skin_button_multi_right_xml" layout="illumina_rose_wired_button_multi_right"/>
+    <window type="container_button" intent="multi-middle"  style="246" renderer="skin" asset="illumina_rose_wired_skin_button_multi_middle_xml" layout="illumina_rose_wired_button_multi_middle"/>
+    <window type="checkbox" intent="basic"  style="241" renderer="skin"	asset="illumina_rose_wired_skin_checkbox_basic_xml" window_layout="illumina_light_checkbox_basic_xml" layout="button_checkbox" treshold="0" height_min="21" height_max="21" />
+    <window type="radiobutton" intent="default" style="240" renderer="skin"	asset="illumina_rose_wired_skin_radio_button_xml" window_layout="illumina_light_radio_button_xml" layout="button_radio" treshold="0" height_min="16" height_max="16" />
+    <window type="closebutton"			intent="close" style="240"	    renderer="skin"	asset="illumina_rose_wired_skin_button_frame_close_xml"			layout="illumina_rose_wired_button_frame_close"		treshold="0" background="true" />
+    <window type="closebutton"			intent="menu" style="241"	    renderer="skin"	asset="illumina_rose_wired_skin_button_frame_menu_xml"			    layout="illumina_rose_wired_button_frame_menu"		treshold="0" background="true" />
+    <window type="scrollbar_vertical"                 intent="default" 	style="240" 	renderer="skin" asset="illumina_rose_wired_skin_scrollbar_xml" window_layout="illumina_dark_scrollbar_vertical_xml" layout="illumina_rose_wired_scrollbar_vertical" />
+    <window type="scrollbar_slider_track_vertical"	  intent="default" 	style="240" 	renderer="skin" asset="illumina_rose_wired_skin_scrollbar_xml" layout="illumina_rose_wired_scrollbar_track_vertical" />
+    <window type="scrollbar_slider_bar_vertical"	  intent="default" 	style="240" 	renderer="skin" asset="illumina_rose_wired_skin_scrollbar_xml" layout="illumina_rose_wired_scrollbar_lift_vertical"	/>
+
+    <!-- Frost -->
+    <window type="frame" intent="wired" 	style="182" renderer="skin" asset="illumina_frost_wired_skin_frame_xml" window_layout="illumina_frost_wired_frame_wired_xml" layout="illumina_frost_wired_frame" />
+    <window type="border" intent="sunk"         style="182" renderer="skin" asset="illumina_frost_wired_skin_border_sunk_xml"         layout="illumina_frost_wired_border_sunk"/>
+    <window type="dropmenu" intent="wired" style="180" renderer="skin" asset="illumina_frost_wired_skin_dropmenu_xml" window_layout="illumina_frost_wired_dropmenu_xml" layout="illumina_frost_wired_dropmenu_frame"/>
+    <window type="dropmenu_item" intent="wired" style="180" renderer="skin" asset="illumina_frost_wired_skin_dropmenu_xml" window_layout="illumina_frost_wired_dropmenu_item_xml" layout="illumina_frost_wired_dropmenu_item"/>
+    <window type="scrollable_itemlist_vertical" intent="wired" style="180" renderer="null" window_layout="illumina_frost_wired_scrollable_itemlist_vertical_xml"/>
+    <window type="border" intent="input"        style="185" renderer="skin" asset="illumina_frost_wired_skin_border_input_xml"        layout="illumina_frost_wired_border_input"/>
+    <window type="button" intent="plain"        style="182" renderer="skin" asset="illumina_frost_wired_skin_button_plain_xml" window_layout="illumina_frost_wired_button_plain_xml" layout="illumina_frost_wired_button_plain"/>
+    <window type="container_button" intent="plain"        style="182" renderer="skin" asset="illumina_frost_wired_skin_button_plain_xml" layout="illumina_frost_wired_button_plain"/>
+    <window type="container_button" intent="multi-left"   style="184" renderer="skin" asset="illumina_frost_wired_skin_button_multi_left_xml" layout="illumina_frost_wired_button_multi_left"/>
+    <window type="container_button" intent="multi-right"  style="185" renderer="skin" asset="illumina_frost_wired_skin_button_multi_right_xml" layout="illumina_frost_wired_button_multi_right"/>
+    <window type="container_button" intent="multi-middle"  style="186" renderer="skin" asset="illumina_frost_wired_skin_button_multi_middle_xml" layout="illumina_frost_wired_button_multi_middle"/>
+    <window type="checkbox" intent="basic"  style="181" renderer="skin"	asset="illumina_frost_wired_skin_checkbox_basic_xml" window_layout="illumina_light_checkbox_basic_xml" layout="button_checkbox" treshold="0" height_min="21" height_max="21" />
+    <window type="radiobutton" intent="default" style="180" renderer="skin"	asset="illumina_frost_wired_skin_radio_button_xml" window_layout="illumina_light_radio_button_xml" layout="button_radio" treshold="0" height_min="16" height_max="16" />
+    <window type="closebutton"			intent="close" style="180"	    renderer="skin"	asset="illumina_frost_wired_skin_button_frame_close_xml"			layout="illumina_frost_wired_button_frame_close"		treshold="0" background="true" />
+    <window type="closebutton"			intent="menu" style="181"	    renderer="skin"	asset="illumina_frost_wired_skin_button_frame_menu_xml"			    layout="illumina_frost_wired_button_frame_menu"		treshold="0" background="true" />
+    <window type="scrollbar_vertical"                 intent="default" 	style="180" 	renderer="skin" asset="illumina_frost_wired_skin_scrollbar_xml" window_layout="illumina_dark_scrollbar_vertical_xml" layout="illumina_frost_wired_scrollbar_vertical" />
+    <window type="scrollbar_slider_track_vertical"	  intent="default" 	style="180" 	renderer="skin" asset="illumina_frost_wired_skin_scrollbar_xml" layout="illumina_frost_wired_scrollbar_track_vertical" />
+    <window type="scrollbar_slider_bar_vertical"	  intent="default" 	style="180" 	renderer="skin" asset="illumina_frost_wired_skin_scrollbar_xml" layout="illumina_frost_wired_scrollbar_lift_vertical"	/>
+
+    <!-- Crimson -->
+    <window type="frame" intent="wired" 	style="192" renderer="skin" asset="illumina_crimson_wired_skin_frame_xml" window_layout="illumina_crimson_wired_frame_wired_xml" layout="illumina_crimson_wired_frame" />
+    <window type="border" intent="sunk"         style="192" renderer="skin" asset="illumina_crimson_wired_skin_border_sunk_xml"         layout="illumina_crimson_wired_border_sunk"/>
+    <window type="dropmenu" intent="wired" style="190" renderer="skin" asset="illumina_crimson_wired_skin_dropmenu_xml" window_layout="illumina_crimson_wired_dropmenu_xml" layout="illumina_crimson_wired_dropmenu_frame"/>
+    <window type="dropmenu_item" intent="wired" style="190" renderer="skin" asset="illumina_crimson_wired_skin_dropmenu_xml" window_layout="illumina_crimson_wired_dropmenu_item_xml" layout="illumina_crimson_wired_dropmenu_item"/>
+    <window type="scrollable_itemlist_vertical" intent="wired" style="190" renderer="null" window_layout="illumina_crimson_wired_scrollable_itemlist_vertical_xml"/>
+    <window type="border" intent="input"        style="195" renderer="skin" asset="illumina_crimson_wired_skin_border_input_xml"        layout="illumina_crimson_wired_border_input"/>
+    <window type="button" intent="plain"        style="192" renderer="skin" asset="illumina_crimson_wired_skin_button_plain_xml" window_layout="illumina_crimson_wired_button_plain_xml" layout="illumina_crimson_wired_button_plain"/>
+    <window type="container_button" intent="plain"        style="192" renderer="skin" asset="illumina_crimson_wired_skin_button_plain_xml" layout="illumina_crimson_wired_button_plain"/>
+    <window type="container_button" intent="multi-left"   style="194" renderer="skin" asset="illumina_crimson_wired_skin_button_multi_left_xml" layout="illumina_crimson_wired_button_multi_left"/>
+    <window type="container_button" intent="multi-right"  style="195" renderer="skin" asset="illumina_crimson_wired_skin_button_multi_right_xml" layout="illumina_crimson_wired_button_multi_right"/>
+    <window type="container_button" intent="multi-middle"  style="196" renderer="skin" asset="illumina_crimson_wired_skin_button_multi_middle_xml" layout="illumina_crimson_wired_button_multi_middle"/>
+    <window type="checkbox" intent="basic"  style="191" renderer="skin"	asset="illumina_crimson_wired_skin_checkbox_basic_xml" window_layout="illumina_light_checkbox_basic_xml" layout="button_checkbox" treshold="0" height_min="21" height_max="21" />
+    <window type="radiobutton" intent="default" style="190" renderer="skin"	asset="illumina_crimson_wired_skin_radio_button_xml" window_layout="illumina_light_radio_button_xml" layout="button_radio" treshold="0" height_min="16" height_max="16" />
+    <window type="closebutton"			intent="close" style="190"	    renderer="skin"	asset="illumina_crimson_wired_skin_button_frame_close_xml"			layout="illumina_crimson_wired_button_frame_close"		treshold="0" background="true" />
+    <window type="closebutton"			intent="menu" style="191"	    renderer="skin"	asset="illumina_crimson_wired_skin_button_frame_menu_xml"			    layout="illumina_crimson_wired_button_frame_menu"		treshold="0" background="true" />
+    <window type="scrollbar_vertical"                 intent="default" 	style="190" 	renderer="skin" asset="illumina_crimson_wired_skin_scrollbar_xml" window_layout="illumina_dark_scrollbar_vertical_xml" layout="illumina_crimson_wired_scrollbar_vertical" />
+    <window type="scrollbar_slider_track_vertical"	  intent="default" 	style="190" 	renderer="skin" asset="illumina_crimson_wired_skin_scrollbar_xml" layout="illumina_crimson_wired_scrollbar_track_vertical" />
+    <window type="scrollbar_slider_bar_vertical"	  intent="default" 	style="190" 	renderer="skin" asset="illumina_crimson_wired_skin_scrollbar_xml" layout="illumina_crimson_wired_scrollbar_lift_vertical"	/>
+
     <!-- Illumina dark -->
 	<window type="frame"    intent="default" style="200" renderer="skin" asset="illumina_dark_skin_frame_xml"	    window_layout="illumina_dark_frame_xml" layout="illumina_dark_frame"/>
 	<window type="border"   intent="default" style="200" renderer="skin" asset="illumina_dark_skin_border_xml"      	layout="illumina_dark_border"/>

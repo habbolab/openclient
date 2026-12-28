@@ -20,6 +20,11 @@ var HierarchicalDropdownRow = class HierarchicalDropdownRow {
     row._option = option;
     row._index = index;
     row._selected = selected;
+    let palette = column.palette;
+    let nodeLabel = template.findChildByName("node_label");
+    row.labelTextField.textColor = palette?.ink ?? nodeLabel.textColor;
+    row.labelTextField.etchingColor = palette ? 0 : nodeLabel.etchingColor;
+    row.arrow.color = palette ? (4278190080 | palette.arrow) >>> 0 : 4286019447;
     row.labelTextField.text = option.label;
     row.arrow.visible = option.isBranch;
     row.window.interactiveCursorDisabled = !option.isBranch && option.value == null;
@@ -37,6 +42,17 @@ var HierarchicalDropdownRow = class HierarchicalDropdownRow {
     this.updateColor();
   }
   updateColor() {
+    let palette = this._column?.palette;
+    if (palette) {
+      this.window.color = this._hovered
+        ? palette.over
+        : this._selected
+          ? palette.choice
+          : this._index % 2 === 0
+            ? palette.stripe
+            : palette.alternate;
+      return;
+    }
     this.window.color = this._hovered
       ? 4292927712
       : this._selected

@@ -14,7 +14,9 @@
                         <var key="stretched_y" value="false" type="Boolean"/>
                     </variables>
                 </static_bitmap>
-                <border x="0" y="0" width="284" height="138" params="2192" style="3" name="banner_darkening" color="0x00" blend="0.1"/>
+                <background x="3" y="0" width="42" height="1" params="144" style="3" name="banner_darkening_top" color="0x1b000000" background="true"/>
+                <background x="1" y="1" width="46" height="2" params="144" style="3" name="banner_darkening_corner" color="0x1b000000" background="true"/>
+                <background x="0" y="3" width="48" height="157" params="144" style="3" name="banner_darkening" color="0x1b000000" background="true"/>
                 <static_bitmap x="-192" y="-19" width="240" height="160" params="80" style="3" name="banner_right" blend="0.12">
                     <variables>
                         <var key="asset_uri" value="illumina_wired_bg_right" type="String"/>

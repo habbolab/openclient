@@ -5,12 +5,16 @@ var HierarchicalDropdownPreset = class extends WiredUIPreset {
   _dropdown;
   _value = "";
   setupPreset(onChange = null) {
-    this._dropdown = new HierarchicalDropdown(this._roomEvents.windowManager, (option) => {
-      if (option.value != null) {
-        this._value = option.value;
-        onChange?.();
-      }
-    });
+    this._dropdown = new HierarchicalDropdown(
+      this._roomEvents.windowManager,
+      (option) => {
+        if (option.value != null) {
+          this._value = option.value;
+          onChange?.();
+        }
+      },
+      IlluminaWiredStyle.palette(this._presetWiredStyle.name),
+    );
   }
   setOptions(options) {
     this._dropdown.setOptions(options);

@@ -2,8 +2,13 @@ var VariableNodeListView = class VariableNodeListView {
   constructor(picker, nodes, width, isTopLevel = false) {
     this._picker = picker;
     this._window = this._picker.expandedView.overviewTemplate.clone();
+    let palette = this._picker.palette;
     if (!isTopLevel) {
-      this._window.style = 12;
+      this._window.style = palette ? palette.style + 5 : 12;
+    }
+    if (palette) {
+      this._window.color = palette.field;
+      this.nodesList.findChildByTag("_SCROLLBAR").style = palette.style;
     }
     this._window.width = width;
     if (nodes != null && nodes.length > 0) {

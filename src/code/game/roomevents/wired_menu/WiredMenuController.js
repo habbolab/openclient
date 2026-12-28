@@ -15,7 +15,7 @@ var WiredMenuController = class WiredMenuController extends Component {
   _wiredInspectButton = false;
   _playTestMode = false;
   _wiredWhisperDisabled = false;
-  _uiStyle = "volter";
+  _uiStyle = "";
   _previewerDisposed = false;
   constructor(roomEvents, context, flags = 0, assetLibraryCollection = null) {
     super(context, flags, assetLibraryCollection);
@@ -136,11 +136,10 @@ var WiredMenuController = class WiredMenuController extends Component {
     return this._uiStyle;
   }
   set uiStyle(uiStyle) {
+    uiStyle = UserDefinedRoomEventsCtrl.sanitizeStyleKey(uiStyle);
     if (uiStyle !== this._uiStyle) {
       this._uiStyle = uiStyle;
-      if (this.getBoolean("wired.ui_picker_enabled")) {
-        this._roomEvents.wiredCtrl.setPreferredWiredStyleByName(this._uiStyle === "" ? "volter" : this._uiStyle);
-      }
+      this._roomEvents.wiredCtrl.setPreferredWiredStyleByName(uiStyle);
     }
   }
   get playTestMode() {
@@ -269,7 +268,7 @@ var WiredMenuController = class WiredMenuController extends Component {
         this.wiredInspectButton,
         this.playTestMode,
         this.wiredWhisperDisabled,
-        this.uiStyle,
+        this._uiStyle,
       ),
     );
   }

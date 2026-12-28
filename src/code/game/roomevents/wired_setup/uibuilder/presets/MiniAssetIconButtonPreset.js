@@ -6,6 +6,8 @@ var MiniAssetIconButtonPreset = class MiniAssetIconButtonPreset extends WiredUIP
   static BLUE_ASSETS = ["furni_picks_2"];
   static COLOR_BLUE_CLICKED = 4409728;
   static COLOR_YELLOW_CLICKED = 6975025;
+  static COLOR_BLUE_CLICKED_DARK = 6319040;
+  static COLOR_YELLOW_CLICKED_DARK = 10265657;
   _container;
   _selected = false;
   _hovered = false;
@@ -48,10 +50,15 @@ var MiniAssetIconButtonPreset = class MiniAssetIconButtonPreset extends WiredUIP
     }
   }
   get selectedColor() {
+    let dark = IlluminaWiredStyle.palette(this._presetWiredStyle.name)?.dark;
     return MiniAssetIconButtonPreset.YELLOW_ASSETS.indexOf(this._assetName) !== -1
-      ? MiniAssetIconButtonPreset.COLOR_YELLOW_CLICKED
+      ? dark
+        ? MiniAssetIconButtonPreset.COLOR_YELLOW_CLICKED_DARK
+        : MiniAssetIconButtonPreset.COLOR_YELLOW_CLICKED
       : MiniAssetIconButtonPreset.BLUE_ASSETS.indexOf(this._assetName) !== -1
-        ? MiniAssetIconButtonPreset.COLOR_BLUE_CLICKED
+        ? dark
+          ? MiniAssetIconButtonPreset.COLOR_BLUE_CLICKED_DARK
+          : MiniAssetIconButtonPreset.COLOR_BLUE_CLICKED
         : 16777215;
   }
   updateUI() {}

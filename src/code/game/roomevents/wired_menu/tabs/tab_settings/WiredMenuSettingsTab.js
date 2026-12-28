@@ -46,13 +46,18 @@ var WiredMenuSettingsTab = class extends WiredMenuDefaultTab {
     this.saveReloadButton.addEventListener(WindowMouseEvent.CLICK, this.onClickReload);
     this.rollbackButton.addEventListener(WindowMouseEvent.CLICK, this.onClickRollback);
     this.timezoneDropdown.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onSelectTimezone);
-    this.wiredStyleBorder.visible = wiredMenuController.getBoolean("wired.ui_picker_enabled");
   }
   permissionsUpdated() {
     this.updateButtonsUI();
   }
   isDataReady() {
     return this._modifyPermissionMask !== -1 && this._readPermissionMask !== -1 && this._timezone != null;
+  }
+  startViewing() {
+    super.startViewing();
+    if (!this.isLoading) {
+      this.updateUiStyleUI();
+    }
   }
   initializeInterface() {
     this.updatePermissionsUI();
@@ -160,18 +165,31 @@ var WiredMenuSettingsTab = class extends WiredMenuDefaultTab {
   }
   updateUiStyleUI() {
     this._ignoringUiStyleEvents = true;
+    let localization = this.localization.getLocalization(
+      "wiredmenu.settings.preferences.wired_style.midnight",
+      "Midnight",
+    );
+    let defaultStyleName = UserDefinedRoomEventsCtrl.isHolidaySeason
+      ? this.localization.getLocalization("wiredmenu.settings.preferences.wired_style.holidays", "Holidays")
+      : localization;
     let styleNames = [
       this.localization.getLocalizationWithParams(
         "wiredmenu.settings.preferences.wired_style.default",
-        "",
+        "Default (" + defaultStyleName + ")",
         "name",
-        RoomEventsUtil.snakeToTitle("default"),
+        defaultStyleName,
       ),
+      this.localization.getLocalization("wiredmenu.settings.preferences.wired_style.light", "Light"),
+      this.localization.getLocalization("wiredmenu.settings.preferences.wired_style.dark", "Dark"),
+      localization,
+      this.localization.getLocalization("wiredmenu.settings.preferences.wired_style.twilight", "Twilight"),
+      this.localization.getLocalization("wiredmenu.settings.preferences.wired_style.forest", "Forest"),
+      this.localization.getLocalization("wiredmenu.settings.preferences.wired_style.rose", "Rose"),
+      this.localization.getLocalization("wiredmenu.settings.preferences.wired_style.frost", "Frost"),
+      this.localization.getLocalization("wiredmenu.settings.preferences.wired_style.crimson", "Crimson"),
     ];
-    let styleIds = ["volter", "volter_blue", "volter_green", "volter_yellow", "illumina", "ubuntu"];
-    for (let styleId of styleIds) styleNames.push(RoomEventsUtil.snakeToTitle(styleId));
     this.uiStyleDropdown.populate(styleNames);
-    this.pickedWiredStyleName = this.controller.uiStyle;
+    this.uiStyleDropdown.selection = UserDefinedRoomEventsCtrl.STYLE_KEYS.indexOf(this.controller.uiStyle);
     this._ignoringUiStyleEvents = false;
   }
   updatePermissionsUI() {
@@ -211,27 +229,17 @@ var WiredMenuSettingsTab = class extends WiredMenuDefaultTab {
       this.controller.wiredInspectButton = this.wiredInspectButton.isSelected;
       this.controller.setPlayTestMode(this.playtestCheckbox.isSelected, true);
       this.controller.wiredWhisperDisabled = this.allNotificationsCheckbox.isSelected;
-      this.controller.uiStyle = this.pickedWiredStyleName;
+      if (event.window === this.uiStyleDropdown) {
+        let styleKey = UserDefinedRoomEventsCtrl.STYLE_KEYS[this.uiStyleDropdown.selection];
+        if (styleKey !== void 0) {
+          this.controller.uiStyle = styleKey;
+        } else {
+          this.updateUiStyleUI();
+        }
+      }
       this.controller.sendPreferences();
     }
   }, "onPreferencesChanged");
-  set pickedWiredStyleName(styleName) {
-    this._ignoringUiStyleEvents = true;
-    if (styleName === "") {
-      this.uiStyleDropdown.selection = 0;
-      return;
-    }
-    let index = ["volter", "volter_blue", "volter_green", "volter_yellow", "illumina", "ubuntu"].indexOf(styleName) + 1;
-    this.uiStyleDropdown.selection = index;
-    this._ignoringUiStyleEvents = false;
-  }
-  get pickedWiredStyleName() {
-    return this.uiStyleDropdown.selection <= 0
-      ? ""
-      : (["volter", "volter_blue", "volter_green", "volter_yellow", "illumina", "ubuntu"][
-          this.uiStyleDropdown.selection - 1
-        ] ?? "");
-  }
   get modifySettingsContainer() {
     return this.container.findChildByName("modify_settings_container");
   }
@@ -264,9 +272,6 @@ var WiredMenuSettingsTab = class extends WiredMenuDefaultTab {
   }
   get uiStyleDropdown() {
     return this.container.findChildByName("wired_style_picker");
-  }
-  get wiredStyleBorder() {
-    return this.container.findChildByName("wired_style_border");
   }
   get saveReloadButton() {
     return this.container.findChildByName("reload_room_btn");

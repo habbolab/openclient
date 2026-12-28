@@ -3,6 +3,9 @@ var HierarchicalDropdownColumn = class {
     this._dropdown = dropdown;
     this.depth = depth;
     this.window = template.clone();
+    if (dropdown.palette) {
+      this.nodes.findChildByTag("_SCROLLBAR").style = dropdown.palette.style;
+    }
     this.nodes.scrollableWindow.addEventListener(WindowEvent.WINDOW_EVENT_SCROLL, this.onScroll);
   }
   static {
@@ -13,6 +16,9 @@ var HierarchicalDropdownColumn = class {
   _path = [];
   _hovered = null;
   _disposed = false;
+  get palette() {
+    return this._dropdown.palette;
+  }
   show(options, path, rowTemplate, width, maxHeight, selectedValue) {
     this.clear();
     this._path = path;

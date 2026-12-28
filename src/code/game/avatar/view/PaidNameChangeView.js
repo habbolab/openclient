@@ -24,7 +24,7 @@ var PaidNameChangeView = class {
         if (event instanceof CheckUserNameResultMessageEvent) {
           this.onNameChangeCheckResult(event);
         }
-      }),
+      }, true),
       new PurchaseNameChangeResultMessageEvent((event) => {
         if (event instanceof PurchaseNameChangeResultMessageEvent && this._state.kind === "purchasing") {
           this.onPurchaseNameChangeResult(event);
@@ -485,7 +485,7 @@ var PaidNameChangeView = class {
         return;
       }
       this._state = { kind: "checking", name: enteredName };
-      if (this._communication.connection?.send(new CheckUserNameMessageComposer(enteredName))) {
+      if (this._communication.connection?.send(new CheckUserNameMessageComposer(enteredName, true))) {
         this._message = this.localize("help.tutorial.name.wait_while_checking", "Checking username\u2026");
       } else {
         this._state = { kind: "idle" };
@@ -501,16 +501,7 @@ var PaidNameChangeView = class {
     let parser = event.getParser();
     if (this._state.kind !== "checking" || this._state.name.toLowerCase() !== parser.name.toLowerCase()) return;
     let name = parser.name;
-    let reserved = this._reservations?.some((reservation) => reservation.reservedName === name);
-    let differsOnlyInCase =
-      name.toLowerCase() === this._manager.sessionData?.userName.toLowerCase() &&
-      name !== this._manager.sessionData?.userName;
-    let nameRejected =
-      parser.resultCode === CheckUserNameResultMessageEvent.ERROR_NAME_IN_USE ||
-      parser.resultCode === CheckUserNameResultMessageEvent.ERROR_NAME_NOT_VALID;
-    let accepted =
-      parser.resultCode === CheckUserNameResultMessageEvent.NAME_OK ||
-      (nameRejected && (reserved || differsOnlyInCase));
+    let accepted = parser.resultCode === CheckUserNameResultMessageEvent.NAME_OK;
     if (accepted && this._input != null) {
       this._input.text = name;
     }

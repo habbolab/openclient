@@ -3,9 +3,11 @@ var CheckUserNameMessageComposer = class {
     __name(this, "CheckUserNameMessageComposer");
   }
   _data;
-  constructor(userName) {
-    this._data = [];
-    this._data.push(userName);
+  constructor(userName, forNameChange = false) {
+    this._data = [userName];
+    if (forNameChange) {
+      this._data.push(true);
+    }
   }
   dispose() {
     this._data = null;

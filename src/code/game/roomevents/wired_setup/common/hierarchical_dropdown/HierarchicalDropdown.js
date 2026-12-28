@@ -1,10 +1,21 @@
 var HierarchicalDropdown = class HierarchicalDropdown {
-  constructor(windowManager, onSelect = null) {
+  constructor(windowManager, onSelect = null, palette) {
     this._onSelect = onSelect;
+    this.palette = palette;
     this.window = windowManager.buildFromXML(windowManager.assets.getAssetByName("hierarchical_dropdown_xml")?.content);
     this._popup = this.window.removeChild(this.window.findChildByName("popup"));
     this._columnTemplate = this._popup.removeChild(this._popup.findChildByName("column_template"));
     this._rowTemplate = this._popup.removeChild(this._popup.findChildByName("row_template"));
+    if (palette) {
+      let selectorBorder = this.window.findChildByName("selector_border");
+      selectorBorder.style = palette.style + 5;
+      selectorBorder.color = palette.field;
+      this.selectionLabel.textColor = palette.ink;
+      this.selectionLabel.etchingColor = 0;
+      this.window.findChildByName("down_arrow").color = (4278190080 | palette.arrow) >>> 0;
+      this._columnTemplate.style = palette.style + 5;
+      this._columnTemplate.color = palette.field;
+    }
     this.selector.addEventListener(WindowMouseEvent.CLICK, this.onSelectorClick);
   }
   static {

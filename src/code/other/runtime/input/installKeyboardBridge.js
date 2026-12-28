@@ -1,4 +1,6 @@
 function installKeyboardBridge(canvas, stage, isMac) {
+  let ownerDocument = canvas.ownerDocument;
+  let nativeInput = null;
   let isPasteShortcut = __name(
     (event) =>
       !event.altKey &&
@@ -15,9 +17,15 @@ function installKeyboardBridge(canvas, stage, isMac) {
     )
       return;
     let keyboardEvent = createKeyboardEvent(type, event, isMac);
+    let handledByNativeInput =
+      nativeInput != null &&
+      event.target === nativeInput &&
+      type === FlashKeyboardEvent.KEY_DOWN &&
+      (event.key === "Dead" || event.keyCode === 229 || keyboardEvent.charCode >= 32);
+    keyboardEvent.handledByNativeInput = handledByNativeInput;
     keyboardEvent.forwardedFromDom = true;
     stage.dispatchKeyboardEventWithCapture(keyboardEvent);
-    !(isPasteShortcut(event) && !keyboardEvent.isDefaultPrevented()) &&
+    !((handledByNativeInput || isPasteShortcut(event)) && !keyboardEvent.isDefaultPrevented()) &&
       ((altOnly && event.key === "Alt") || event.preventDefault());
   }, "forwardKey");
   canvas.addEventListener("keydown", (event) => {
@@ -25,11 +33,10 @@ function installKeyboardBridge(canvas, stage, isMac) {
     forwardKey(FlashKeyboardEvent.KEY_DOWN, event);
   });
   canvas.addEventListener("keyup", (event) => forwardKey(FlashKeyboardEvent.KEY_UP, event));
-  let ownerDocument = canvas.ownerDocument;
   let onPaste = __name((event) => {
     let focus = stage.focus;
     if (!(
-      ownerDocument.activeElement !== canvas ||
+      (ownerDocument.activeElement !== canvas && ownerDocument.activeElement !== nativeInput) ||
       event.defaultPrevented ||
       !(focus instanceof TextField) ||
       event.clipboardData == null
@@ -39,8 +46,12 @@ function installKeyboardBridge(canvas, stage, isMac) {
     }
   }, "onPaste");
   let listenForPaste = __name(() => ownerDocument.addEventListener("paste", onPaste), "listenForPaste");
+  let stopListeningForPaste = __name(
+    () => ownerDocument.removeEventListener("paste", onPaste),
+    "stopListeningForPaste",
+  );
   canvas.addEventListener("focus", listenForPaste);
-  canvas.addEventListener("blur", () => ownerDocument.removeEventListener("paste", onPaste));
+  canvas.addEventListener("blur", stopListeningForPaste);
   if (ownerDocument.activeElement === canvas) {
     listenForPaste();
   }
@@ -52,6 +63,80 @@ function installKeyboardBridge(canvas, stage, isMac) {
     }
     event.preventDefault();
   });
+  if (!isMac || navigator.maxTouchPoints > 0) return;
+  let focusEditor = __name(() => {
+    let focus = stage.focus;
+    if (
+      ownerDocument.activeElement !== canvas ||
+      !(focus instanceof TextField) ||
+      !focus.canEditSelection() ||
+      focus.stage !== stage
+    )
+      return;
+    let element = ownerDocument.createElement("input");
+    element.type = focus.displayAsPassword ? "password" : "text";
+    element.tabIndex = -1;
+    element.autocomplete = "off";
+    element.spellcheck = false;
+    element.setAttribute("autocorrect", "off");
+    element.setAttribute("aria-label", "Game text input");
+    Object.assign(element.style, { position: "fixed", top: "0", left: "0", opacity: "0", pointerEvents: "none" });
+    let composing = false;
+    let commit = __name((text) => {
+      element.value = "";
+      if (
+        text &&
+        nativeInput === element &&
+        stage.focus === focus &&
+        focus.stage === stage &&
+        focus.canEditSelection()
+      ) {
+        focus.insertText(text.normalize("NFC"));
+      }
+    }, "commit");
+    element.addEventListener("compositionstart", () => {
+      composing = true;
+    });
+    element.addEventListener("compositionend", (compositionEvent) => {
+      composing = false;
+      commit(compositionEvent.data);
+    });
+    element.addEventListener("input", (inputEvent) => {
+      if (!composing) {
+        if (inputEvent instanceof InputEvent && inputEvent.inputType === "insertFromComposition") {
+          element.value = "";
+        } else {
+          commit(element.value);
+        }
+      }
+    });
+    element.addEventListener("keydown", (keyEvent) => {
+      if (!composing && !keyEvent.isComposing) {
+        forwardKey(FlashKeyboardEvent.KEY_DOWN, keyEvent);
+      }
+    });
+    element.addEventListener("keyup", (keyEvent) => {
+      if (!composing && !keyEvent.isComposing) {
+        forwardKey(FlashKeyboardEvent.KEY_UP, keyEvent);
+      }
+    });
+    let restoreCanvas = __name(() => canvas.focus({ preventScroll: true }), "restoreCanvas");
+    focus.addEventListener(FlashFocusEvent.FOCUS_OUT, restoreCanvas);
+    element.addEventListener("focus", listenForPaste);
+    element.addEventListener("blur", () => {
+      focus.removeEventListener(FlashFocusEvent.FOCUS_OUT, restoreCanvas);
+      stopListeningForPaste();
+      nativeInput = null;
+      element.value = "";
+      element.remove();
+    });
+    nativeInput = element;
+    ownerDocument.body.appendChild(element);
+    element.focus({ preventScroll: true });
+  }, "focusEditor");
+  canvas.addEventListener("focus", () => queueMicrotask(focusEditor));
+  stage.addEventListener(FlashFocusEvent.FOCUS_IN, focusEditor);
+  focusEditor();
 }
 __name(installKeyboardBridge, "installKeyboardBridge");
 function installMobileTextInputBridge(canvas, stage, findTextFieldAtPoint, isActivationSuppressed = () => false) {

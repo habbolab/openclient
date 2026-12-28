@@ -14,6 +14,7 @@ var FramePreset = class FramePreset extends WiredUIPreset {
   _frame;
   _headerPreset = null;
   _listViewPreset = null;
+  _holidayAnimation = null;
   _menuPreset = null;
   onClosed = null;
   _holderKey = null;
@@ -47,6 +48,18 @@ var FramePreset = class FramePreset extends WiredUIPreset {
     this._frame.findChildByTag("close")?.addEventListener(WindowMouseEvent.CLICK, this.onCloseClicked);
     this._frame.content.addChild(this._listViewPreset.window);
     this._frame.color = this._presetWiredStyle.frameColor;
+    if (
+      this._presetWiredStyle.name === IlluminaWiredStyle.NAME_HOLIDAYS &&
+      this._headerPreset instanceof TwoLineHeaderPreset
+    ) {
+      this._holidayAnimation = new HolidayHeaderAnimation(
+        this._frame,
+        this.headerFrameBackground,
+        this._headerPreset,
+        this._presetManager.createBitmapViewPreset(),
+        this._roomEvents,
+      );
+    }
     if (mouseScalingTarget) {
       this._frame.setParamFlag(WindowParam.WINDOW_PARAM_MOUSE_SCALING_TARGET, true);
       this._frame.addEventListener(WindowEvent.WINDOW_EVENT_PARENT_ADDED, this.onFrameResized);
@@ -260,6 +273,8 @@ var FramePreset = class FramePreset extends WiredUIPreset {
   }
   dispose() {
     if (!this.disposed) {
+      this._holidayAnimation?.dispose();
+      this._holidayAnimation = null;
       this.observeParent(null);
       this._listViewPreset.window.removeEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.onContentsResized);
       this._frame.removeEventListener(WindowEvent.WINDOW_EVENT_PARENT_ADDED, this.onFrameResized);

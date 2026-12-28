@@ -361,9 +361,9 @@
                 </text>
               </children>
             </container_button>
-            <container_button x="54" y="0" width="19" height="19" params="1" style="103" dynamic_style="button" name="color_button">
+            <container_button x="54" y="0" width="19" height="19" params="1" style="102" dynamic_style="button" name="color_button">
               <children>
-                <text x="4" y="1" width="11" height="14" params="16" style="3" name="color_label" caption="A">
+                <text x="4" y="0" width="11" height="14" params="16" style="3" name="color_label" caption="A">
                   <variables>
                     <var key="text_style" value="il_regular" type="String"/>
                     <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
@@ -371,6 +371,8 @@
                     <var key="leading" value="0" type="Number"/>
                   </variables>
                 </text>
+                <background x="4" y="13" width="11" height="4" params="16" style="3" color="0x66ffffff" background="true"/>
+                <background x="5" y="14" width="9" height="2" params="16" style="3" name="color_indicator" background="true"/>
               </children>
             </container_button>
             <button x="56" y="0" width="45" height="19" params="131089" style="102" name="align_button" height_min="19" height_max="19">

@@ -5,7 +5,8 @@ var TabButtonView = class TabButtonView {
     this._window = this._parent.tabButtonTemplate.clone();
     this._window.width = width;
     this._window.toolTipCaption = this._parent.roomEvents.localization.getLocalization(this._tabConfig.tooltipCaption);
-    this.image.assetUri = this._tabConfig.assetUri;
+    let prefix = this._parent.palette?.prefix ?? "";
+    this.image.assetUri = prefix + this._tabConfig.assetUri;
     this._window.addEventListener(WindowMouseEvent.CLICK, this.onClick);
     this._window.addEventListener(WindowMouseEvent.OVER, this.onOver);
     this._window.addEventListener(WindowMouseEvent.OUT, this.onOut);
@@ -58,6 +59,13 @@ var TabButtonView = class TabButtonView {
     this.updateColoring();
   }, "onOver");
   updateColoring() {
+    let palette = this._parent.palette;
+    if (palette) {
+      this.buttonBorder.color = this._active ? palette.choice : this._hovered ? palette.over : palette.inactive;
+      this.buttonShadow.color = this._active ? palette.glow : palette.shadow;
+      this.image.blend = this._active || this._hovered ? 1 : 0.72;
+      return;
+    }
     if (this._active) {
       this.buttonBorder.color = TabButtonView.SELECTED_BG;
       this.buttonShadow.color = TabButtonView.SELECTED_SHADOW;

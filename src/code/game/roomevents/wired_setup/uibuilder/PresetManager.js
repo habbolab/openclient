@@ -269,9 +269,9 @@ var PresetManager = class {
         onOpenApiDocs,
         sourceTypeSelectorParam,
       );
-    if (this.wiredStyle.name === IlluminaWiredStyle.NAME)
+    if (this.wiredStyle instanceof IlluminaWiredStyle)
       return this.createPreset(
-        IlluminaHeaderPreset,
+        TwoLineHeaderPreset,
         name,
         holder,
         buttonMode,

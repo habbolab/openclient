@@ -9,6 +9,7 @@ var NewVariablePicker = class NewVariablePicker {
     this._expandedDesktop = this._expandedWindowWrapper.desktop;
     this._expandedDesktop.addChild(this._expandedWindowWrapper);
     this._expandedWindowWrapper.visible = false;
+    this.palette = IlluminaWiredStyle.palette(wiredStyle?.name);
     this.setWiredStyle(wiredStyle);
     this.inputFieldRegion.addEventListener(WindowMouseEvent.CLICK, this.onTextRegionClick);
     this.inputField.addEventListener(WindowMouseEvent.CLICK, this.onTextRegionClick);
@@ -25,6 +26,7 @@ var NewVariablePicker = class NewVariablePicker {
     __name(this, "NewVariablePicker");
   }
   static UNSPECIFIED_TYPE = 2147483647;
+  palette;
   _disposed = false;
   _expandedWindowWrapper;
   _inputFieldRegion;
@@ -208,9 +210,23 @@ var NewVariablePicker = class NewVariablePicker {
     }
   }
   setWiredStyle(wiredStyle) {
-    if (wiredStyle != null && wiredStyle.name === IlluminaWiredStyle.NAME) {
-      this.collapsedView.style = 105;
-      this._expandedWindowWrapper.findChildByName("expanded_view").style = 105;
+    if (wiredStyle == null) return;
+    let palette = this.palette;
+    if (wiredStyle.name === IlluminaWiredStyle.NAME || palette) {
+      this.collapsedView.style = (palette?.style ?? 100) + 5;
+      this.expandedViewBorder.style = this.collapsedView.style;
+    }
+    if (palette) {
+      this.collapsedView.background = false;
+      this.collapsedView.color = palette.field;
+      this.expandedViewBorder.color = palette.field;
+      this.collapsedView.findChildByName("down_icon").color = palette.arrow;
+      this.inputField.textColor = palette.ink;
+      this.inputPlaceholderText.textColor = palette.muted;
+      this._expandedWindowWrapper.findChildByName("splitter").color = palette.line;
+      this._expandedWindowWrapper.findChildByName("empty_label").textColor = palette.ink;
+      this.cancelSearchButton.findChildByName("cancel_search_icon").assetUri =
+        palette.prefix + "var_picker_cancel_search";
     }
   }
   findVariableById(variableId) {

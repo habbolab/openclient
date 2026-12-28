@@ -8,6 +8,8 @@ var VariableNodeView = class VariableNodeView {
     this._window = this._picker.roomEvents.variablePickerHelper.acquireNodeView(wiredStyle);
     this._nodeSelectable = this._variableNode.canBeSelected(this._picker);
     this._nodeDisabled = this._variableNode.isDisabled(this._picker);
+    this.nodeName.textColor = this._picker.palette?.nodeText ?? 5592405;
+    this.icon.color = this._picker.palette?.arrow ?? 7829367;
     this.icon.visible = this._variableNode.childrenCount > 0;
     this.nodeName.text = this._variableNode.name ?? "";
     this._window.interactiveCursorDisabled = !this._nodeSelectable;
@@ -80,13 +82,19 @@ var VariableNodeView = class VariableNodeView {
     }
   }
   updateColoring() {
-    if (this._hovered) {
-      this._window.color = VariableNodeView.HOVER_BG;
+    let palette = this._picker.palette;
+    if (palette) {
+      this.nodeName.textColor = this._hovered ? palette.ink : palette.nodeText;
+      this._window.color = this._hovered ? palette.choice : this._i_ % 2 === 0 ? palette.stripe : palette.alternate;
     } else {
-      if (this._i_ % 2 === 0) {
-        this._window.color = VariableNodeView.MODE1_BG;
+      if (this._hovered) {
+        this._window.color = VariableNodeView.HOVER_BG;
       } else {
-        this._window.color = VariableNodeView.MODE2_BG;
+        if (this._i_ % 2 === 0) {
+          this._window.color = VariableNodeView.MODE1_BG;
+        } else {
+          this._window.color = VariableNodeView.MODE2_BG;
+        }
       }
     }
   }

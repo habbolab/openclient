@@ -65,7 +65,7 @@ var GiveReward = class GiveReward extends DefaultActionType {
     this._prizeLimitCheckbox = presetManager.createCheckboxGroup([checkboxOptionParam], this.onPrizeLimitToggle);
     this._prizeLimitOption = this._prizeLimitCheckbox.get(0);
     let textParam = new TextParam(TextParam.MODE_MULTILINE, false);
-    textParam.textColor = 13369344;
+    textParam.textColor = IlluminaWiredStyle.palette(wiredStyle.name)?.dark ? wiredStyle.redTextColor : 13369344;
     this._prizeLimitWarningText = presetManager.createText(
       "Reward limit not set. Make sure rewards are badges or non-tradeable items.",
       textParam,

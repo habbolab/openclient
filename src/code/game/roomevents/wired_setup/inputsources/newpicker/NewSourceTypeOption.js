@@ -13,7 +13,7 @@ var NewSourceTypeOption = class {
     this._container.toolTipCaption = roomEvents.localization.getLocalization(
       `wiredfurni.params.sourcetype.${typeNameForSource}`,
     );
-    this.typeImage.assetUri = `wired_styles_illumina_icon_source_${typeNameForSource}`;
+    this.typeImage.assetUri = this.typeImage.assetUri.replace(/[^_]+$/, typeNameForSource);
     this.typeImage.y = (this._container.height + 1) / 2 - (this.typeImage.height + 1) / 2;
     this.updateVisuals();
   }
@@ -59,7 +59,9 @@ var NewSourceTypeOption = class {
       return;
     }
     let colorForSourceType = WiredInputSourcePicker.getColorForSourceType(this._option);
-    let lightenFactor = 1.26;
+    let lightenFactor = IlluminaWiredStyle.palette(this._picker.roomEvents.wiredCtrl.wiredStyle.name)?.dark
+      ? 1.62
+      : 1.26;
     if (this._hovered && !this._active) {
       lightenFactor = 1.55;
     }

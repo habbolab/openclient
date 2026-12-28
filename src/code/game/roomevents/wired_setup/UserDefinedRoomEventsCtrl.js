@@ -4,18 +4,30 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
     this._roomObjectHighLighter = new RoomObjectHighLighter(roomEvents);
     this._presetManager = new PresetManager(roomEvents);
     this._wiredStyles.set(VolterWiredStyle.NAME, new VolterWiredStyle(roomEvents));
-    this._wiredStyles.set(IlluminaWiredStyle.NAME, new IlluminaWiredStyle(roomEvents));
+    for (let styleKey of [...IlluminaWiredStyle.KEY_NAMES, IlluminaWiredStyle.NAME_HOLIDAYS])
+      this._wiredStyles.set(styleKey, new IlluminaWiredStyle(roomEvents, styleKey));
     this._wiredStyles.set(VolterYellowWiredStyle.NAME, new VolterYellowWiredStyle(roomEvents));
     this._wiredStyles.set(VolterBlueWiredStyle.NAME, new VolterBlueWiredStyle(roomEvents));
     this._wiredStyles.set(VolterGreenWiredStyle.NAME, new VolterGreenWiredStyle(roomEvents));
     this._wiredStyles.set(UbuntuWiredStyle.NAME, new UbuntuWiredStyle(roomEvents));
-    this._preferredWiredStyle = this._wiredStyles.get(UserDefinedRoomEventsCtrl.STYLE_DEFAULT);
-    this._activeWiredStyle = this._wiredStyles.get(VolterWiredStyle.NAME) ?? this._preferredWiredStyle;
+    this._activeWiredStyle = this._wiredStyles.get(VolterWiredStyle.NAME);
   }
   static {
     __name(this, "UserDefinedRoomEventsCtrl");
   }
-  static STYLE_DEFAULT = IlluminaWiredStyle.NAME;
+  static get isHolidaySeason() {
+    let date = new Date();
+    return date.getUTCMonth() === 11 || (date.getUTCMonth() === 0 && date.getUTCDate() <= 6);
+  }
+  static get STYLE_DEFAULT() {
+    return this.isHolidaySeason ? IlluminaWiredStyle.NAME_HOLIDAYS : IlluminaWiredStyle.NAME_MIDNIGHT;
+  }
+  static get STYLE_KEYS() {
+    return ["", ...IlluminaWiredStyle.KEY_NAMES];
+  }
+  static sanitizeStyleKey(styleKey) {
+    return IlluminaWiredStyle.KEY_NAMES.includes(styleKey) ? styleKey : "";
+  }
   static UPDATE_MODE_NORMAL = 0;
   static UPDATE_MODE_SAVE = 1;
   static UPDATE_MODE_SAVE_INTO_OTHER = 2;
@@ -37,7 +49,7 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
   _variablesCallback = null;
   _wiredStyles = new Map();
   _activeWiredStyle;
-  _preferredWiredStyle;
+  _preferredWiredStyle = null;
   _presetManager;
   _configurationCache = new Map();
   _clipboard = new Map();
@@ -371,9 +383,8 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
     return this._wiredStyles.get(name) ?? null;
   }
   setPreferredWiredStyleByName(name) {
-    if (name === this._preferredWiredStyle.name) return;
-    let wiredStyle = this._wiredStyles.get(name);
-    if (wiredStyle != null) {
+    let wiredStyle = this._wiredStyles.get(UserDefinedRoomEventsCtrl.sanitizeStyleKey(name)) ?? null;
+    if (wiredStyle !== this._preferredWiredStyle) {
       this.clearCache();
       this._preferredWiredStyle = wiredStyle;
     }
@@ -477,19 +488,20 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
       : TypeCast.as({ value: element, guard: isVariableElement });
   }
   determineActiveWiredStyle() {
+    let defaultStyle = this._preferredWiredStyle ?? this._wiredStyles.get(UserDefinedRoomEventsCtrl.STYLE_DEFAULT);
     if (this._editing == null || this._editedElement == null)
-      return this._wiredStyles.get(VolterWiredStyle.NAME) ?? this._preferredWiredStyle;
+      return this._wiredStyles.get(VolterWiredStyle.NAME) ?? defaultStyle;
     let floorItemData = this._roomEvents.sessionDataManager.getFloorItemData(this._editing.stuffTypeId);
     if (floorItemData != null) {
       let className = floorItemData.className;
       if (className === "wf_ltdproto_act_toggle_state")
-        return this._wiredStyles.get(VolterYellowWiredStyle.NAME) ?? this._preferredWiredStyle;
+        return this._wiredStyles.get(VolterYellowWiredStyle.NAME) ?? defaultStyle;
       if (className === "wf_proto_trg_at_given_time")
-        return this._wiredStyles.get(VolterBlueWiredStyle.NAME) ?? this._preferredWiredStyle;
+        return this._wiredStyles.get(VolterBlueWiredStyle.NAME) ?? defaultStyle;
       if (className === "wf_proto_cnd_trggrer_on_frn")
-        return this._wiredStyles.get(VolterGreenWiredStyle.NAME) ?? this._preferredWiredStyle;
+        return this._wiredStyles.get(VolterGreenWiredStyle.NAME) ?? defaultStyle;
     }
-    return this._preferredWiredStyle;
+    return defaultStyle;
   }
   getCacheKey(holder, triggerable) {
     return `${holder.getKey()}-${this._activeWiredStyle.name}-${holder.getElementByCode(triggerable.code).code}`;
