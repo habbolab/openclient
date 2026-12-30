@@ -14,6 +14,7 @@ var FramePreset = class FramePreset extends WiredUIPreset {
   _frame;
   _headerPreset = null;
   _listViewPreset = null;
+  _scrollList = null;
   _holidayAnimation = null;
   _menuPreset = null;
   onClosed = null;
@@ -22,6 +23,7 @@ var FramePreset = class FramePreset extends WiredUIPreset {
   _leftRightMargin = 0;
   _topBottomMargin = 0;
   _ignoreEvents = false;
+  _fixHeightPending = false;
   _observedParent = null;
   _scrollParams = null;
   constructor(roomEvents, presetManager, presetWiredStyle) {
@@ -60,6 +62,11 @@ var FramePreset = class FramePreset extends WiredUIPreset {
         this._roomEvents,
       );
     }
+    if (this._scrollList) {
+      this._frame.keepFullHeightVisible = true;
+      this._frame.addEventListener(WindowEvent.WINDOW_EVENT_PARENT_ADDED, this.onParentAdded);
+      this._frame.addEventListener(WindowEvent.WINDOW_EVENT_PARENT_RESIZED, this.onContentsResized);
+    }
     if (mouseScalingTarget) {
       this._frame.setParamFlag(WindowParam.WINDOW_PARAM_MOUSE_SCALING_TARGET, true);
       this._frame.addEventListener(WindowEvent.WINDOW_EVENT_PARENT_ADDED, this.onFrameResized);
@@ -71,6 +78,20 @@ var FramePreset = class FramePreset extends WiredUIPreset {
       this._frame.menuButton.addEventListener(WindowMouseEvent.CLICK, this.onMenuButtonClick);
       this.createMenuPreset();
     }
+  }
+  createContentList(items, fixedHeight = 0) {
+    let scrollParams = this._scrollParams;
+    if (!scrollParams) return this._presetManager.createSimpleListView(true, items);
+    if (scrollParams === ListScrollParams.STICKY) {
+      this._scrollList = this._presetManager.createScrollList(items, scrollParams);
+      return this._scrollList;
+    }
+    let minHeight = Math.max(0, scrollParams.minHeight - fixedHeight);
+    let maxHeight = Math.max(minHeight, scrollParams.maxHeight - fixedHeight);
+    return this._presetManager.createScrollList(
+      items,
+      new ListScrollParams(scrollParams.alwaysShowScrollbar, minHeight, maxHeight),
+    );
   }
   createListView(presets) {
     let sectionSpacing = this._presetWiredStyle.sectionSpacing;
@@ -109,46 +130,32 @@ var FramePreset = class FramePreset extends WiredUIPreset {
         listItems.push(spacer);
       }
     }
-    if (this._scrollParams != null) {
-      if (headerPreset != null || footerPreset != null) {
-        let fixedHeight = 0;
-        if (headerPreset != null) {
-          fixedHeight += headerPreset.window.height + sectionSpacing;
-          listItems.unshift(this._presetManager.createSpacer(sectionSpacing));
-        }
-        if (footerPreset != null) {
-          fixedHeight += footerPreset.window.height + sectionSpacing;
-          let spacer = this._presetManager.createSpacer(sectionSpacing);
-          if (bodyPresets.length > 0) {
-            bodyPresets[bodyPresets.length - 1].blendSpacer = spacer;
-          }
-          listItems.push(spacer);
-        }
-        let minListHeight = Math.max(0, this._scrollParams.minHeight - fixedHeight);
-        let maxHeight = Math.max(minListHeight, this._scrollParams.maxHeight - fixedHeight);
-        let listScrollParams = new ListScrollParams(
-          this._scrollParams.alwaysShowScrollbar,
-          minListHeight,
-          maxHeight,
-          false,
-          false,
-        );
-        let scrollList = this._presetManager.createScrollList(listItems, listScrollParams);
-        scrollList.spacing = 0;
-        let outerItems = [];
-        if (headerPreset != null) {
-          outerItems.push(headerPreset);
-        }
-        outerItems.push(scrollList);
-        if (footerPreset != null) {
-          outerItems.push(footerPreset);
-        }
-        this._listViewPreset = this._presetManager.createSimpleListView(true, outerItems);
-        this._listViewPreset.spacing = 0;
-        return;
+    if (!headerPreset && !footerPreset) {
+      this._listViewPreset = this.createContentList(listItems);
+      this._listViewPreset.spacing = 0;
+      return;
+    }
+    let frameItems = [];
+    let fixedHeight = 0;
+    if (headerPreset) {
+      fixedHeight += headerPreset.window.height + sectionSpacing;
+      frameItems.push(headerPreset, this._presetManager.createSpacer(sectionSpacing));
+    }
+    if (footerPreset) {
+      fixedHeight += footerPreset.window.height + sectionSpacing;
+      let spacer = this._presetManager.createSpacer(sectionSpacing);
+      if (bodyPresets.length > 0) {
+        bodyPresets[bodyPresets.length - 1].blendSpacer = spacer;
       }
-      this._listViewPreset = this._presetManager.createScrollList(listItems, this._scrollParams);
-    } else this._listViewPreset = this._presetManager.createSimpleListView(true, listItems);
+      listItems.push(spacer);
+    }
+    let contentList = this.createContentList(listItems, fixedHeight);
+    contentList.spacing = 0;
+    frameItems.push(contentList);
+    if (footerPreset) {
+      frameItems.push(footerPreset);
+    }
+    this._listViewPreset = this._presetManager.createSimpleListView(true, frameItems);
     this._listViewPreset.spacing = 0;
   }
   set title(title) {
@@ -230,9 +237,23 @@ var FramePreset = class FramePreset extends WiredUIPreset {
       this.resizeToWidth(this._frame.width);
     }
   }, "onObservedParentChildResized");
-  onContentsResized = __name((event) => {
-    if (!this._ignoreEvents) {
-      this.fixHeight();
+  onParentAdded = __name(() => {
+    this.fixHeight();
+    this._scrollList.scrollToTop();
+  }, "onParentAdded");
+  onContentsResized = __name(() => {
+    if (!(this._ignoreEvents || this._fixHeightPending)) {
+      if (!this._scrollList) {
+        this.fixHeight();
+        return;
+      }
+      this._fixHeightPending = true;
+      queueMicrotask(() => {
+        this._fixHeightPending = false;
+        if (!this.disposed) {
+          this.fixHeight();
+        }
+      });
     }
   }, "onContentsResized");
   onCloseClicked = __name((event) => {
@@ -257,6 +278,10 @@ var FramePreset = class FramePreset extends WiredUIPreset {
   }
   fixHeight() {
     this._ignoreEvents = true;
+    if (this._scrollList) {
+      let chromeHeight = this._topBottomMargin + this._listViewPreset.window.height - this._scrollList.window.height;
+      this._scrollList.maxHeight = Math.max(0, this._frame.desktop.height - chromeHeight);
+    }
     let height = this._listViewPreset.window.height + this._topBottomMargin;
     this._frame.limits.minHeight = height;
     this._frame.limits.maxHeight = height;
@@ -276,6 +301,9 @@ var FramePreset = class FramePreset extends WiredUIPreset {
       this._holidayAnimation?.dispose();
       this._holidayAnimation = null;
       this.observeParent(null);
+      this._frame.removeEventListener(WindowEvent.WINDOW_EVENT_PARENT_ADDED, this.onParentAdded);
+      this._frame.removeEventListener(WindowEvent.WINDOW_EVENT_PARENT_RESIZED, this.onContentsResized);
+      this._scrollList = null;
       this._listViewPreset.window.removeEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.onContentsResized);
       this._frame.removeEventListener(WindowEvent.WINDOW_EVENT_PARENT_ADDED, this.onFrameResized);
       this._frame.removeEventListener(WindowEvent.WINDOW_EVENT_PARENT_REMOVED, this.onFrameResized);

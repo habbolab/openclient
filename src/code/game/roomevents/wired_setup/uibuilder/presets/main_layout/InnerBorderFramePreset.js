@@ -5,9 +5,6 @@ var InnerBorderFramePreset = class extends FramePreset {
   constructor(roomEvents, presetManager, presetWiredStyle) {
     super(roomEvents, presetManager, presetWiredStyle);
   }
-  setupPreset(presets, onClosed, holderKey, code, mouseScalingTarget = false) {
-    super.setupPreset(presets, onClosed, holderKey, code, mouseScalingTarget);
-  }
   createListView(presets) {
     let innerBorder = this._presetWiredStyle.createInnerBorder();
     let sectionSpacing = this._presetWiredStyle.sectionSpacing;
@@ -20,7 +17,7 @@ var InnerBorderFramePreset = class extends FramePreset {
       if (preset instanceof FooterPreset) {
         preset.splitterVisible = false;
         hasFooter = true;
-        let simpleListView = this._presetManager.createSimpleListView(true, contentItems);
+        let simpleListView = this.createContentList(contentItems);
         simpleListView.spacing = 0;
         simpleListView.backgroundColor = this._presetWiredStyle.backgroundColor;
         let paddedContainerPreset = this._presetManager.createPaddedContainerPreset(

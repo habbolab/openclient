@@ -85,7 +85,7 @@ var TextField = class TextField extends DisplayObject {
   _editable = true;
   selectable = true;
   multiline = false;
-  wordWrap = false;
+  _wordWrap = false;
   _autoSize = TextFieldAutoSize.NONE;
   antiAliasType = "advanced";
   gridFitType = "pixel";
@@ -318,6 +318,20 @@ var TextField = class TextField extends DisplayObject {
       this.updateStyle();
     }
   }
+  get wordWrap() {
+    return this._wordWrap;
+  }
+  set wordWrap(wordWrap) {
+    if (this._wordWrap !== wordWrap) {
+      this._wordWrap = wordWrap;
+      this.invalidateTextLayout();
+      if (wordWrap && this._scrollH > 0) {
+        this.scrollH = 0;
+      } else {
+        this.updateStyle();
+      }
+    }
+  }
   get autoSize() {
     return this._autoSize;
   }
@@ -385,6 +399,7 @@ var TextField = class TextField extends DisplayObject {
     return this.getScrollWindow().bottomScrollV;
   }
   get maxScrollH() {
+    if (this.wordWrap) return 0;
     let viewWidth = Math.max(1, this.width - (TextField.GUTTER_LEFT + this.getRightGutter()));
     let overflow = Math.max(0, this.textWidth - viewWidth);
     return Math.ceil(overflow);
@@ -1260,21 +1275,19 @@ var TextField = class TextField extends DisplayObject {
   getIndexOneLineUp(index) {
     let lineNumberOfIndex = this.getLineNumberOfIndex(index);
     if (lineNumberOfIndex <= 0) return this.getLineStartIndex(index);
-    let caretViewRect = this.getCaretViewRect(index);
     let layoutLine = this.getLayoutLine(lineNumberOfIndex - 1);
     return layoutLine == null
       ? this.getLineStartIndex(index)
-      : this.getCaretIndexInLine(layoutLine, caretViewRect.x + this.scrollH);
+      : this.getCaretIndexInLine(layoutLine, this.getCaretLayoutRect(index).x);
   }
   getIndexOneLineDown(index) {
     let lineNumberOfIndex = this.getLineNumberOfIndex(index);
     let layoutLines = this.getLayoutLines();
     if (lineNumberOfIndex < 0 || lineNumberOfIndex >= layoutLines.length - 1) return this.getLineEndIndex(index);
-    let caretViewRect = this.getCaretViewRect(index);
     let nextLine = layoutLines[lineNumberOfIndex + 1] ?? null;
     return nextLine == null
       ? this.getLineEndIndex(index)
-      : this.getCaretIndexInLine(nextLine, caretViewRect.x + this.scrollH);
+      : this.getCaretIndexInLine(nextLine, this.getCaretLayoutRect(index).x);
   }
   getLineNumberOfIndex(index) {
     let clampedIndex = Math.max(0, Math.min(Math.trunc(index), this.length));
@@ -1354,8 +1367,12 @@ var TextField = class TextField extends DisplayObject {
   }
   getCaretViewRect(index) {
     let caretLayoutRect = this.getCaretLayoutRect(index);
+    let x = Math.round(caretLayoutRect.x - this.scrollH);
+    if (this.wordWrap && this.isInputField()) {
+      x = Math.min(x, TextField.GUTTER_LEFT + Math.floor(this.getContentWidth()));
+    }
     return {
-      x: Math.round(caretLayoutRect.x - this.scrollH),
+      x,
       y: Math.round(caretLayoutRect.y - this.getScrollOffsetY()),
       width: caretLayoutRect.width,
       height: caretLayoutRect.height,
@@ -2024,7 +2041,7 @@ var TextField = class TextField extends DisplayObject {
       let remaining = word;
       for (; remaining.length > 0;) {
         let fullWidth = lineWidthWith(remaining);
-        if (fullWidth <= maxWidth) {
+        if (fullWidth <= maxWidth || /^ +$/.test(remaining)) {
           lineText += remaining;
           lineWidth = fullWidth;
           nextStart += remaining.length;
@@ -2054,7 +2071,9 @@ var TextField = class TextField extends DisplayObject {
         lineWidth = this.measureTextWidth(chunk);
         nextStart += charCount;
         remaining = remaining.slice(charCount);
-        pushLine();
+        if (remaining.length > 0) {
+          pushLine();
+        }
       }
     }
     if (lineText.length > 0 || lines.length === 0) {

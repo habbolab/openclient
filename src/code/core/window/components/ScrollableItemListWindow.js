@@ -52,6 +52,10 @@ var ScrollableItemListWindow = class extends WindowController {
   get _itemList() {
     return this.resolveItemList();
   }
+  stopSmoothScrolling() {
+    this._itemList.stopSmoothScrolling();
+    this._scrollBar.stopSmoothScrolling();
+  }
   scrollWithWheel(delta, horizontal = false) {
     return this._itemList.scrollWithWheel(delta, horizontal);
   }

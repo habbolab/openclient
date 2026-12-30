@@ -29,11 +29,7 @@ var WiredUIBuilder = class {
     for (let element of this._collectedElements ?? []) element.collectFormValidationSources(sources);
     return sources;
   }
-  build(widthFactor = 1, scrollable = false) {
-    let listScrollParams = null;
-    if (scrollable) {
-      listScrollParams = new ListScrollParams(false, 0, Capabilities.screenResolutionY / 1.8, true, true);
-    }
+  build(widthFactor = 1) {
     this._frame = this._presetManager.createFramePreset(
       this._collectedElements,
       this.onClosed,
@@ -41,7 +37,7 @@ var WiredUIBuilder = class {
       this._code,
       this._resizeEnabled,
       true,
-      listScrollParams,
+      ListScrollParams.STICKY,
     );
     this._collectedElements = null;
     this._initialWidth = this._frame.window.width;

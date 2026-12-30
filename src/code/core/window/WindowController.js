@@ -547,6 +547,9 @@ var WindowController = class WindowController extends WindowModel {
       this.y = Math.round(this._parent.height / 2 - this._modelHeight / 2);
     }
   }
+  getConstrainedPosition(unused, unused2, unused3, unused4) {
+    return null;
+  }
   setRectangle(x, y, modelWidth, modelHeight) {
     x = Math.trunc(x);
     y = Math.trunc(y);
@@ -610,6 +613,12 @@ var WindowController = class WindowController extends WindowModel {
         modelHeight -= y + modelHeight > this._parent.height ? y + modelHeight - this._parent.height : 0;
         resized = modelWidth != this._modelWidth || modelHeight != this._modelHeight;
       }
+    }
+    let constrainedPosition = this.getConstrainedPosition(x, y, modelWidth, modelHeight);
+    if (constrainedPosition !== null) {
+      x = constrainedPosition.x;
+      y = constrainedPosition.y;
+      moved = x !== this._x || y !== this._y;
     }
     if (moved || resized) {
       let windowEvent;

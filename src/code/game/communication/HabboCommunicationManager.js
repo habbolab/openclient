@@ -90,17 +90,16 @@ var HabboCommunicationManager = class HabboCommunicationManager extends Componen
     }
   }
   dispose() {
-    if (!this.disposed) {
-      this.context.events?.removeEventListener?.(HabboCommunicationEvent.AUTHENTICATED, this.onAuthenticated);
-      this.context.events?.removeEventListener?.("unload", this.onContextUnload);
-      this._tryNextPortTimer.stop();
-      this._tryNextPortTimer.removeEventListener(TimerEvent.TIMER, this.onTryNextPort);
-      this._connection?.dispose?.();
-      this._connection = null;
-      this._habboWebApiSession?.dispose();
-      this._habboWebApiSession = null;
-      super.dispose();
-    }
+    if (this.disposed) return;
+    this.context.events?.removeEventListener?.(HabboCommunicationEvent.AUTHENTICATED, this.onAuthenticated);
+    this.context.events?.removeEventListener?.("unload", this.onContextUnload);
+    this._tryNextPortTimer.stop();
+    this._tryNextPortTimer.removeEventListener(TimerEvent.TIMER, this.onTryNextPort);
+    this._connection?.dispose?.();
+    this._connection = null;
+    this._habboWebApiSession?.dispose();
+    this._habboWebApiSession = null;
+    super.dispose();
   }
   disconnect() {
     this._connection?.close();

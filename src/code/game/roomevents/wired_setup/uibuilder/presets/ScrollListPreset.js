@@ -72,9 +72,19 @@ var ScrollListPreset = class ScrollListPreset extends WiredUIPreset {
     this.fixHeight();
     this._ignoreListeners = false;
   }
+  scrollToTop() {
+    this._container.stopSmoothScrolling();
+    this._container.scrollV = 0;
+  }
+  set maxHeight(maxHeight) {
+    if (this._container.limits.maxHeight !== maxHeight) {
+      this._container.limits.maxHeight = maxHeight;
+      this.resize();
+    }
+  }
   fixHeight() {
     this._container.height = Math.min(
-      this._scrollParams.maxHeight,
+      this._container.limits.maxHeight,
       Math.max(this._scrollParams.minHeight, this._container.scrollableRegion.height),
     );
   }

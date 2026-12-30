@@ -333,6 +333,20 @@ var ChatInputWidgetHandler = class ChatInputWidgetHandler {
         case ":lang":
           container.localization?.activateLocalizationDefinition?.(argument);
           return null;
+        case ":picnicshow":
+          if (container.sessionDataManager?.hasSecurity?.(SecurityLevelEnum.EMPLOYEE) === true) {
+            let requestedName = chatMessage.text.slice(command.length).trim().toLowerCase();
+            let previewTarget =
+              requestedName === "staff" || requestedName === "stop"
+                ? requestedName
+                : requestedName === ""
+                  ? sydneyStop
+                  : allStops.find((stop) => stop.city.toLowerCase() === requestedName);
+            if (previewTarget) {
+              container.previewPicnicShow(previewTarget);
+            }
+          }
+          return null;
         case ":uc":
           if (container.sessionDataManager?.hasSecurity?.(SecurityLevelEnum.EMPLOYEE) === true) {
             if (argument === "hotel") {

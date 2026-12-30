@@ -25,9 +25,19 @@ var RewardTrackTaskRowView = class {
   _disposed = false;
   initialize() {
     this.taskNameText.text = this.localize("reward_track." + this._task.track.id + ".task." + this._task.id + ".name");
-    this.taskDescriptionText.text = this.localize(
+    let taskDescriptionText = this.taskDescriptionText;
+    taskDescriptionText.text = this.localize(
       "reward_track." + this._task.track.id + ".task." + this._task.id + ".desc",
     );
+    if (taskDescriptionText.textHeight > taskDescriptionText.height) {
+      let extraHeight = Math.ceil(taskDescriptionText.textHeight) + 4 - taskDescriptionText.height;
+      taskDescriptionText.height += extraHeight;
+      this.window.height += extraHeight;
+      this.loadingBar.y += extraHeight;
+      this.progressText.y += extraHeight;
+      this.taskImage.y += Math.floor(extraHeight / 2);
+      this.taskBorder.findChildByName("task_reward").y += Math.floor(extraHeight / 2);
+    }
     this.taskImage.assetUri = this._controller.getTaskIconAssetName(this._task);
     this.refresh(false);
   }

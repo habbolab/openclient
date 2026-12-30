@@ -2,10 +2,12 @@ var FrameController = class FrameController extends ContainerController {
   static {
     __name(this, "FrameController");
   }
+  static TAG_DIALOG_HOST = "_DIALOG_HOST";
   static TAG_TITLE_ELEMENT = "_TITLE";
   static TAG_HEADER_ELEMENT = "_HEADER";
   static TAG_CONTENT_ELEMENT = "_CONTENT";
   static TAG_SCALER_ELEMENT = "_SCALER";
+  keepFullHeightVisible = false;
   _title = null;
   _header = null;
   _content = null;
@@ -107,6 +109,42 @@ var FrameController = class FrameController extends ContainerController {
     }
     this.helpPage = this._helpPage;
     this.menuButtonVisible = false;
+    this.keepOnScreen();
+  }
+  getConstrainedPosition(x, y, width, height) {
+    let parent = this.parent;
+    if (
+      !this._ready ||
+      !this.visible ||
+      this.type !== WindowType.WINDOW_TYPE_FRAME ||
+      parent === null ||
+      (this.isChildWindow() && !parent.tags.includes(FrameController.TAG_DIALOG_HOST))
+    )
+      return null;
+    let titlebar = this.getChildByName("titlebar");
+    if (!titlebar?.visible) return null;
+    let constrainedX = Math.min(Math.max(0, x), parent.width - width);
+    let visibleHeight = this.keepFullHeightVisible ? height : titlebar.bottom;
+    let constrainedY = Math.max(0, Math.min(y, parent.height - visibleHeight));
+    return constrainedX === x && constrainedY === y ? null : new FlashPoint(constrainedX, constrainedY);
+  }
+  keepOnScreen() {
+    let constrainedPosition = this.getConstrainedPosition(this.x, this.y, this.width, this.height);
+    if (constrainedPosition !== null) {
+      this.position = constrainedPosition;
+    }
+  }
+  update(sender, windowEvent) {
+    let result = super.update(sender, windowEvent);
+    if (
+      !this.disposed &&
+      (windowEvent.type === WindowEvent.WINDOW_EVENT_PARENT_ADDED ||
+        windowEvent.type === WindowEvent.WINDOW_EVENT_PARENT_RESIZED ||
+        (sender === this && windowEvent.type === WindowEvent.WINDOW_EVENT_CHILD_VISIBILITY))
+    ) {
+      this.keepOnScreen();
+    }
+    return result;
   }
   set helpButtonAction(helpButtonAction) {
     this._helpButtonAction = helpButtonAction;

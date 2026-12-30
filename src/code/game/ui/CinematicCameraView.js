@@ -379,6 +379,15 @@ var CinematicCameraView = class CinematicCameraView {
     }
     this._blurBitmapRect = null;
   }
+  setSkipButtonVisible(visible) {
+    this._cinematicSkipButton.visible = visible;
+    if (visible) {
+      this._cinematicSkipButton.blend = 1;
+      this._cinematicSkipButton.width = this.skipText.x + this.skipText.width + 6;
+      this._cinematicSkipButton.x = 14;
+      this._cinematicSkipButton.y = 8;
+    }
+  }
   updateLetterbox(letterbox, deltaMs) {
     let indicatorIcon = this.indicatorIcon;
     this.indicator.visible = letterbox > 0;

@@ -54,6 +54,8 @@ var SingularNotificationController = class SingularNotificationController {
   _pendingNotifications = new Map();
   _alertDialogManager;
   _notificationViewManager = null;
+  _lastPicnicSecond = -1;
+  _lastNotifiedStart = -1;
   _chatDisclaimerShown = false;
   _clubGiftNotification = null;
   _newFeatureNotifications = null;
@@ -93,6 +95,17 @@ var SingularNotificationController = class SingularNotificationController {
     this._disposed = true;
   }
   update(deltaTime) {
+    let picnicTime = this._notifications?.sessionDataManager?.picnicTime;
+    if (picnicTime == null) {
+      this._lastPicnicSecond = -1;
+      this._lastNotifiedStart = -1;
+    } else {
+      let picnicSecond = Math.floor(picnicTime / 1e3);
+      if (picnicSecond !== this._lastPicnicSecond) {
+        this._lastPicnicSecond = picnicSecond;
+        this.showPicnicNotification(picnicTime);
+      }
+    }
     if (this._notificationQueue.length > 0 && this._notificationViewManager?.isSpaceAvailable()) {
       let nextItemFromQueue = this.getNextItemFromQueue();
       // patch 024-notification-badge-icon
@@ -107,6 +120,23 @@ var SingularNotificationController = class SingularNotificationController {
       if (nextItemFromQueue != null && !this._notificationViewManager.showItem(nextItemFromQueue)) {
         nextItemFromQueue.dispose();
       }
+    }
+  }
+  showPicnicNotification(picnicTime) {
+    let notifications = this._notifications;
+    let notificationViewManager = this._notificationViewManager;
+    if (!notifications || !notificationViewManager) return;
+    let upcoming = PicnicNotificationItem.upcoming(notifications, picnicTime);
+    if (!upcoming || upcoming.stop.start === this._lastNotifiedStart || !notificationViewManager.isSpaceAvailable())
+      return;
+    let { stop, roomId } = upcoming;
+    let value = this._notificationConfig.getValue("styles")?.getValue("picnic");
+    if (!value) return;
+    let item = new PicnicNotificationItem(notifications, this, value, stop, roomId);
+    if (notificationViewManager.showItem(item)) {
+      this._lastNotifiedStart = stop.start;
+    } else {
+      item.dispose();
     }
   }
   addItem(content, styleName, bitmapData, iconAssetUri = null, iconSrc = null, internalLink = null, extraData = null) {

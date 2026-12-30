@@ -60,144 +60,13 @@
             </container>
           </children>
         </container>
-        <border x="13" y="97" width="170" height="495" params="2064" style="109" name="navigation" color="0xffe3e4dd">
+        <scrollable_itemlist_vertical x="13" y="97" width="180" height="495" params="2064" style="100" name="navigation_scroll">
           <children>
-            <text x="11" y="139" width="147" height="20" params="144" style="3" caption="%24%7Bgroups.navigation.yours%7D">
-              <variables>
-                <var key="text_color" value="0x55564c" type="hex"/>
-                <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
-                <var key="multiline" value="true" type="Boolean"/>
-                <var key="word_wrap" value="true" type="Boolean"/>
-                <var key="bold" value="true" type="Boolean"/>
-                <var key="spacing" value="0" type="Number"/>
-                <var key="leading" value="0" type="Number"/>
-              </variables>
-            </text>
-            <region x="8" y="166" width="154" height="39" params="17" style="3" name="navigation_0" treshold="0">
+            <border x="0" y="0" width="170" height="495" params="16" style="109" name="navigation" color="0xffe3e4dd">
               <children>
-                <border x="0" y="0" width="154" height="39" params="144" style="109" name="selection" color="0xfff6f6f0"/>
-                <static_bitmap x="7" y="9" width="20" height="20" params="16" style="3">
+                <text x="11" y="139" width="147" height="20" params="144" style="3" caption="%24%7Bgroups.navigation.yours%7D">
                   <variables>
-                    <var key="asset_uri" value="group_groups_small_icon" type="String"/>
-                    <var key="pivot_point" value="center" type="String"/>
-                    <var key="stretched_x" value="false" type="Boolean"/>
-                    <var key="stretched_y" value="false" type="Boolean"/>
-                  </variables>
-                </static_bitmap>
-                <text x="34" y="10" width="111" height="18" params="3145872" style="3" name="label" caption="%24%7Bgroups.list.0%7D" height_min="18">
-                  <variables>
-                    <var key="auto_size" value="left" type="String"/>
-                    <var key="text_color" value="0x45463e" type="hex"/>
-                    <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
-                    <var key="multiline" value="true" type="Boolean"/>
-                    <var key="word_wrap" value="true" type="Boolean"/>
-                    <var key="spacing" value="0" type="Number"/>
-                    <var key="leading" value="0" type="Number"/>
-                  </variables>
-                </text>
-              </children>
-            </region>
-            <region x="8" y="210" width="154" height="39" params="17" style="3" name="navigation_1" id="1" treshold="0">
-              <children>
-                <border x="0" y="0" width="154" height="39" params="144" style="109" name="selection" color="0xfff6f6f0"/>
-                <static_bitmap x="7" y="9" width="20" height="20" params="16" style="3">
-                  <variables>
-                    <var key="asset_uri" value="newnavigator_icon_group_owner" type="String"/>
-                    <var key="pivot_point" value="center" type="String"/>
-                    <var key="stretched_x" value="false" type="Boolean"/>
-                    <var key="stretched_y" value="false" type="Boolean"/>
-                  </variables>
-                </static_bitmap>
-                <text x="34" y="10" width="111" height="18" params="3145872" style="3" name="label" caption="%24%7Bgroups.list.1%7D" height_min="18">
-                  <variables>
-                    <var key="auto_size" value="left" type="String"/>
-                    <var key="text_color" value="0x45463e" type="hex"/>
-                    <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
-                    <var key="multiline" value="true" type="Boolean"/>
-                    <var key="word_wrap" value="true" type="Boolean"/>
-                    <var key="spacing" value="0" type="Number"/>
-                    <var key="leading" value="0" type="Number"/>
-                  </variables>
-                </text>
-              </children>
-            </region>
-            <region x="8" y="254" width="154" height="39" params="17" style="3" name="navigation_2" id="2" treshold="0">
-              <children>
-                <border x="0" y="0" width="154" height="39" params="144" style="109" name="selection" color="0xfff6f6f0"/>
-                <static_bitmap x="7" y="9" width="20" height="20" params="16" style="3">
-                  <variables>
-                    <var key="asset_uri" value="newnavigator_icon_group_admin" type="String"/>
-                    <var key="pivot_point" value="center" type="String"/>
-                    <var key="stretched_x" value="false" type="Boolean"/>
-                    <var key="stretched_y" value="false" type="Boolean"/>
-                  </variables>
-                </static_bitmap>
-                <text x="34" y="4" width="111" height="30" params="3145872" style="3" name="label" caption="%24%7Bgroups.list.2%7D" height_min="18">
-                  <variables>
-                    <var key="auto_size" value="left" type="String"/>
-                    <var key="text_color" value="0x45463e" type="hex"/>
-                    <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
-                    <var key="multiline" value="true" type="Boolean"/>
-                    <var key="word_wrap" value="true" type="Boolean"/>
-                    <var key="spacing" value="0" type="Number"/>
-                    <var key="leading" value="0" type="Number"/>
-                  </variables>
-                </text>
-              </children>
-            </region>
-            <region x="8" y="298" width="154" height="39" params="17" style="3" name="navigation_3" id="3" treshold="0">
-              <children>
-                <border x="0" y="0" width="154" height="39" params="144" style="109" name="selection" color="0xfff6f6f0"/>
-                <static_bitmap x="7" y="9" width="20" height="20" params="16" style="3">
-                  <variables>
-                    <var key="asset_uri" value="group_groups_invites_icon" type="String"/>
-                    <var key="pivot_point" value="center" type="String"/>
-                    <var key="stretched_x" value="false" type="Boolean"/>
-                    <var key="stretched_y" value="false" type="Boolean"/>
-                  </variables>
-                </static_bitmap>
-                <text x="34" y="10" width="82" height="18" params="3145872" style="3" name="label" caption="%24%7Bgroups.list.3%7D" height_min="18">
-                  <variables>
-                    <var key="auto_size" value="left" type="String"/>
-                    <var key="text_color" value="0x45463e" type="hex"/>
-                    <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
-                    <var key="multiline" value="true" type="Boolean"/>
-                    <var key="word_wrap" value="true" type="Boolean"/>
-                    <var key="spacing" value="0" type="Number"/>
-                    <var key="leading" value="0" type="Number"/>
-                  </variables>
-                </text>
-                <border x="126" y="10" width="21" height="20" params="262160" style="109" name="invitation_count_badge" color="0xffc44a32" visible="false">
-                  <children>
-                    <text x="4" y="1" width="11" height="17" params="4194448" style="3" name="invitation_count" caption="1">
-                      <variables>
-                        <var key="auto_size" value="left" type="String"/>
-                        <var key="text_color" value="0xffffff" type="hex"/>
-                        <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
-                        <var key="bold" value="true" type="Boolean"/>
-                        <var key="spacing" value="0" type="Number"/>
-                        <var key="leading" value="0" type="Number"/>
-                      </variables>
-                    </text>
-                  </children>
-                </border>
-              </children>
-            </region>
-            <region x="8" y="36" width="154" height="39" params="17" style="3" name="navigation_4" id="4" treshold="0">
-              <children>
-                <border x="0" y="0" width="154" height="39" params="144" style="109" name="selection" color="0xff377f99"/>
-                <static_bitmap x="7" y="9" width="20" height="20" params="16" style="3">
-                  <variables>
-                    <var key="asset_uri" value="group_groups_trending_icon" type="String"/>
-                    <var key="pivot_point" value="center" type="String"/>
-                    <var key="stretched_x" value="false" type="Boolean"/>
-                    <var key="stretched_y" value="false" type="Boolean"/>
-                  </variables>
-                </static_bitmap>
-                <text x="34" y="10" width="111" height="18" params="3145872" style="3" name="label" caption="%24%7Bgroups.list.4%7D" height_min="18">
-                  <variables>
-                    <var key="auto_size" value="left" type="String"/>
-                    <var key="text_color" value="0xffffff" type="hex"/>
+                    <var key="text_color" value="0x55564c" type="hex"/>
                     <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
                     <var key="multiline" value="true" type="Boolean"/>
                     <var key="word_wrap" value="true" type="Boolean"/>
@@ -206,70 +75,205 @@
                     <var key="leading" value="0" type="Number"/>
                   </variables>
                 </text>
-              </children>
-            </region>
-            <region x="8" y="80" width="154" height="39" params="17" style="3" name="navigation_5" id="5" treshold="0">
-              <children>
-                <border x="0" y="0" width="154" height="39" params="144" style="109" name="selection" color="0xfff6f6f0"/>
-                <static_bitmap x="7" y="9" width="20" height="20" params="16" style="3">
+                <region x="8" y="166" width="154" height="39" params="17" style="3" name="navigation_0" treshold="0">
+                  <children>
+                    <border x="0" y="0" width="154" height="39" params="144" style="109" name="selection" color="0xfff6f6f0"/>
+                    <static_bitmap x="7" y="9" width="20" height="20" params="16" style="3">
+                      <variables>
+                        <var key="asset_uri" value="group_groups_small_icon" type="String"/>
+                        <var key="pivot_point" value="center" type="String"/>
+                        <var key="stretched_x" value="false" type="Boolean"/>
+                        <var key="stretched_y" value="false" type="Boolean"/>
+                      </variables>
+                    </static_bitmap>
+                    <text x="34" y="10" width="111" height="18" params="3145872" style="3" name="label" caption="%24%7Bgroups.list.0%7D" height_min="18">
+                      <variables>
+                        <var key="auto_size" value="left" type="String"/>
+                        <var key="text_color" value="0x45463e" type="hex"/>
+                        <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                        <var key="multiline" value="true" type="Boolean"/>
+                        <var key="word_wrap" value="true" type="Boolean"/>
+                        <var key="spacing" value="0" type="Number"/>
+                        <var key="leading" value="0" type="Number"/>
+                      </variables>
+                    </text>
+                  </children>
+                </region>
+                <region x="8" y="210" width="154" height="39" params="17" style="3" name="navigation_1" id="1" treshold="0">
+                  <children>
+                    <border x="0" y="0" width="154" height="39" params="144" style="109" name="selection" color="0xfff6f6f0"/>
+                    <static_bitmap x="7" y="9" width="20" height="20" params="16" style="3">
+                      <variables>
+                        <var key="asset_uri" value="newnavigator_icon_group_owner" type="String"/>
+                        <var key="pivot_point" value="center" type="String"/>
+                        <var key="stretched_x" value="false" type="Boolean"/>
+                        <var key="stretched_y" value="false" type="Boolean"/>
+                      </variables>
+                    </static_bitmap>
+                    <text x="34" y="10" width="111" height="18" params="3145872" style="3" name="label" caption="%24%7Bgroups.list.1%7D" height_min="18">
+                      <variables>
+                        <var key="auto_size" value="left" type="String"/>
+                        <var key="text_color" value="0x45463e" type="hex"/>
+                        <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                        <var key="multiline" value="true" type="Boolean"/>
+                        <var key="word_wrap" value="true" type="Boolean"/>
+                        <var key="spacing" value="0" type="Number"/>
+                        <var key="leading" value="0" type="Number"/>
+                      </variables>
+                    </text>
+                  </children>
+                </region>
+                <region x="8" y="254" width="154" height="39" params="17" style="3" name="navigation_2" id="2" treshold="0">
+                  <children>
+                    <border x="0" y="0" width="154" height="39" params="144" style="109" name="selection" color="0xfff6f6f0"/>
+                    <static_bitmap x="7" y="9" width="20" height="20" params="16" style="3">
+                      <variables>
+                        <var key="asset_uri" value="newnavigator_icon_group_admin" type="String"/>
+                        <var key="pivot_point" value="center" type="String"/>
+                        <var key="stretched_x" value="false" type="Boolean"/>
+                        <var key="stretched_y" value="false" type="Boolean"/>
+                      </variables>
+                    </static_bitmap>
+                    <text x="34" y="4" width="111" height="30" params="3145872" style="3" name="label" caption="%24%7Bgroups.list.2%7D" height_min="18">
+                      <variables>
+                        <var key="auto_size" value="left" type="String"/>
+                        <var key="text_color" value="0x45463e" type="hex"/>
+                        <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                        <var key="multiline" value="true" type="Boolean"/>
+                        <var key="word_wrap" value="true" type="Boolean"/>
+                        <var key="spacing" value="0" type="Number"/>
+                        <var key="leading" value="0" type="Number"/>
+                      </variables>
+                    </text>
+                  </children>
+                </region>
+                <region x="8" y="298" width="154" height="39" params="17" style="3" name="navigation_3" id="3" treshold="0">
+                  <children>
+                    <border x="0" y="0" width="154" height="39" params="144" style="109" name="selection" color="0xfff6f6f0"/>
+                    <static_bitmap x="7" y="9" width="20" height="20" params="16" style="3">
+                      <variables>
+                        <var key="asset_uri" value="group_groups_invites_icon" type="String"/>
+                        <var key="pivot_point" value="center" type="String"/>
+                        <var key="stretched_x" value="false" type="Boolean"/>
+                        <var key="stretched_y" value="false" type="Boolean"/>
+                      </variables>
+                    </static_bitmap>
+                    <text x="34" y="10" width="82" height="18" params="3145872" style="3" name="label" caption="%24%7Bgroups.list.3%7D" height_min="18">
+                      <variables>
+                        <var key="auto_size" value="left" type="String"/>
+                        <var key="text_color" value="0x45463e" type="hex"/>
+                        <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                        <var key="multiline" value="true" type="Boolean"/>
+                        <var key="word_wrap" value="true" type="Boolean"/>
+                        <var key="spacing" value="0" type="Number"/>
+                        <var key="leading" value="0" type="Number"/>
+                      </variables>
+                    </text>
+                    <border x="126" y="10" width="21" height="20" params="262160" style="109" name="invitation_count_badge" color="0xffc44a32" visible="false">
+                      <children>
+                        <text x="4" y="1" width="11" height="17" params="4194448" style="3" name="invitation_count" caption="1">
+                          <variables>
+                            <var key="auto_size" value="left" type="String"/>
+                            <var key="text_color" value="0xffffff" type="hex"/>
+                            <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                            <var key="bold" value="true" type="Boolean"/>
+                            <var key="spacing" value="0" type="Number"/>
+                            <var key="leading" value="0" type="Number"/>
+                          </variables>
+                        </text>
+                      </children>
+                    </border>
+                  </children>
+                </region>
+                <region x="8" y="36" width="154" height="39" params="17" style="3" name="navigation_4" id="4" treshold="0">
+                  <children>
+                    <border x="0" y="0" width="154" height="39" params="144" style="109" name="selection" color="0xff377f99"/>
+                    <static_bitmap x="7" y="9" width="20" height="20" params="16" style="3">
+                      <variables>
+                        <var key="asset_uri" value="group_groups_trending_icon" type="String"/>
+                        <var key="pivot_point" value="center" type="String"/>
+                        <var key="stretched_x" value="false" type="Boolean"/>
+                        <var key="stretched_y" value="false" type="Boolean"/>
+                      </variables>
+                    </static_bitmap>
+                    <text x="34" y="10" width="111" height="18" params="3145872" style="3" name="label" caption="%24%7Bgroups.list.4%7D" height_min="18">
+                      <variables>
+                        <var key="auto_size" value="left" type="String"/>
+                        <var key="text_color" value="0xffffff" type="hex"/>
+                        <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                        <var key="multiline" value="true" type="Boolean"/>
+                        <var key="word_wrap" value="true" type="Boolean"/>
+                        <var key="bold" value="true" type="Boolean"/>
+                        <var key="spacing" value="0" type="Number"/>
+                        <var key="leading" value="0" type="Number"/>
+                      </variables>
+                    </text>
+                  </children>
+                </region>
+                <region x="8" y="80" width="154" height="39" params="17" style="3" name="navigation_5" id="5" treshold="0">
+                  <children>
+                    <border x="0" y="0" width="154" height="39" params="144" style="109" name="selection" color="0xfff6f6f0"/>
+                    <static_bitmap x="7" y="9" width="20" height="20" params="16" style="3">
+                      <variables>
+                        <var key="asset_uri" value="group_groups_new_icon" type="String"/>
+                        <var key="pivot_point" value="center" type="String"/>
+                        <var key="stretched_x" value="false" type="Boolean"/>
+                        <var key="stretched_y" value="false" type="Boolean"/>
+                      </variables>
+                    </static_bitmap>
+                    <text x="34" y="10" width="111" height="18" params="3145872" style="3" name="label" caption="%24%7Bgroups.list.5%7D" height_min="18">
+                      <variables>
+                        <var key="auto_size" value="left" type="String"/>
+                        <var key="text_color" value="0x45463e" type="hex"/>
+                        <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                        <var key="multiline" value="true" type="Boolean"/>
+                        <var key="word_wrap" value="true" type="Boolean"/>
+                        <var key="spacing" value="0" type="Number"/>
+                        <var key="leading" value="0" type="Number"/>
+                      </variables>
+                    </text>
+                  </children>
+                </region>
+                <text x="11" y="10" width="147" height="20" params="144" style="3" caption="%24%7Bgroups.navigation.discover%7D">
                   <variables>
-                    <var key="asset_uri" value="group_groups_new_icon" type="String"/>
-                    <var key="pivot_point" value="center" type="String"/>
-                    <var key="stretched_x" value="false" type="Boolean"/>
-                    <var key="stretched_y" value="false" type="Boolean"/>
-                  </variables>
-                </static_bitmap>
-                <text x="34" y="10" width="111" height="18" params="3145872" style="3" name="label" caption="%24%7Bgroups.list.5%7D" height_min="18">
-                  <variables>
-                    <var key="auto_size" value="left" type="String"/>
-                    <var key="text_color" value="0x45463e" type="hex"/>
+                    <var key="text_color" value="0x55564c" type="hex"/>
                     <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
                     <var key="multiline" value="true" type="Boolean"/>
                     <var key="word_wrap" value="true" type="Boolean"/>
+                    <var key="bold" value="true" type="Boolean"/>
                     <var key="spacing" value="0" type="Number"/>
                     <var key="leading" value="0" type="Number"/>
                   </variables>
                 </text>
+                <container x="10" y="129" width="150" height="1" params="144" style="3" color="0xffffc3c5ba" background="true"/>
+                <region x="8" y="446" width="154" height="39" params="1041" style="3" name="create_group" treshold="0">
+                  <children>
+                    <border x="0" y="0" width="154" height="39" params="144" style="109" name="create_group_background" color="0xfff6f6f0"/>
+                    <static_bitmap x="7" y="9" width="20" height="20" params="16" style="3">
+                      <variables>
+                        <var key="asset_uri" value="wired_add" type="String"/>
+                        <var key="pivot_point" value="center" type="String"/>
+                        <var key="stretched_x" value="false" type="Boolean"/>
+                        <var key="stretched_y" value="false" type="Boolean"/>
+                      </variables>
+                    </static_bitmap>
+                    <text x="34" y="10" width="111" height="18" params="3145872" style="3" caption="%24%7Bgroups.create%7D" height_min="18">
+                      <variables>
+                        <var key="auto_size" value="left" type="String"/>
+                        <var key="text_color" value="0x45463e" type="hex"/>
+                        <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                        <var key="multiline" value="true" type="Boolean"/>
+                        <var key="word_wrap" value="true" type="Boolean"/>
+                        <var key="spacing" value="0" type="Number"/>
+                        <var key="leading" value="0" type="Number"/>
+                      </variables>
+                    </text>
+                  </children>
+                </region>
               </children>
-            </region>
-            <text x="11" y="10" width="147" height="20" params="144" style="3" caption="%24%7Bgroups.navigation.discover%7D">
-              <variables>
-                <var key="text_color" value="0x55564c" type="hex"/>
-                <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
-                <var key="multiline" value="true" type="Boolean"/>
-                <var key="word_wrap" value="true" type="Boolean"/>
-                <var key="bold" value="true" type="Boolean"/>
-                <var key="spacing" value="0" type="Number"/>
-                <var key="leading" value="0" type="Number"/>
-              </variables>
-            </text>
-            <container x="10" y="129" width="150" height="1" params="144" style="3" color="0xffffc3c5ba" background="true"/>
-            <region x="8" y="446" width="154" height="39" params="1041" style="3" name="create_group" treshold="0">
-              <children>
-                <border x="0" y="0" width="154" height="39" params="144" style="109" name="create_group_background" color="0xfff6f6f0"/>
-                <static_bitmap x="7" y="9" width="20" height="20" params="16" style="3">
-                  <variables>
-                    <var key="asset_uri" value="wired_add" type="String"/>
-                    <var key="pivot_point" value="center" type="String"/>
-                    <var key="stretched_x" value="false" type="Boolean"/>
-                    <var key="stretched_y" value="false" type="Boolean"/>
-                  </variables>
-                </static_bitmap>
-                <text x="34" y="10" width="111" height="18" params="3145872" style="3" caption="%24%7Bgroups.create%7D" height_min="18">
-                  <variables>
-                    <var key="auto_size" value="left" type="String"/>
-                    <var key="text_color" value="0x45463e" type="hex"/>
-                    <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
-                    <var key="multiline" value="true" type="Boolean"/>
-                    <var key="word_wrap" value="true" type="Boolean"/>
-                    <var key="spacing" value="0" type="Number"/>
-                    <var key="leading" value="0" type="Number"/>
-                  </variables>
-                </text>
-              </children>
-            </region>
+            </border>
           </children>
-        </border>
+        </scrollable_itemlist_vertical>
         <container x="195" y="97" width="498" height="495" params="2192" style="3" name="content">
           <children>
             <button x="400" y="0" width="98" height="29" params="131153" style="5" name="reject_all" caption="%24%7Bgroups.invitation.reject_all%7D" color="0xffd94036" visible="false" width_min="98" width_max="98">

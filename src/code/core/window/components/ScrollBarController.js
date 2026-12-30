@@ -357,6 +357,9 @@ var ScrollBarController = class ScrollBarController extends InteractiveControlle
     }
     this.updateLiftSizeAndPosition();
   }
+  stopSmoothScrolling() {
+    this._smoothScroller?.stop();
+  }
   scrollWithWheel(delta) {
     return this._smoothScroller != null && this._smoothScroller.scrollWithWheel(delta);
   }

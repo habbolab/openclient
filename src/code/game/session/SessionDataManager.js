@@ -4,6 +4,7 @@ var SessionDataManager = class SessionDataManager extends Component {
   }
   static SETUP_WITHOUT_COMMUNICATION = 1;
   static MAX_CACHED_FURNI_NAME_TRANSLATIONS = 3;
+  _picnicClock = null;
   _id = 0;
   _name = "";
   _figure = "";
@@ -148,6 +149,8 @@ var SessionDataManager = class SessionDataManager extends Component {
   }
   dispose() {
     if (!this.disposed) {
+      this._picnicClock?.dispose();
+      this._picnicClock = null;
       this.removeFocusListeners();
       this._pendingFurniNameLoad?.controller.abort();
       this._pendingFurniNameLoad = null;
@@ -202,6 +205,9 @@ var SessionDataManager = class SessionDataManager extends Component {
   }
   get isRealNoob() {
     return this._noobnessLevel === NoobnessLevelEnum.REAL_NOOB;
+  }
+  get picnicTime() {
+    return this._picnicClock?.now() ?? null;
   }
   get userId() {
     return this._id;
@@ -538,6 +544,8 @@ var SessionDataManager = class SessionDataManager extends Component {
     let visibilityChangeListener = this.onDocumentVisibilityChange.bind(this);
     let events = this.context.events;
     let handshakedListener = __name(() => {
+      this._picnicClock?.dispose();
+      this._picnicClock = null;
       if (this._focusLost) {
         this.send(new ClientFocusLostMessageComposer());
       }
@@ -570,6 +578,7 @@ var SessionDataManager = class SessionDataManager extends Component {
     if (this._focusLost) {
       this._focusLost = false;
       this.send(new ClientFocusGainedMessageComposer());
+      this._picnicClock?.resume();
     }
   }
   onDocumentVisibilityChange() {
@@ -768,6 +777,13 @@ var SessionDataManager = class SessionDataManager extends Component {
     let userObjectParser = ClassUtils.getParserAs(messageEvent, UserObjectMessageParser);
     if (userObjectParser != null) {
       this._id = userObjectParser.id;
+      if (
+        !this._picnicClock &&
+        this._communication &&
+        getPicnicRoomId(this.getProperty(HabboProperty.ENVIRONMENT_ID))
+      ) {
+        this._picnicClock = new PicnicClock(this._communication);
+      }
       this._name = userObjectParser.name;
       this._respectTotal = userObjectParser.respectTotal;
       this._respectLeft = userObjectParser.respectLeft;

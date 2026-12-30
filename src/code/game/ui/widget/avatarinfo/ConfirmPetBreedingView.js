@@ -17,6 +17,8 @@ var ConfirmPetBreedingView = class ConfirmPetBreedingView {
   static ELEM_OK_BUTTON = "ok_button";
   static BUTTON_LIST = "button_list";
   _window = null;
+  _scrollBar = null;
+  _buttonListY = 0;
   _previewerDisposed = false;
   _requestRoomObjectId = 0;
   _targetRoomObjectId = 0;
@@ -36,8 +38,10 @@ var ConfirmPetBreedingView = class ConfirmPetBreedingView {
   dispose() {
     if (!this.disposed) {
       this._previewerDisposed = true;
+      this._window?.removeEventListener(WindowEvent.WINDOW_EVENT_PARENT_RESIZED, this.fitToDesktop);
       this._window?.dispose();
       this._window = null;
+      this._scrollBar = null;
       this._pendingImageRequests.dispose();
     }
   }
@@ -121,8 +125,27 @@ var ConfirmPetBreedingView = class ConfirmPetBreedingView {
       this._window = content != null ? this._widget.windowManager?.buildFromXML(content) : null;
       if (this._window == null) return;
       this.addClickListener(ConfirmPetBreedingView.ELEM_CLOSE_BUTTON);
+      this._window.keepFullHeightVisible = true;
+      this._buttonListY = this._window.findChildByName(ConfirmPetBreedingView.BUTTON_LIST).y;
+      this._window.addEventListener(WindowEvent.WINDOW_EVENT_PARENT_RESIZED, this.fitToDesktop);
+      let childByName = this._window.findChildByName(ConfirmPetBreedingView.ELEM_LIST);
+      childByName.setParamFlag(WindowParam.WINDOW_PARAM_RESIZE_TO_ACCOMMODATE_CHILDREN, false);
+      childByName.setParamFlag(WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR, true);
+      childByName.resizeOnItemUpdate = false;
+      let content2 = this._window.content;
+      this._scrollBar = content2.context.create(
+        "breeding_scroll",
+        "",
+        WindowType.WINDOW_TYPE_SCROLLBAR_VERTICAL,
+        childByName.style,
+        WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT | WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR,
+        new FlashRectangle(content2.width - 9, childByName.y, 9, childByName.height),
+        null,
+        content2,
+        0,
+      );
+      this._scrollBar.scrollable = childByName;
     }
-    this._window.center();
     this._window.visible = true;
     this.addClickListener(ConfirmPetBreedingView.ELEM_SAVE_BUTTON);
     this.addClickListener(ConfirmPetBreedingView.ELEM_CANCEL_BUTTON);
@@ -156,6 +179,7 @@ var ConfirmPetBreedingView = class ConfirmPetBreedingView {
       rarityCategoryIndex++;
     }
     this.arrangeListItems();
+    this._window.center();
     this._window.findChildByName("puppy.name.input")?.setSelection(0, 0);
     this._window.invalidate();
   }
@@ -185,8 +209,26 @@ var ConfirmPetBreedingView = class ConfirmPetBreedingView {
     this.arrangeListItem(ConfirmPetBreedingView.ELEM_PET2_ITEMLIST);
     this.arrangeListItem(ConfirmPetBreedingView.PREVIEW_LIST);
     this.arrangeListItem(ConfirmPetBreedingView.ELEM_LIST);
-    this._window?.resizeToFitContent();
+    let childByName = this._window.findChildByName(ConfirmPetBreedingView.ELEM_LIST);
+    this._scrollBar.stopSmoothScrolling();
+    childByName.stopSmoothScrolling();
+    childByName.scrollV = 0;
+    this.fitToDesktop();
   }
+  fitToDesktop = __name(() => {
+    let window = this._window;
+    let childByName = window.findChildByName(ConfirmPetBreedingView.ELEM_LIST);
+    let childByName2 = window.findChildByName(ConfirmPetBreedingView.BUTTON_LIST);
+    let availableHeight = window.desktop.height - window.content.y - childByName2.height;
+    childByName2.y = Math.min(this._buttonListY, Math.max(100, availableHeight));
+    childByName.height = Math.min(
+      childByName.scrollableRegion.height,
+      childByName2.y - childByName.y - childByName.spacing,
+    );
+    this._scrollBar.height = childByName.height;
+    this._scrollBar.visible = childByName.maxScrollV > 0;
+    window.resizeToFitContent();
+  }, "fitToDesktop");
   arrangeListItem(elementName) {
     this._window?.findChildByName(elementName)?.arrangeListItems();
   }

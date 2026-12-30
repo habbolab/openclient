@@ -48,10 +48,8 @@ var WiredUIConfigurationUI = class WiredUIConfigurationUI extends AbstractUbuntu
     }
     sections.push(this.footerPreset);
     let frameWidth = isCutscene ? 580 : isKeyboard ? 460 : 400;
-    let scrollParams = null;
     if (isKeyboard || isCutscene) {
       let desktop = this.roomEvents.windowManager.getDesktop(1);
-      scrollParams = new ListScrollParams(false, 0, Math.max(160, desktop.height - 80), isCutscene, true);
       frameWidth = Math.min(frameWidth, desktop.width - 24);
     }
     this.framePreset = presetManager.createFramePreset(
@@ -61,7 +59,7 @@ var WiredUIConfigurationUI = class WiredUIConfigurationUI extends AbstractUbuntu
       -1,
       false,
       false,
-      scrollParams,
+      ListScrollParams.STICKY,
     );
     this.framePreset.resizeToWidth(frameWidth);
     this.framePreset.title = "${wired.ui.configuration.title." + configurationType + "}";
@@ -106,9 +104,6 @@ var WiredUIConfigurationUI = class WiredUIConfigurationUI extends AbstractUbuntu
     super.hide();
   }
   get isRememberLocation() {
-    return true;
-  }
-  get isBoundToParentRect() {
     return true;
   }
 };

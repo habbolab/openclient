@@ -11,6 +11,7 @@ var RewardTrackTaskDetailsView = class {
     __name(this, "RewardTrackTaskDetailsView");
   }
   _task = null;
+  _scrolledLevelIndex = -1;
   _levelViews = [];
   _hintInternalLink = null;
   _disposed = false;
@@ -26,13 +27,44 @@ var RewardTrackTaskDetailsView = class {
     this.taskNameText.text = this.localize("reward_track." + task.track.id + ".task." + task.id + ".name");
     this.taskDescriptionText.text = this.localize("reward_track." + task.track.id + ".task." + task.id + ".desc");
     this.taskImage.assetUri = this._controller.getTaskIconAssetName(task);
-    this.taskHintText.text = this.localize("reward_track." + task.track.id + ".task." + task.id + ".hint.desc");
     let hintKey = "reward_track." + task.track.id + ".task." + task.id + ".hint";
     this._hintInternalLink = this._controller.getProperty(hintKey + ".internal_link");
     this.hintButton.visible = this._hintInternalLink !== "";
     this.hintButton.caption = "${" + hintKey + ".button_text}";
+    let taskHintText = this.taskHintText;
+    taskHintText.width =
+      (this.hintButton.visible ? this.hintButton.x - 10 : taskHintText.parent.width - 16) - taskHintText.x;
+    taskHintText.text = this.localize(hintKey + ".desc");
     this.rebuildLevels(shouldAnimate);
     this.scrollActiveLevelIntoView();
+  }
+  layout(isCompact) {
+    let taskInfoHeader = this._window.findChildByName("task_info_header");
+    let taskLevels = this._window.findChildByName("task_levels");
+    let taskHintBorder = this._window.findChildByName("task_hint_border");
+    let levelsList = this.levelsList;
+    let levelsListY = isCompact ? 32 : 35;
+    let maxBottom = taskHintBorder.y - 8;
+    taskInfoHeader.height = isCompact ? Math.max(61, Math.min(127, maxBottom - levelsListY - 150)) : 128;
+    let taskImage = this.taskImage;
+    taskImage.zoomX = taskImage.zoomY = isCompact ? 1 : 2;
+    taskImage.rectangle = isCompact
+      ? new FlashRectangle(16, Math.floor((taskInfoHeader.height - 50) / 2), 52, 50)
+      : new FlashRectangle(23, 23, 104, 100);
+    let textOffsetY = Math.floor((taskInfoHeader.height - 61) / 2);
+    this.taskNameRegion.x = isCompact ? 78 : 137;
+    this.taskNameRegion.y = isCompact ? textOffsetY + 8 : 35;
+    this.taskDescriptionText.rectangle = isCompact
+      ? new FlashRectangle(78, textOffsetY + 29, 528, taskInfoHeader.height - textOffsetY - 29)
+      : new FlashRectangle(137, 59, 469, 63);
+    taskLevels.y = isCompact ? taskInfoHeader.height : 127;
+    taskLevels.height = isCompact ? maxBottom - taskLevels.y : 200;
+    levelsList.y = levelsListY;
+    levelsList.height = isCompact ? taskLevels.height - levelsListY : 150;
+    levelsList.spacing = levelsList.height < 105 ? 4 : 9;
+    if (this._task) {
+      this.scrollActiveLevelIntoView();
+    }
   }
   clear() {
     this._task = null;
@@ -43,6 +75,9 @@ var RewardTrackTaskDetailsView = class {
   }
   refresh(shouldAnimate) {
     for (let levelView of this._levelViews) levelView.refresh(shouldAnimate);
+    if (this._task && this._task.activeLevelIndex !== this._scrolledLevelIndex) {
+      this.scrollActiveLevelIntoView();
+    }
   }
   update(deltaMs) {
     for (let levelView of this._levelViews) levelView.update(deltaMs);
@@ -67,11 +102,12 @@ var RewardTrackTaskDetailsView = class {
     }
   }
   scrollActiveLevelIntoView() {
+    this._scrolledLevelIndex = this._task.activeLevelIndex;
     if (this.levelsList.maxScrollV <= 0) {
       this.levelsList.scrollV = 0;
       return;
     }
-    let activeLevelView = this._levelViews[this._task.activeLevelIndex];
+    let activeLevelView = this._levelViews[this._scrolledLevelIndex];
     let visibleRegion = this.levelsList.visibleRegion;
     let levelTop = Math.trunc(activeLevelView.window.y);
     let levelBottom = Math.trunc(levelTop + activeLevelView.window.height);

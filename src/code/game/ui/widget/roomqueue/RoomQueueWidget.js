@@ -8,6 +8,8 @@ var RoomQueueWidget = class extends RoomWidgetBase {
   _hasClub = false;
   _activeTarget = "";
   _isClubQueue = false;
+  _compact = false;
+  _savedLayout = null;
   constructor(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager, config) {
     super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager);
     this._config = config;
@@ -33,7 +35,43 @@ var RoomQueueWidget = class extends RoomWidgetBase {
   removeWindow() {
     this._window?.dispose();
     this._window = null;
+    this._savedLayout = null;
   }
+  setCompact(compact) {
+    if (!(this.disposed || this._compact === compact)) {
+      this._compact = compact;
+      this.applyCompactLayout();
+    }
+  }
+  applyCompactLayout = __name(() => {
+    let window = this._window;
+    if (window == null) return;
+    let infoText = window.findChildByName("info_text");
+    let cancelButton = window.findChildByName("cancel_button");
+    let close = window.findChildByTag("close");
+    if (!(infoText == null || cancelButton == null || close == null)) {
+      if (!this._compact) {
+        if (this._savedLayout == null) return;
+        window.removeEventListener(WindowEvent.WINDOW_EVENT_PARENT_RESIZED, this.applyCompactLayout);
+        window.rectangle = this._savedLayout.bounds;
+        infoText.y = this._savedLayout.infoTextY;
+        close.toolTipCaption = this._savedLayout.closeToolTip;
+        cancelButton.visible = true;
+        this._savedLayout = null;
+        return;
+      }
+      if (this._savedLayout == null) {
+        this._savedLayout = { bounds: window.rectangle, infoTextY: infoText.y, closeToolTip: close.toolTipCaption };
+        close.toolTipCaption = cancelButton.caption;
+        cancelButton.visible = false;
+        infoText.y = 13;
+        window.addEventListener(WindowEvent.WINDOW_EVENT_PARENT_RESIZED, this.applyCompactLayout);
+      }
+      window.height = window.margins.top + infoText.bottom + 9;
+      window.x = Math.max(0, Math.min(10, window.desktop.width - window.width));
+      window.y = Math.max(0, window.desktop.height - 64 - window.height);
+    }
+  }, "applyCompactLayout");
   onQueueStatus = __name((event) => {
     if (event != null) {
       if (event.isActive) {
@@ -90,6 +128,9 @@ var RoomQueueWidget = class extends RoomWidgetBase {
     let clubContainer = this._window.findChildByName("club_container");
     if (clubContainer != null) {
       clubContainer.visible = !this._hasClub;
+    }
+    if (this._compact) {
+      this.applyCompactLayout();
     }
     this._window.visible = true;
   }

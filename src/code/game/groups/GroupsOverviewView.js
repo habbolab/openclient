@@ -1,21 +1,27 @@
-var GroupsOverviewView = class {
+var GroupsOverviewView = class GroupsOverviewView {
   constructor(controller) {
     this._controller = controller;
     this._window = controller.createFrame("groups_overview");
+    this._initialHeight_ = this._window.height;
+    this._window.keepFullHeightVisible = true;
     this._list = new GroupsOverviewList(controller, this.listContainer);
     this.toggleListeners(true);
+    this.fitToDesktop();
     this._window.center();
     this.updateInvitationCount();
   }
   static {
     __name(this, "GroupsOverviewView");
   }
+  static MIN_HEIGHT = 360;
   _window;
+  _initialHeight_;
   _list;
   _isSettingSearchText = false;
   _disposed = false;
   toggleListeners(attach) {
     let method = attach ? "addEventListener" : "removeEventListener";
+    this._window[method](WindowEvent.WINDOW_EVENT_PARENT_RESIZED, this.fitToDesktop);
     this.groupSettingsButton[method](WindowMouseEvent.CLICK, this.onSettings);
     this.rejectAllButton[method](WindowMouseEvent.CLICK, this.onRejectAll);
     this.closeButton[method](WindowMouseEvent.CLICK, this.onClose);
@@ -33,6 +39,17 @@ var GroupsOverviewView = class {
       navigationItem[method](WindowMouseEvent.OUT, this.onNavigationHover);
     }
   }
+  fitToDesktop = __name(() => {
+    this._window.height = Math.min(
+      this._initialHeight_,
+      Math.max(GroupsOverviewView.MIN_HEIGHT, this._window.desktop.height),
+    );
+    let navigation = this._window.findChildByName("navigation");
+    let navigationScroll = this._window.findChildByName("navigation_scroll");
+    let navigationItem = this.getNavigationItem(HabboGroupBrowser.INVITES);
+    navigation.height = Math.max(navigationScroll.height, navigationItem.bottom + this.createGroupButton.height + 16);
+    this._list.updateRowWidths();
+  }, "fitToDesktop");
   show() {
     this._window.visible = true;
     this._window.activate();

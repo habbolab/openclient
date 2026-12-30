@@ -10,6 +10,7 @@ var RewardTrackTaskFilterButtonView = class RewardTrackTaskFilterButtonView {
     this.selectedView.setParamFlag(WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR, false);
     this.selectedView.interactiveCursorDisabled = true;
     this.buttonText.text = "${" + labelKey + "}";
+    this._naturalWidth = Math.max(RewardTrackTaskFilterButtonView.MIN_WIDTH, Math.ceil(this.buttonText.textWidth) + 18);
     this._window.addEventListener(WindowMouseEvent.CLICK, this._onClick);
     this._window.addEventListener(WindowMouseEvent.OVER, this.onWindowMouseOver);
     this._window.addEventListener(WindowMouseEvent.OUT, this.onWindowMouseOut);
@@ -17,6 +18,8 @@ var RewardTrackTaskFilterButtonView = class RewardTrackTaskFilterButtonView {
   static {
     __name(this, "RewardTrackTaskFilterButtonView");
   }
+  static MIN_WIDTH = 64;
+  _naturalWidth;
   static SELECTED_TEXT_COLOR = 4294967295;
   static NOT_SELECTED_TEXT_COLOR = 4282664004;
   _defaultNotSelectedColor;
@@ -24,6 +27,18 @@ var RewardTrackTaskFilterButtonView = class RewardTrackTaskFilterButtonView {
   _active = false;
   _hovered = false;
   _disposed = false;
+  layout(width) {
+    let buttonText = this.buttonText;
+    let text = buttonText.text;
+    this.window.width = width;
+    buttonText.width = width - 8;
+    buttonText.x = 4;
+    if (buttonText.textWidth > buttonText.width && !this._window.toolTipCaption) {
+      this._window.toolTipCaption = text;
+      buttonText.autoSize = TextFieldAutoSize.NONE;
+      buttonText.overflowReplace = "...";
+    }
+  }
   setActive(active) {
     this._active = active;
     this.refreshState();

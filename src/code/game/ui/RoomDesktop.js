@@ -70,6 +70,7 @@ var RoomDesktop = class RoomDesktop {
   _zoomChangedMillis = 0;
   _pivot = null;
   _cinematicController;
+  _picnicShow = null;
   _targetZoomScale = Number.NaN;
   _lastZoomScrollMillis = 0;
   _botSkillListUpdateEvent = null;
@@ -229,7 +230,13 @@ var RoomDesktop = class RoomDesktop {
     this._communicationManager = communicationManager;
   }
   set friendList(friendList) {
-    this._friendList = friendList;
+    if (this._friendList !== friendList) {
+      this._friendList?.events?.removeEventListener?.(FriendRequestEvent.ACCEPTED, this.onFriendRequestRemoved);
+      this._friendList?.events?.removeEventListener?.(FriendRequestEvent.DECLINED, this.onFriendRequestRemoved);
+      this._friendList = friendList;
+      this._friendList?.events?.addEventListener?.(FriendRequestEvent.ACCEPTED, this.onFriendRequestRemoved);
+      this._friendList?.events?.addEventListener?.(FriendRequestEvent.DECLINED, this.onFriendRequestRemoved);
+    }
   }
   set avatarRenderManager_(avatarRenderManager) {
     this._avatarRenderManager = avatarRenderManager;
@@ -332,7 +339,12 @@ var RoomDesktop = class RoomDesktop {
   cancelAnimatedRoomZoom() {
     this._targetZoomScale = Number.NaN;
   }
+  previewPicnicShow(mode) {
+    this._picnicShow?.preview(mode);
+  }
   dispose() {
+    this._picnicShow?.dispose();
+    this._picnicShow = null;
     this._cinematicController?.dispose();
     this._cinematicController = null;
     this._desktopStage?.removeEventListener(FlashEvent.MOUSE_LEAVE, this.onDesktopStageMouseLeave);
@@ -394,6 +406,7 @@ var RoomDesktop = class RoomDesktop {
     this._wiredMenu = null;
     this._updateListeners = [];
     this._canvasIds = [];
+    this.friendList = null;
     this._layoutManager.dispose();
     this._roomViewerMode = null;
     this._roomCanvasWrapper = null;
@@ -860,6 +873,15 @@ var RoomDesktop = class RoomDesktop {
     this._layoutManager.addRoomView(roomView);
     this._canvasIds.push(canvasId);
     this._cinematicController?.initializeView(roomView, roomCanvas);
+    if (this._canvasIds.length === 1 && this._cinematicController != null && this._assets != null) {
+      this._picnicShow = PicnicShowController.create_(
+        this,
+        this._cinematicController,
+        roomView,
+        roomCanvas,
+        this._assets,
+      );
+    }
     if (this._desktopStage == null) {
       this._desktopStage = roomCanvas.stage;
       this._desktopStage?.addEventListener(FlashEvent.MOUSE_LEAVE, this.onDesktopStageMouseLeave);
@@ -967,6 +989,7 @@ var RoomDesktop = class RoomDesktop {
     }
     for (let listener of this._updateListeners) listener.update();
     this._cinematicController?.update(deltaTime);
+    this._picnicShow?.update();
     this.updateColor();
   }
   getWidgetState(widgetType) {
@@ -1021,6 +1044,7 @@ var RoomDesktop = class RoomDesktop {
       this._zoomChangedMillis = timer;
     }
   }
+  onFriendRequestRemoved = __name((event) => this.processEvent(event), "onFriendRequestRemoved");
   onToolbarEvent = __name((event) => {
     if (event.type === HabboToolbarEvent.ZOOM_TOGGLE) {
       this.toggleZoom();

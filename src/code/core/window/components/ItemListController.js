@@ -367,6 +367,10 @@ var ItemListController = class extends WindowController {
   get isScrollHorizontal() {
     return this._horizontal;
   }
+  stopSmoothScrolling() {
+    this._horizontalSmoothScroller?.stop();
+    this._verticalSmoothScroller?.stop();
+  }
   scrollWithWheel(delta, horizontal = false) {
     return this.getSmoothScroller(horizontal).scrollWithWheel(delta);
   }

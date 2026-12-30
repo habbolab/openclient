@@ -11,6 +11,10 @@ var CursedDragonAdoptionView = class CursedDragonAdoptionView {
     this.blueAdoptButton.addEventListener(WindowMouseEvent.CLICK, this.onBlueAdopt);
     this.purpleAdoptButton.addEventListener(WindowMouseEvent.CLICK, this.onPurpleAdopt);
     this._preview = new CursedDragonPreviewView(controller, this._window);
+    this._initialHeight_ = this._window.height;
+    this._window.keepFullHeightVisible = true;
+    this._window.addEventListener(WindowEvent.WINDOW_EVENT_PARENT_RESIZED, this.fitToDesktop);
+    this.fitToDesktop();
     this._window.center();
     this._window.visible = false;
   }
@@ -19,11 +23,19 @@ var CursedDragonAdoptionView = class CursedDragonAdoptionView {
   }
   static DESKTOP_WINDOW_LAYER = 1;
   _window;
+  _initialHeight_;
   _preview;
   _confirmWindow = null;
   _selectedAdoptionType = -1;
   _disposed = false;
+  fitToDesktop = __name(() => {
+    let window = this._window;
+    window.height = Math.min(this._initialHeight_, Math.max(window.content.y + 100, window.desktop.height));
+  }, "fitToDesktop");
   show() {
+    let adoptionScroll = this._window.findChildByName("adoption_scroll");
+    adoptionScroll.stopSmoothScrolling();
+    adoptionScroll.scrollV = 0;
     this._window.visible = true;
     this._window.activate();
     this._preview.show();
@@ -102,6 +114,7 @@ var CursedDragonAdoptionView = class CursedDragonAdoptionView {
     if (!this._disposed) {
       this._disposed = true;
       this.closeConfirmation();
+      this._window.removeEventListener(WindowEvent.WINDOW_EVENT_PARENT_RESIZED, this.fitToDesktop);
       this.closeButton.removeEventListener(WindowMouseEvent.CLICK, this.onClose);
       this.blueAdoptButton.removeEventListener(WindowMouseEvent.CLICK, this.onBlueAdopt);
       this.purpleAdoptButton.removeEventListener(WindowMouseEvent.CLICK, this.onPurpleAdopt);

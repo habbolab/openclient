@@ -359,7 +359,16 @@ var PresetManager = class {
     listScrollParams = null,
   ) {
     return this.wiredStyle.useInnerBorder
-      ? this.createPreset(InnerBorderFramePreset, presets, callback, holderKey, code, mouseScalingTarget)
+      ? this.createPreset(
+          InnerBorderFramePreset,
+          presets,
+          callback,
+          holderKey,
+          code,
+          mouseScalingTarget,
+          false,
+          listScrollParams,
+        )
       : this.createPreset(
           FramePreset,
           presets,

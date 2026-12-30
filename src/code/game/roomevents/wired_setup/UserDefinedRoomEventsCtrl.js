@@ -593,7 +593,7 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
     this.createDelaySection(this._editing, this._editedElement, wiredUIBuilder);
     this.createAdvancedSections(this._editing, this._editedElement, wiredUIBuilder);
     this.createFooter(wiredUIBuilder);
-    wiredUIBuilder.build(this._editedElement.widthModifier, this._editedElement.allowScrolling);
+    wiredUIBuilder.build(this._editedElement.widthModifier);
     this._frame = wiredUIBuilder.frame;
     this._initialWidth = wiredUIBuilder.initialWidth;
     this._editedElement.onInit(this._roomEvents);

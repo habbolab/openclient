@@ -82,6 +82,7 @@ var ModalDialog = class ModalDialog {
       null,
       0,
     );
+    ModalDialog._container?.tags.push(FrameController.TAG_DIALOG_HOST);
     let stage = windowManagerComponent.context.displayObjectContainer_?.stage ?? null;
     if (stage != null) {
       stage.addEventListener(FlashEvent.RESIZE, ModalDialog.onResize);

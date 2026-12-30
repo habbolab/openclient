@@ -31,6 +31,11 @@
                 <var key="customview" value="treasure_hunt_view"/>
             </Map></value></var>
 
+            <var key="picnic"><value><Map>
+                <var key="customlayout" value="new_feature_notification_promo_xml"/>
+                <var key="customview" value="picnic_view"/>
+            </Map></value></var>
+
             <var key="wired"><value><Map>
                 <var key="customlayout" value="layout_notification_wired_xml"/>
                 <var key="customview" value="wired_view"/>
@@ -146,6 +151,14 @@
             <var key="position_vertical" value="top" />
             <var key="position_vertical_follow_toolbar" value="false" />
             <var key="height" value="90" />
+        </Map></value>
+    </var>
+
+    <var key="picnic_view">
+        <value><Map>
+            <var key="time_fade_in" value="300" />
+            <var key="time_swipe_out" value="250" />
+            <var key="distance_swipe_out" value="340" />
         </Map></value>
     </var>
 

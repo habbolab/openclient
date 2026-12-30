@@ -21,6 +21,8 @@ var CinematicController = class CinematicController {
   _darkness = null;
   _speechControllers = [];
   _isCinematicActive = false;
+  _showCameraScale = null;
+  _showCameraSkipped = false;
   _keepRoomSpeechVisible = false;
   _isChatVisibleDuringCinematic = false;
   _isZoomAllowedDuringCinematic = false;
@@ -72,13 +74,82 @@ var CinematicController = class CinematicController {
   }
   get canSkip() {
     return (
-      this._isCinematicActive &&
-      (this._isSkippableByAll || (this._canModifyWired && !this._desktop.roomSession.playTestMode))
+      this._showCameraScale != null ||
+      (this._isCinematicActive &&
+        (this._isSkippableByAll || (this._canModifyWired && !this._desktop.roomSession.playTestMode)))
     );
   }
   skip() {
-    if (this.canSkip) {
-      this._desktop.connection?.send(new WiredCinematicSkipMessageComposer());
+    if (this._showCameraScale != null) {
+      this.skipShowCamera();
+    } else {
+      if (this.canSkip) {
+        this._desktop.connection?.send(new WiredCinematicSkipMessageComposer());
+      }
+    }
+  }
+  applyShowCamera(roomPosition, cameraScale, blend) {
+    if (this._showCameraSkipped) {
+      this._showCameraSkipped = false;
+      return false;
+    }
+    if (
+      this._cameraParentContainer == null ||
+      this._isCinematicActive ||
+      this._isRestoringView ||
+      this._letterboxProgress > 0 ||
+      this._effects.length > 0 ||
+      this._darkness != null ||
+      this._speechControllers.length > 0
+    )
+      return false;
+    let roomCanvasGeometry = this.engine.getRoomCanvasGeometry(this.roomId, this.canvasId);
+    let screenPoint = roomCanvasGeometry?.getScreenPoint(roomPosition);
+    if (roomCanvasGeometry == null || screenPoint == null) {
+      this.releaseShowCamera();
+      return false;
+    }
+    let roomCanvasScale = this.engine.getRoomCanvasScale(this.roomId, this.canvasId);
+    if (this._showCameraScale == null) {
+      this._desktop.cancelAnimatedRoomZoom();
+      this._showCameraScale = roomCanvasScale;
+      this.ensureView().setSkipButtonVisible(true);
+      this.engine.setCinematicCameraActive(this.roomId, true, true, true, true, true);
+    }
+    let targetScale = (cameraScale * RoomGeometry.SCALE_ZOOMED_IN) / roomCanvasGeometry.scale;
+    let blendedScale = this._showCameraScale * Math.pow(targetScale / this._showCameraScale, blend);
+    if (blendedScale !== roomCanvasScale) {
+      this.setScale(blendedScale);
+    }
+    this.engine.setCinematicCameraOffset(this.roomId, new FlashPoint(), this.canvasId);
+    let roomCanvasScreenOffset = this.engine.getRoomCanvasScreenOffset(this.roomId, this.canvasId);
+    let offset = this.focusOffset(screenPoint);
+    offset.x =
+      Math.round(roomCanvasScreenOffset.x + (offset.x - roomCanvasScreenOffset.x) * blend) - roomCanvasScreenOffset.x;
+    offset.y =
+      Math.round(roomCanvasScreenOffset.y + (offset.y - roomCanvasScreenOffset.y) * blend) - roomCanvasScreenOffset.y;
+    this.engine.setCinematicCameraOffset(this.roomId, offset, this.canvasId);
+    return true;
+  }
+  releaseShowCamera() {
+    this._showCameraSkipped = false;
+    let savedScale = this._showCameraScale;
+    this._showCameraScale = null;
+    if (savedScale != null) {
+      this._view?.setSkipButtonVisible(false);
+      if (this.engine != null) {
+        this.engine.setCinematicCameraOffset(this.roomId, new FlashPoint(), this.canvasId);
+        if (this.engine.getRoomCanvasScale(this.roomId, this.canvasId) !== savedScale) {
+          this.setScale(savedScale);
+        }
+        this.engine.setCinematicCameraActive(this.roomId, false);
+      }
+    }
+  }
+  skipShowCamera() {
+    if (this._showCameraScale != null) {
+      this.releaseShowCamera();
+      this._showCameraSkipped = true;
     }
   }
   captureRoomCanvas(bitmapData, matrix) {
@@ -142,6 +213,7 @@ var CinematicController = class CinematicController {
   }
   dispose() {
     if (!this._disposed) {
+      this.releaseShowCamera();
       for (let messageEvent of this._messageEvents) this._desktop.connection?.removeMessageEvent(messageEvent);
       if (this.engine != null) {
         this.engine.events?.removeEventListener?.(RoomEngineEvent.CINEMATIC_CAMERA_MANUAL_ZOOM, this.onManualZoom);
@@ -181,6 +253,16 @@ var CinematicController = class CinematicController {
           this.processOperation(operation);
         }
   }
+  ensureView() {
+    return (this._view ??= new CinematicCameraView(
+      this,
+      this._cameraParentContainer,
+      this._cinematicRoomSprite,
+      this._desktop.layoutManager.getChatContainer(),
+      this._assets,
+      this._desktop.windowManager,
+    ));
+  }
   processOperation(operation) {
     if (!(
       !this._isCinematicActive &&
@@ -190,15 +272,8 @@ var CinematicController = class CinematicController {
       operation.actionCode !== CinematicOperation.CINEMATIC_OPERATION_DARKNESS
     )) {
       switch (
-        (this._view == null &&
-          (this._view = new CinematicCameraView(
-            this,
-            this._cameraParentContainer,
-            this._cinematicRoomSprite,
-            this._desktop.layoutManager.getChatContainer(),
-            this._assets,
-            this._desktop.windowManager,
-          )),
+        (this.skipShowCamera(),
+        this.ensureView(),
         this.engine.setCinematicCameraOffset(this.roomId, new FlashPoint(), this.canvasId),
         operation.actionCode)
       ) {
@@ -459,7 +534,8 @@ var CinematicController = class CinematicController {
   }
   resetCameraForRoomZoom() {
     return this.isRoomZoomAllowed
-      ? ((this._zoomDurationMs = 0),
+      ? (this.skipShowCamera(),
+        (this._zoomDurationMs = 0),
         this._isRestoringView && this.finishRestoringView(),
         this._view != null && this.engine.setCinematicCameraOffset(this.roomId, new FlashPoint(), this.canvasId),
         true)
@@ -495,7 +571,7 @@ var CinematicController = class CinematicController {
     }
   }, "onCinematicObjectRemoved");
   onViewportResized(containerWidth, containerHeight) {
-    if (this._isCinematicActive) {
+    if (this._isCinematicActive || this._showCameraScale != null) {
       this.engine.setCinematicCameraOffset(this.roomId, new FlashPoint(), this.canvasId);
       let roomCanvasScreenOffset = this.engine.getRoomCanvasScreenOffset(this.roomId, this.canvasId);
       roomCanvasScreenOffset.x += ((1 - this.signedCanvasScale) * (containerWidth - this._containerWidth)) / 2;
@@ -726,15 +802,17 @@ var CinematicController = class CinematicController {
       (this._view.height / 2 - roomCanvasScreenOffset.y) / this.signedCanvasScale - this._view.height / 2,
     );
   }
-  setFocusPoint(focus) {
-    this.engine.setRoomCanvasScreenOffset(
-      this.roomId,
-      this.canvasId,
-      new FlashPoint(
-        this._view.width / 2 - (focus.x + this._view.width / 2) * this.signedCanvasScale,
-        this._view.height / 2 - (focus.y + this._view.height / 2) * this.signedCanvasScale,
-      ),
+  focusOffset(focus) {
+    let halfWidth = this._cameraParentContainer.width / 2;
+    let halfHeight = this._cameraParentContainer.height / 2;
+    let signedCanvasScale = this.signedCanvasScale;
+    return new FlashPoint(
+      halfWidth - (focus.x + halfWidth) * signedCanvasScale,
+      halfHeight - (focus.y + halfHeight) * signedCanvasScale,
     );
+  }
+  setFocusPoint(focus) {
+    this.engine.setRoomCanvasScreenOffset(this.roomId, this.canvasId, this.focusOffset(focus));
   }
   finishRestoringView() {
     this.restoreCanvasScale();

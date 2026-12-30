@@ -14,6 +14,7 @@ var RewardTrackTaskListView = class {
     __name(this, "RewardTrackTaskListView");
   }
   _filter = RewardTrackTaskFilter.ALL;
+  _summaryRow = false;
   _filterButtons = [];
   _rowViews = [];
   _selectedTask = null;
@@ -168,10 +169,52 @@ var RewardTrackTaskListView = class {
       "total",
       String(this._track.totalTaskCount),
     );
+    this.layout(this._summaryRow);
+  }
+  layout(summaryRow) {
+    this._summaryRow = summaryRow;
+    let header = this._window.findChildByName("header");
+    let tasksTitle = this._window.findChildByName("tasks_title");
+    let tabSelection = this.tabSelection;
+    let filterButtons = this._filterButtons;
+    let headerInnerWidth = header.width - 14;
+    let naturalWidths = filterButtons.map((button) => button._naturalWidth);
+    let totalSpacing = (filterButtons.length - 1) * tabSelection.spacing;
+    let naturalTotalWidth = naturalWidths.reduce((sum, width) => sum + width, 0) + totalSpacing;
+    let isSingleRow =
+      summaryRow &&
+      Math.max(tasksTitle.right, this.tasksCompletionText.right) + 12 + naturalTotalWidth <= headerInnerWidth;
+    header.height = isSingleRow ? 57 : 95;
+    tabSelection.width = isSingleRow ? naturalTotalWidth : headerInnerWidth - 14;
+    tabSelection.x = isSingleRow ? headerInnerWidth - naturalTotalWidth : 14;
+    tabSelection.y = isSingleRow ? 14 : 58;
+    let paddedWidths = naturalWidths.map((width) => Math.max(88, width));
+    let usePaddedWidths =
+      !isSingleRow && paddedWidths.reduce((sum, width) => sum + width, 0) + totalSpacing <= tabSelection.width;
+    let MIN_WIDTH = RewardTrackTaskFilterButtonView.MIN_WIDTH;
+    let minTotalWidth = MIN_WIDTH * filterButtons.length + totalSpacing;
+    let shrinkRatio =
+      naturalTotalWidth > tabSelection.width
+        ? (tabSelection.width - minTotalWidth) / (naturalTotalWidth - minTotalWidth)
+        : 1;
+    filterButtons.forEach((button, index) =>
+      button.layout(
+        usePaddedWidths
+          ? paddedWidths[index]
+          : MIN_WIDTH + Math.floor((naturalWidths[index] - MIN_WIDTH) * shrinkRatio),
+      ),
+    );
+    tabSelection.arrangeListItems();
+    let tasksList = this.tasksList;
+    tasksList.y = isSingleRow ? header.height : header.height - 1;
+    tasksList.height = this.rewardInfo.y - tasksList.y - 8;
   }
   refreshPremiumInfo() {
     this.rewardInfo.visible = !this._track.hasPremiumConfig || this._track.premium;
     this.rewardInfoNotPremium.visible = this._track.hasPremiumConfig && !this._track.premium;
+    let premiumTip = this.rewardInfoNotPremium.findChildByName("premium_tip");
+    premiumTip.width = this.getPremiumButton.x - premiumTip.x - 9;
+    premiumTip.y = Math.floor((this.rewardInfoNotPremium.height - premiumTip.height) / 2);
   }
   refreshFilterButtons() {
     for (let filterButton of this._filterButtons)

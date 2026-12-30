@@ -16,6 +16,9 @@ var HabboNotificationItemView = class HabboNotificationItemView {
     window.procedure = this.onWindowEvent;
     window.blend = 0;
     window.visible = false;
+    if (notificationItem instanceof PicnicNotificationItem) {
+      notificationItem.prepare(window);
+    }
     let notificationText = this._window.findChildByTag("notification_text");
     this._resizeMargin = notificationText != null ? this._window.height - notificationText.bottom : 15;
     this._initialHeight = this._window.height;
@@ -118,6 +121,10 @@ var HabboNotificationItemView = class HabboNotificationItemView {
     }
   }
   update(deltaTime) {
+    if (this._item instanceof PicnicNotificationItem && this._window && !this._item.refresh(this._window)) {
+      this.startIdling();
+      return;
+    }
     switch ((this.animatePosition(deltaTime), this._state)) {
       case HabboNotificationItemView.STATE_IDLE:
         break;
@@ -321,7 +328,7 @@ var HabboNotificationItemView = class HabboNotificationItemView {
     if (event == null) return;
     let target = event.target;
     if (event.type === WindowMouseEvent.CLICK && target?.tags.indexOf("slide_notification_away") !== -1) {
-      if (!this.staysVisible) {
+      if (!this.staysVisible || this._item instanceof PicnicNotificationItem) {
         this.startSwipeOut();
       }
       return;

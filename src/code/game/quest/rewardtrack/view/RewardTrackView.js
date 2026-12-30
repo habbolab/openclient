@@ -1,4 +1,4 @@
-var RewardTrackView = class {
+var RewardTrackView = class RewardTrackView {
   constructor(controller, track) {
     this._controller = controller;
     this._track = track;
@@ -7,6 +7,7 @@ var RewardTrackView = class {
       xmlFactory(this._controller.assets.getAssetByName("reward_track_main_xml").content),
       RewardTrackController.DESKTOP_WINDOW_LAYER,
     );
+    this._initialHeight_ = this._window.height;
     this._theme.applyTo(this._window);
     this.extractTemplates();
     this._window.enableLookupCache();
@@ -15,6 +16,9 @@ var RewardTrackView = class {
   static {
     __name(this, "RewardTrackView");
   }
+  static MIN_HEIGHT = 536;
+  static MARGIN = 8;
+  _initialHeight_;
   _window;
   _prizeTemplate = null;
   _premiumPrizeTemplate = null;
@@ -28,7 +32,7 @@ var RewardTrackView = class {
   _taskDetailsView = null;
   _disposed = false;
   initialize() {
-    this.premiumTierContainer.visible = this._track.hasPremiumConfig;
+    this.layoutPremiumTier();
     this._headerView = new RewardTrackHeaderView(this._controller, this.headerContainer, this._track);
     this._taskDetailsView = new RewardTrackTaskDetailsView(
       this._controller,
@@ -58,6 +62,21 @@ var RewardTrackView = class {
       this.previousUnclaimedIndicator,
       this.nextUnclaimedIndicator,
     );
+    this._window.addEventListener(WindowEvent.WINDOW_EVENT_PARENT_RESIZED, this.onParentResized_);
+    this.fitToDesktop();
+  }
+  layoutPremiumTier() {
+    let premiumTierContainer = this.premiumTierContainer;
+    premiumTierContainer.visible = this._track.hasPremiumConfig;
+    if (!premiumTierContainer.visible) return;
+    let premiumLabels = premiumTierContainer.findChildByName("premium_labels");
+    if (premiumLabels.height <= 30) return;
+    let premiumImage = premiumTierContainer.findChildByName("premium_image");
+    premiumLabels.y = premiumTierContainer.height - premiumLabels.height - 2;
+    premiumImage.visible = premiumLabels.y >= 36;
+    premiumImage.assetUri = "reward_track_reward_gift_premium";
+    premiumImage.y = 0;
+    premiumImage.x = Math.floor((premiumLabels.width - 41) / 2);
   }
   extractTemplates() {
     this._prizeTemplate = this.prizeContent.removeChild(this.prizeContent.findChildByName("prize_template"));
@@ -78,6 +97,26 @@ var RewardTrackView = class {
         desktop.addChild(this._window);
       }
     }
+    this.fitToDesktop();
+  }
+  onParentResized_ = __name(() => {
+    this.fitToDesktop();
+  }, "onParentResized_");
+  fitToDesktop() {
+    let window = this._window;
+    let desktop = window.desktop;
+    let windowHeight = Math.min(
+      this._initialHeight_,
+      Math.max(RewardTrackView.MIN_HEIGHT, desktop.height - 2 * RewardTrackView.MARGIN),
+    );
+    if (window.height !== windowHeight) {
+      window.height = windowHeight;
+      this._taskListView.layout(windowHeight < this._initialHeight_);
+      this._taskDetailsView.layout(windowHeight < this._initialHeight_);
+    }
+    window.x = Math.min(Math.max(0, window.x), desktop.width - window.width);
+    let topMargin = Math.max(0, Math.min(RewardTrackView.MARGIN, Math.floor((desktop.height - windowHeight) / 2)));
+    window.y = Math.max(topMargin, Math.min(window.y, desktop.height - windowHeight - topMargin));
   }
   hide() {
     if (this._window.parent !== null) {
@@ -132,6 +171,7 @@ var RewardTrackView = class {
   dispose() {
     if (!this._disposed) {
       this._disposed = true;
+      this._window.removeEventListener(WindowEvent.WINDOW_EVENT_PARENT_RESIZED, this.onParentResized_);
       if (this._prizeTrackView !== null) {
         this._prizeTrackView.dispose();
       }

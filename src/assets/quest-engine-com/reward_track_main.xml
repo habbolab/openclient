@@ -29,13 +29,13 @@
                         <var key="widget_type" value="avatar_image" type="String"/>
                       </variables>
                     </widget>
-                    <container x="87" y="-1" width="175" height="124" params="2128" style="3">
+                    <container x="78" y="-1" width="184" height="124" params="2128" style="3">
                       <children>
-                        <itemlist x="0" y="26" width="160" height="73" params="3148816" style="3" name="track_info">
+                        <itemlist x="0" y="26" width="173" height="73" params="3148816" style="3" name="track_info">
                           <children>
-                            <region x="0" y="0" width="160" height="24" params="17" style="3" name="track_title_region" treshold="0">
+                            <region x="0" y="0" width="173" height="24" params="17" style="3" name="track_title_region" treshold="0">
                               <children>
-                                <text x="0" y="0" width="160" height="24" params="12582928" style="3" name="track_title_txt" caption="New%20player%20track">
+                                <text x="0" y="0" width="173" height="24" params="12582928" style="3" name="track_title_txt" caption="New%20player%20track">
                                   <variables>
                                     <var key="auto_size" value="left" type="String"/>
                                     <var key="font_size" value="18" type="uint"/>
@@ -53,7 +53,7 @@
                               </variables>
                             </region>
                             <container x="0" y="25" width="30" height="2" params="16" style="3" name="spacer"/>
-                            <text x="0" y="28" width="160" height="16" params="16" style="3" name="track_desc_txt" caption="Kickstart%20your%20Habbo%20journey%21">
+                            <text x="0" y="28" width="173" height="16" params="16" style="3" name="track_desc_txt" caption="Kickstart%20your%20Habbo%20journey%21">
                               <variables>
                                 <var key="auto_size" value="left" type="String"/>
                                 <var key="font_size" value="11" type="uint"/>
@@ -64,7 +64,7 @@
                                 <var key="leading" value="0" type="Number"/>
                               </variables>
                             </text>
-                            <text x="0" y="45" width="157" height="28" params="16" style="3" name="track_instructions_txt" caption="Complete%20tasks%20to%20earn%20points%20and%20unlock%20rewards">
+                            <text x="0" y="45" width="173" height="28" params="16" style="3" name="track_instructions_txt" caption="Complete%20tasks%20to%20earn%20points%20and%20unlock%20rewards">
                               <variables>
                                 <var key="auto_size" value="left" type="String"/>
                                 <var key="font_size" value="11" type="uint"/>
@@ -462,7 +462,7 @@
                             <border x="-18" y="-6" width="20" height="91" params="2064" style="15" name="bg" color="0x0f1def7" blend="0.5"/>
                           </children>
                         </container>
-                        <itemlist x="0" y="47" width="100" height="30" params="1048592" style="3">
+                        <itemlist x="0" y="47" width="100" height="30" params="1048592" style="3" name="premium_labels">
                           <children>
                             <text x="6" y="0" width="90" height="17" params="16" style="3" name="title" caption="%24%7Breward_track.rewards.premium%7D" blend="0.7">
                               <variables>
@@ -494,7 +494,7 @@
                         </itemlist>
                       </children>
                     </container>
-                    <static_bitmap x="24" y="4" width="58" height="45" params="16" style="3">
+                    <static_bitmap x="24" y="4" width="58" height="45" params="16" style="3" name="premium_image">
                       <variables>
                         <var key="asset_uri" value="reward_track_premium_track" type="String"/>
                         <var key="stretched_x" value="false" type="Boolean"/>
@@ -576,7 +576,7 @@
                         <var key="fit_size_to_contents" value="true" type="Boolean"/>
                       </variables>
                     </static_bitmap>
-                    <text x="46" y="11" width="83" height="19" params="16" style="3" caption="%24%7Breward_track.tasks%7D">
+                    <text x="46" y="11" width="83" height="19" params="16" style="3" name="tasks_title" caption="%24%7Breward_track.tasks%7D">
                       <variables>
                         <var key="auto_size" value="left" type="String"/>
                         <var key="font_size" value="14" type="uint"/>
@@ -692,7 +692,7 @@
                       <children>
                         <border x="0" y="0" width="406" height="61" params="2192" style="15" name="task_border" color="0x0f0f0f0">
                           <children>
-                            <text x="67" y="7" width="202" height="17" params="16" style="3" name="task_name" caption="Visit%20Rooms">
+                            <text x="67" y="7" width="252" height="17" params="16" style="3" name="task_name" caption="Visit%20Rooms">
                               <variables>
                                 <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
                                 <var key="overflow_replace" value="..." type="String"/>
@@ -701,11 +701,12 @@
                                 <var key="leading" value="0" type="Number"/>
                               </variables>
                             </text>
-                            <text x="67" y="23" width="202" height="16" params="16" style="3" name="task_description" caption="Explore%20rooms%20made%20by%20other%20players">
+                            <text x="67" y="23" width="252" height="16" params="16" style="3" name="task_description" caption="Explore%20rooms%20made%20by%20other%20players">
                               <variables>
                                 <var key="font_size" value="11" type="uint"/>
                                 <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
-                                <var key="overflow_replace" value="..." type="String"/>
+                                <var key="word_wrap" value="true" type="Boolean"/>
+                                <var key="multiline" value="true" type="Boolean"/>
                                 <var key="spacing" value="0" type="Number"/>
                                 <var key="leading" value="0" type="Number"/>
                               </variables>
@@ -744,7 +745,7 @@
                                 <var key="leading" value="0" type="Number"/>
                               </variables>
                             </text>
-                            <border x="331" y="15" width="62" height="31" params="262224" style="15" color="0x0f0f0f0">
+                            <border x="331" y="15" width="62" height="31" params="262224" style="15" name="task_reward" color="0x0f0f0f0">
                               <children>
                                 <itemlist_horizontal x="8" y="4" width="44" height="23" params="4194320" style="3">
                                   <children>
@@ -832,7 +833,7 @@
                         <var key="stretched_y" value="false" type="Boolean"/>
                       </variables>
                     </static_bitmap>
-                    <text x="57" y="9" width="227" height="30" params="3145744" style="3" caption="%24%7Breward_track.tasks.tip_upgrade%7D">
+                    <text x="57" y="9" width="227" height="30" params="3145744" style="3" name="premium_tip" caption="%24%7Breward_track.tasks.tip_upgrade%7D">
                       <variables>
                         <var key="auto_size" value="left" type="String"/>
                         <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
