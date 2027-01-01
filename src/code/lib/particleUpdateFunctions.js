@@ -124,40 +124,43 @@ initTextureSource();
 initTextureStyle();
 initTextureView();
 function generateShaderSyncPolyfill() {
-  return syncShader;
+  return syncShader_;
 }
 __name(generateShaderSyncPolyfill, "generateShaderSyncPolyfill");
-function syncShader(renderer, program, state) {
-  let gl = renderer.gl;
-  let shader = renderer.shader;
-  let programData = shader._getProgramData(program.glProgram);
+function syncShader_(renderer, program, t) {
+  let r = renderer.shader._getProgramData(program.glProgram);
   for (let groupIndex in program.groups) {
     let group = program.groups[groupIndex];
-    for (let resourceName in group.resources) {
-      let resource = group.resources[resourceName];
-      if (resource instanceof UniformGroupExport) {
-        if (resource.ubo) {
-          shader.bindUniformBlock(resource, program._uniformBindMap[groupIndex][resourceName], state.blockIndex++);
-        } else {
-          shader.updateUniformGroup(resource);
-        }
-      } else if (resource instanceof BufferResource)
-        shader.bindUniformBlock(resource, program._uniformBindMap[groupIndex][resourceName], state.blockIndex++);
-      else if (resource instanceof TextureSourceRef || resource instanceof TextureView) {
-        renderer.texture.bind(resource, state.textureCount);
-        let uniformName = program._uniformBindMap[groupIndex][resourceName];
-        let uniform = programData.uniformData[uniformName];
-        if (uniform) {
-          if (uniform.value !== state.textureCount) {
-            gl.uniform1i(uniform.location, state.textureCount);
-          }
-          state.textureCount++;
-        }
-      } else resource instanceof PixiTextureStyle;
+    let resources = group.resources;
+    let layout = group.layout;
+    if (layout) for (let c in layout) syncShader(renderer, program, r, t, resources[layout[c]], c);
+    else {
+      let c = program._uniformBindMap[groupIndex];
+      for (let f in resources) syncShader(renderer, program, r, t, resources[f], c?.[f]);
     }
   }
 }
-__name(syncShader, "syncShader");
+__name(syncShader_, "syncShader");
+function syncShader(i, e, t, state, resource, n) {
+  if (!resource) return;
+  let shader = i.shader;
+  if (resource instanceof UniformGroupExport && !resource.ubo) shader.updateUniformGroup(resource);
+  else if (resource instanceof UniformGroupExport || resource instanceof BufferResource) {
+    if (e.glProgram._uniformBlockData[n]) {
+      shader.bindUniformBlock(resource, n);
+    }
+  } else if (resource instanceof TextureSourceRef || resource instanceof TextureView) {
+    i.texture.bind(resource, state.textureCount);
+    let uniform = t.uniformData[n];
+    if (uniform) {
+      if (uniform.value !== state.textureCount) {
+        i.gl.uniform1i(uniform.location, state.textureCount);
+      }
+      state.textureCount++;
+    }
+  } else resource instanceof PixiTextureStyle;
+}
+__name(syncShader, "syncResource");
 initCreateUboElementsSTD40();
 initCreateUboElementsWGSL();
 initUniformParsers();

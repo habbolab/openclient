@@ -324,6 +324,7 @@ var GroupItem = class GroupItem {
       .map((furnitureItem) => furnitureItem.id);
   }
   lockAllSellable() {
+    if (this._items.disposed) return [];
     let lockedItems = [];
     for (let furnitureItem of this._items.getValues())
       if (furnitureItem.sellable && !furnitureItem.locked) {
@@ -335,11 +336,13 @@ var GroupItem = class GroupItem {
   }
   removeLocks(itemIds) {
     let hasChanged = false;
-    for (let furnitureItem of this._items.getValues())
-      if (itemIds.has(furnitureItem.id)) {
+    for (let i = 0; i < this._items.length; i++) {
+      let furnitureItem = this._items.getWithIndex(i);
+      if (furnitureItem != null && itemIds.has(furnitureItem.id)) {
         furnitureItem.locked = false;
         hasChanged = true;
       }
+    }
     if (hasChanged) {
       this.updateItemCountVisual();
       this.updateRecycleStatusVisual();

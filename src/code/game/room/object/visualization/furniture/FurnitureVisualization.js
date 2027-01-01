@@ -137,7 +137,12 @@ var FurnitureVisualization = class FurnitureVisualization extends RoomObjectSpri
       : false;
   }
   update(roomGeometry, time, needsUpdate, skipUpdate) {
-    if (roomGeometry == null || time < this.lastUpdateTime + FurnitureVisualization.UPDATE_INTERVAL_MS) return;
+    if (
+      roomGeometry == null ||
+      (time < this.lastUpdateTime && (this.lastUpdateTime = time - FurnitureVisualization.UPDATE_INTERVAL_MS),
+      time < this.lastUpdateTime + FurnitureVisualization.UPDATE_INTERVAL_MS)
+    )
+      return;
     this.lastUpdateTime += FurnitureVisualization.UPDATE_INTERVAL_MS;
     if (this.lastUpdateTime + FurnitureVisualization.UPDATE_INTERVAL_MS < time) {
       this.lastUpdateTime = time - FurnitureVisualization.UPDATE_INTERVAL_MS;

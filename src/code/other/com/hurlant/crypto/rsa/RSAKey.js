@@ -101,16 +101,43 @@ var RSAKey = class RSAKey {
     return Math.ceil(this.n.bitLength() / 8);
   }
   dispose() {
-    this.e = 0;
-    this.n.dispose();
-    this.d.dispose();
-    this.p.dispose();
-    this.q.dispose();
-    this.dmp1.dispose();
-    this.dmq1.dispose();
-    this.coeff.dispose();
-    this.canEncrypt = false;
-    this.canDecrypt = false;
+    let r = "1|7|8|9|4|0|2|3|5|6".split("|");
+    let a = 0;
+    for (;;) {
+      switch (r[a++]) {
+        case "0":
+          this.dmp1.dispose();
+          continue;
+        case "1":
+          this.e = 0;
+          continue;
+        case "2":
+          this.dmq1.dispose();
+          continue;
+        case "3":
+          this.coeff.dispose();
+          continue;
+        case "4":
+          this.q.dispose();
+          continue;
+        case "5":
+          this.canEncrypt = false;
+          continue;
+        case "6":
+          this.canDecrypt = false;
+          continue;
+        case "7":
+          this.n.dispose();
+          continue;
+        case "8":
+          this.d.dispose();
+          continue;
+        case "9":
+          this.p.dispose();
+          continue;
+      }
+      break;
+    }
   }
   encrypt(source, destination, length, callback = null) {
     this.encryptBlocks(

@@ -17,6 +17,7 @@ var initGlLimitsSystem = __esm(() => {
       this.maxBatchableTextures = checkMaxIfStatementsInShader(this.maxTextures, gl);
       let isWebGL2 = this._renderer.context.webGLVersion === 2;
       this.maxUniformBindings = isWebGL2 ? gl.getParameter(gl.MAX_UNIFORM_BUFFER_BINDINGS) : 0;
+      this.minUniformBufferOffsetAlignment = isWebGL2 ? gl.getParameter(gl.UNIFORM_BUFFER_OFFSET_ALIGNMENT) : 0;
     }
     destroy() {}
   };

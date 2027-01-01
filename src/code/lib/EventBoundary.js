@@ -1,6 +1,8 @@
 var PROPAGATION_LIMIT;
 var tempHitLocation;
 var tempLocalMapping;
+var __Net;
+var __Oet;
 var EventBoundary;
 var initEventBoundary = __esm(() => {
   "use strict";
@@ -15,6 +17,8 @@ var initEventBoundary = __esm(() => {
   PROPAGATION_LIMIT = 2048;
   tempHitLocation = new Point();
   tempLocalMapping = new Point();
+  __Net = Object.create(null);
+  __Oet = Object.create(null);
   EventBoundary = class {
     static {
       __name(this, "EventBoundary");
@@ -89,7 +93,7 @@ var initEventBoundary = __esm(() => {
       for (let i = 0, captureEnd = path.length - 1; i < captureEnd; i++)
         if (
           ((event.currentTarget = path[i]),
-          this.notifyTarget(event, type),
+          this.notifyTarget(event, type, false),
           event.propagationStopped || event.propagationImmediatelyStopped)
         )
           return;
@@ -110,12 +114,12 @@ var initEventBoundary = __esm(() => {
     all(event, types, interactiveElements = this._allInteractiveElements) {
       if (interactiveElements.length === 0) return;
       event.eventPhase = event.BUBBLING_PHASE;
-      let typeList = Array.isArray(types) ? types : [types];
+      let a = Array.isArray(types) ? types : [types];
       for (let i = interactiveElements.length - 1; i >= 0; i--)
-        typeList.forEach((type) => {
+        for (let j = 0; j < a.length; j++) {
           event.currentTarget = interactiveElements[i];
-          this.notifyTarget(event, type);
-        });
+          this.notifyTarget(event, a[j]);
+        }
     }
     propagationPath(target) {
       let path = [target];
@@ -133,8 +137,9 @@ var initEventBoundary = __esm(() => {
       if (currentTarget.eventMode === "dynamic" || eventMode === "dynamic") {
         EventsTicker.pauseUpdate = false;
       }
-      if (currentTarget.interactiveChildren && currentTarget.children) {
+      if (currentTarget.interactiveChildren && currentTarget.children && currentTarget.children.length > 0) {
         let children = currentTarget.children;
+        let b = ignore || pruneFn(currentTarget, location);
         for (let i = children.length - 1; i >= 0; i--) {
           let child = children[i];
           let childHits = this.hitTestMoveRecursive(
@@ -143,15 +148,11 @@ var initEventBoundary = __esm(() => {
             location,
             testFn,
             pruneFn,
-            ignore || pruneFn(currentTarget, location),
+            b,
           );
           if (childHits) {
             if (childHits.length > 0 && !childHits[childHits.length - 1].parent) continue;
-            let isInteractiveCurrent = currentTarget.isInteractive();
-            if (childHits.length > 0 || isInteractiveCurrent) {
-              if (isInteractiveCurrent) {
-                this._allInteractiveElements.push(currentTarget);
-              }
+            if (childHits.length > 0 || currentTarget.isInteractive()) {
               childHits.push(currentTarget);
             }
             if (this._hitElements.length === 0) {
@@ -163,7 +164,7 @@ var initEventBoundary = __esm(() => {
       }
       let isInteractiveMode = this._isInteractive(eventMode);
       let isInteractiveTarget = currentTarget.isInteractive();
-      if (isInteractiveTarget && isInteractiveTarget) {
+      if (isInteractiveTarget) {
         this._allInteractiveElements.push(currentTarget);
       }
       return ignore || this._hitElements.length > 0
@@ -242,13 +243,17 @@ var initEventBoundary = __esm(() => {
             container.containsPoint(tempLocalMapping))
           : false;
     }
-    notifyTarget(event, type) {
+    notifyTarget(event, type, r = true) {
       if (!event.currentTarget.isInteractive()) return;
       type ?? (type = event.type);
-      let handlerName = `on${type}`;
-      event.currentTarget[handlerName]?.(event);
+      if (r) {
+        let handlerName = __Net[type] ?? (__Net[type] = `on${type}`);
+        event.currentTarget[handlerName]?.(event);
+      }
       let listenerType =
-        event.eventPhase === event.CAPTURING_PHASE || event.eventPhase === event.AT_TARGET ? `${type}capture` : type;
+        event.eventPhase === event.CAPTURING_PHASE || event.eventPhase === event.AT_TARGET
+          ? (__Oet[type] ?? (__Oet[type] = `${type}capture`))
+          : type;
       this._notifyListeners(event, listenerType);
       if (event.eventPhase === event.AT_TARGET) {
         this._notifyListeners(event, type);

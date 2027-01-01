@@ -18,6 +18,7 @@ var initGpuLimitsSystem = __esm(() => {
         device.limits.maxSamplersPerShaderStage,
       );
       this.maxBatchableTextures = this.maxTextures;
+      this.minUniformBufferOffsetAlignment = device.limits.minUniformBufferOffsetAlignment;
       this._detectOverrideConstantsSupport(device);
     }
     _detectOverrideConstantsSupport(device) {

@@ -26,7 +26,11 @@ function generateProgram(gl, glProgram) {
     !/^[ \t]*#[ \t]*version[ \t]+300[ \t]+es[ \t]*$/m.test(glProgram.vertex),
   );
   glProgram._uniformData = getUniformData(program, gl);
-  glProgram._uniformBlockData = getUboData(program, gl);
+  glProgram._uniformBlockData = getUboData(program, gl, transformFeedbackVaryings ? 1 : 0);
+  for (let c in glProgram._uniformBlockData) {
+    let { index: f, binding: l } = glProgram._uniformBlockData[c];
+    gl.uniformBlockBinding(program, f, l);
+  }
   gl.deleteShader(vertexShader);
   gl.deleteShader(fragmentShader);
   let uniforms = {};

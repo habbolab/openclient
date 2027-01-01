@@ -11,6 +11,7 @@
             <asset mimeType="text/xml" name="room_desktop_layout_xml"/>
             <asset mimeType="text/xml" name="room_view_container_xml"/>
 
+            <asset mimeType="image/png" name="picnic_blasters"/>
             <asset mimeType="image/png" name="picnic_johno"/>
             <asset mimeType="image/png" name="picnic_teppo"/>
             <asset mimeType="image/png" name="picnic_sirjonasxx"/>

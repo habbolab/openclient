@@ -95,6 +95,7 @@ var initPolygon = __esm(() => {
         rectangle = new Rectangle();
       }
       let points = this.points;
+      if (points.length === 0) return rectangle.set(0, 0, 0, 0);
       let minX = 1 / 0;
       let maxX = -1 / 0;
       let minY = 1 / 0;

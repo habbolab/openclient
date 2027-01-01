@@ -1,23 +1,15 @@
-var identityGroupTransform;
 var BatchableGraphics;
 var initBatchableGraphics = __esm(() => {
   "use strict";
 
-  initMatrix();
-  initMultiplyHexColors();
-  identityGroupTransform = new Matrix();
-  BatchableGraphics = class {
+  __Ist();
+  BatchableGraphics = class extends AbstractBatchableGraphics {
     static {
       __name(this, "BatchableGraphics");
     }
     constructor() {
-      this.packAsQuad = false;
+      super(...arguments);
       this.batcherName = "default";
-      this.topology = "triangle-list";
-      this.applyTransform = true;
-      this.roundPixels = 0;
-      this._batcher = null;
-      this._batch = null;
     }
     get uvs() {
       return this.geometryData.uvs;
@@ -28,42 +20,20 @@ var initBatchableGraphics = __esm(() => {
     get indices() {
       return this.geometryData.indices;
     }
-    get blendMode() {
-      return this.renderable && this.applyTransform ? this.renderable.groupBlendMode : "normal";
-    }
-    get color() {
-      let baseColor = this.baseColor;
-      let bgrColor = (baseColor >> 16) | (baseColor & 65280) | ((baseColor & 255) << 16);
-      let renderable = this.renderable;
-      return renderable
-        ? multiplyHexColors(bgrColor, renderable.groupColor) + ((this.alpha * renderable.groupAlpha * 255) << 24)
-        : bgrColor + ((this.alpha * 255) << 24);
-    }
-    get transform() {
-      return this.renderable?.groupTransform || identityGroupTransform;
-    }
-    copyTo(target) {
-      target.indexOffset = this.indexOffset;
-      target.indexSize = this.indexSize;
-      target.attributeOffset = this.attributeOffset;
-      target.attributeSize = this.attributeSize;
-      target.baseColor = this.baseColor;
-      target.alpha = this.alpha;
-      target.texture = this.texture;
-      target.geometryData = this.geometryData;
-      target.topology = this.topology;
-    }
-    reset() {
-      this.applyTransform = true;
-      this.renderable = null;
-      this.topology = "triangle-list";
+    copyTo(e) {
+      e.indexOffset = this.indexOffset;
+      e.indexSize = this.indexSize;
+      e.attributeOffset = this.attributeOffset;
+      e.attributeSize = this.attributeSize;
+      e.baseColor = this.baseColor;
+      e.alpha = this.alpha;
+      e.texture = this.texture;
+      e.geometryData = this.geometryData;
+      e.topology = this.topology;
     }
     destroy() {
-      this.renderable = null;
-      this.texture = null;
+      super.destroy();
       this.geometryData = null;
-      this._batcher = null;
-      this._batch = null;
     }
   };
 });

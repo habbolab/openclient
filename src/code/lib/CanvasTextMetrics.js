@@ -217,7 +217,7 @@ var initCanvasTextMetrics = __esm(() => {
         let canvas;
         try {
           let offscreenCanvas = new OffscreenCanvas(0, 0);
-          if (offscreenCanvas.getContext("2d", contextSettings)?.measureText) {
+          if (offscreenCanvas.getContext("2d", contextSettings)?.measureText("M").width >= 0) {
             CanvasTextMetrics.__canvas = offscreenCanvas;
             return offscreenCanvas;
           }

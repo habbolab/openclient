@@ -188,7 +188,11 @@ var RoomSettingsData = class RoomSettingsData {
   }
   setFlatController(highlightedUserId, flatControllerData) {
     if (this._controllersById) {
-      this._controllersById.set(highlightedUserId, flatControllerData);
+      if (flatControllerData == null) {
+        this._controllersById.delete(highlightedUserId);
+      } else {
+        this._controllersById.set(highlightedUserId, flatControllerData);
+      }
       this._controllerList = null;
       this._highlightedUserId = highlightedUserId;
     }
@@ -204,6 +208,7 @@ var RoomSettingsData = class RoomSettingsData {
   }
   set controllersById(controllersById) {
     this._controllersById = controllersById;
+    this._controllerList = null;
   }
   get controllerList() {
     if (!this._controllerList) {
@@ -219,12 +224,13 @@ var RoomSettingsData = class RoomSettingsData {
     return this._highlightedUserId;
   }
   setBannedUser(userId, bannedUserData) {
-    if (this._bannedUsersById) {
-      this._bannedUsersList = null;
+    this._bannedUsersById ??= new Map();
+    if (bannedUserData == null) {
+      this._bannedUsersById.delete(userId);
     } else {
-      this._bannedUsersById = new Map();
+      this._bannedUsersById.set(userId, bannedUserData);
     }
-    this._bannedUsersById.set(userId, bannedUserData);
+    this._bannedUsersList = null;
   }
   get bannedUsersById() {
     return this._bannedUsersById;

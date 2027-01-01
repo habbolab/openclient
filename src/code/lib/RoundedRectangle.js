@@ -70,7 +70,8 @@ var initRoundedRectangle = __esm(() => {
       return false;
     }
     strokeContains(pointX, pointY, strokeWidth, alignment = 0.5) {
-      let { x, y, width, height, radius } = this;
+      let { x, y, width, height } = this;
+      let radius = Math.max(0, Math.min(this.radius, Math.min(width, height) / 2));
       let strokeOuter = strokeWidth * (1 - alignment);
       let strokeInner = strokeWidth - strokeOuter;
       let innerX = x + radius;

@@ -32,6 +32,7 @@ var ExtendedSprite = class ExtendedSprite extends Bitmap {
   _varyingDepth = false;
   _bitmapData = null;
   _nativeTexture = null;
+  _rdbb202683aa257 = null;
   _previousTextureUser = null;
   _nextTextureUser = null;
   _textureUserList = null;
@@ -169,6 +170,9 @@ var ExtendedSprite = class ExtendedSprite extends Bitmap {
   }
   set bitmapData(bitmapData) {
     if (bitmapData !== super.bitmapData) {
+      if (this._rdbb202683aa257) {
+        this._r378f171db19e02();
+      }
       if (this._bitmapData != null) {
         this._bitmapData.dispose();
         this._bitmapData = null;
@@ -194,6 +198,37 @@ var ExtendedSprite = class ExtendedSprite extends Bitmap {
   }
   get bitmapData() {
     return super.bitmapData;
+  }
+  set _rc3232c3687131c(e) {
+    if (e === (this._rdbb202683aa257 != null)) return;
+    if (!e) {
+      this._r378f171db19e02();
+      return;
+    }
+    let bitmapData = this.bitmapData;
+    if (!bitmapData || bitmapData.disposed) return;
+    let syncedSurfaceCanvas = bitmapData.getSyncedSurfaceCanvas();
+    if (!syncedSurfaceCanvas) return;
+    let canvasTexture = createCanvasTexture(syncedSurfaceCanvas);
+    canvasTexture.source.autoGenerateMipmaps = true;
+    canvasTexture.source.style.scaleMode = "nearest";
+    canvasTexture.source.style.mipmapFilter = "linear";
+    canvasTexture.source.style.update();
+    this._rdbb202683aa257 = canvasTexture;
+    let texture = bitmapData.texture;
+    texture.source.on("update", canvasTexture.source.update, canvasTexture.source);
+    texture.once("destroy", this._r378f171db19e02, this);
+    this.syncSpriteTexture();
+  }
+  _r378f171db19e02(e = this.bitmapData?.texture) {
+    let t = this._rdbb202683aa257;
+    if (t) {
+      e?.source?.off("update", t.source.update, t.source);
+      e?.off("destroy", this._r378f171db19e02, this);
+      this._rdbb202683aa257 = null;
+      this.syncSpriteTexture();
+      t.destroy(true);
+    }
   }
   dispose() {
     if (this._bitmapData != null) {
@@ -355,7 +390,12 @@ var ExtendedSprite = class ExtendedSprite extends Bitmap {
       this.applySpriteTint();
       return;
     }
-    if (this.bitmapData != null) {
+    if (this._rdbb202683aa257) {
+      pixiContainer.texture = this._rdbb202683aa257;
+      this.applySpriteTint();
+      return;
+    }
+    if (this.bitmapData != null && !this.bitmapData.disposed) {
       pixiContainer.texture = this.bitmapData.texture;
       this.applyTextureScaleMode();
       this.applySpriteTint();

@@ -13,7 +13,8 @@ var initGlRenderTarget = __esm(() => {
       this.msaa = false;
       this._attachedMipLevel = 0;
       this._attachedLayer = 0;
-      this.msaaRenderBuffer = [];
+      this._drawBuffersMask = -1;
+      this._attachedDepthStencilRenderBuffer = null;
       this.stencilMode = STENCIL_MODES.DISABLED;
       this.stencilReference = 0;
       this.maskStackIndex = 0;

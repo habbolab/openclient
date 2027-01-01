@@ -19,6 +19,7 @@ var initRenderTarget = __esm(() => {
       this.isRoot = false;
       this._size = new Float32Array(2);
       this._managedColorTextures = false;
+      this._managedDepthStencilTexture = false;
       this._depth = false;
       this._stencil = false;
       this._colorTextures = null;
@@ -63,13 +64,12 @@ var initRenderTarget = __esm(() => {
                 resolution: resolvedOptions.resolution,
                 antialias: resolvedOptions.antialias,
               }),
-              loadOp: "clear",
               storeOp: "store",
             });
         }
       } else
         resolvedOptions.colorTextures.forEach((colorTexture) => {
-          colorAttachments.push({ texture: colorTexture.source, loadOp: "clear", storeOp: "store" });
+          colorAttachments.push({ texture: colorTexture.source, storeOp: "store" });
         });
       let autoDepthStencil = resolvedOptions.depthStencilTexture === true;
       this._depth = !!(resolvedOptions.depth || autoDepthStencil);
@@ -167,7 +167,9 @@ var initRenderTarget = __esm(() => {
           });
         }
         if (this.depthStencilAttachment) {
-          this.depthStencilAttachment.texture.destroy();
+          if (this._managedDepthStencilTexture) {
+            this.depthStencilAttachment.texture.destroy();
+          }
           delete this.depthStencilAttachment;
         }
         this.colorAttachments = null;
@@ -176,18 +178,19 @@ var initRenderTarget = __esm(() => {
       }
     }
     _createDepthStencilTexture(width, height, resolution) {
-      this.depthStencilAttachment ??
-        (this.depthStencilAttachment = {
-          texture: new TextureSourceRef({
-            width,
-            height,
-            resolution,
-            format: "depth24plus-stencil8",
-            autoGenerateMipmaps: false,
-            antialias: false,
-            mipLevelCount: 1,
-          }),
-        });
+      if (this.depthStencilAttachment) return this.depthStencilAttachment;
+      let textureSourceRef = new TextureSourceRef({
+        width,
+        height,
+        resolution,
+        format: "depth24plus-stencil8",
+        autoGenerateMipmaps: false,
+        antialias: false,
+        mipLevelCount: 1,
+      });
+      textureSourceRef.resize(width, height, resolution);
+      this._managedDepthStencilTexture = true;
+      this.depthStencilAttachment = { texture: textureSourceRef };
       return this.depthStencilAttachment;
     }
   };

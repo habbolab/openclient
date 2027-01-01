@@ -174,7 +174,7 @@ function renderChildren(element, state, fillStyle, strokeStyle) {
       break;
     case "polygon":
       pointsAttribute = element.getAttribute("points");
-      points = pointsAttribute.match(/-?\d+/g).map((numberText) => parseInt(numberText, 10));
+      points = pointsAttribute.match(/-?\d*\.?\d+(?:e[-+]?\d+)?/gi).map(Number);
       state.context.poly(points, true);
       if (fillStyle) {
         state.context.fill(fillStyle);
@@ -185,7 +185,7 @@ function renderChildren(element, state, fillStyle, strokeStyle) {
       break;
     case "polyline":
       pointsAttribute = element.getAttribute("points");
-      points = pointsAttribute.match(/-?\d+/g).map((numberText) => parseInt(numberText, 10));
+      points = pointsAttribute.match(/-?\d*\.?\d+(?:e[-+]?\d+)?/gi).map(Number);
       state.context.poly(points, false);
       if (strokeStyle) {
         state.context.stroke(strokeStyle);

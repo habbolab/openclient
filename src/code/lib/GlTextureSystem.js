@@ -43,7 +43,7 @@ var initGlTextureSystem = __esm(() => {
       let uploads = {
         image: glUploadImageResource,
         buffer: glUploadBufferImageResource,
-        video: glUploadVideoResource,
+        video: isSafariBrowser,
         compressed: glUploadCompressedTextureResource,
         ...GlTextureSystem.uploadExtensions,
       };
@@ -196,6 +196,9 @@ var initGlTextureSystem = __esm(() => {
         if (!skipDelete) {
           this.unbind(source);
           this._gl.deleteTexture(glTexture.texture);
+          if (glTexture.msaaRenderBuffer) {
+            this._gl.deleteRenderbuffer(glTexture.msaaRenderBuffer);
+          }
         }
         source.off("update", this.onSourceUpdate, this);
         source.off("resize", this.onSourceUpdate, this);
@@ -356,6 +359,18 @@ var initGlTextureSystem = __esm(() => {
     getGlSource(source) {
       source._gcLastUsed = this._renderer.gc.now;
       return source._gpuData[this._renderer.uid] || this._initSource(source);
+    }
+    getMsaaRenderBuffer(e) {
+      let t = this._gl;
+      let glSource = this.getGlSource(e);
+      glSource.msaaRenderBuffer ?? (glSource.msaaRenderBuffer = t.createRenderbuffer());
+      if (glSource.msaaWidth !== e.pixelWidth || glSource.msaaHeight !== e.pixelHeight) {
+        glSource.msaaWidth = e.pixelWidth;
+        glSource.msaaHeight = e.pixelHeight;
+        t.bindRenderbuffer(t.RENDERBUFFER, glSource.msaaRenderBuffer);
+        t.renderbufferStorageMultisample(t.RENDERBUFFER, 4, glSource.internalFormat, e.pixelWidth, e.pixelHeight);
+      }
+      return glSource.msaaRenderBuffer;
     }
     generateCanvas(texture) {
       let { pixels, width: pixelWidth, height: pixelHeight } = this.getPixels(texture);

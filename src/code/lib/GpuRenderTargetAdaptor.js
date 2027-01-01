@@ -1,6 +1,6 @@
 function getCanvasContextFormat(format) {
   if (validCanvasContextFormats[format]) return format;
-  let preferredCanvasFormat = navigator.gpu.getPreferredCanvasFormat();
+  let preferredCanvasFormat = DOMAdapter.get().getNavigator().gpu.getPreferredCanvasFormat();
   warn(
     `[WebGPU] CanvasSource format '${format}' is not a valid GPUCanvasContext format. Falling back to '${preferredCanvasFormat}'. Allowed formats are: bgra8unorm, rgba8unorm, rgba16float.`,
   );
@@ -11,10 +11,12 @@ var GpuRenderTargetAdaptor;
 var initGpuRenderTargetAdaptor = __esm(() => {
   "use strict";
 
+  initDOMAdapter();
   initWarn();
   initClear();
   initCanvasSource();
-  initTextureSource();
+  __mQe();
+  __Aat();
   initGpuMsaaRestore();
   initGpuRenderTarget();
   validCanvasContextFormats = { bgra8unorm: true, rgba8unorm: true, rgba16float: true };
@@ -34,9 +36,11 @@ var initGpuRenderTargetAdaptor = __esm(() => {
     }
     contextChange() {
       this._msaaRestore = null;
+      this._depthCopy = null;
     }
     destroy() {
       this._msaaRestore = null;
+      this._depthCopy = null;
     }
     copyToTexture(renderTarget, texture, origin, size, destinationOrigin) {
       let renderer = this._renderer;
@@ -50,32 +54,58 @@ var initGpuRenderTargetAdaptor = __esm(() => {
       );
       return texture;
     }
-    copyDepthTexture(renderTarget, targetTexture, origin, size, destinationOrigin) {
+    copyDepthTexture(renderTarget, targetTexture, r, a, n) {
       let renderer = this._renderer;
       this.finishRenderPass();
       let texture = renderTarget.depthStencilAttachment.texture;
+      let source = targetTexture.source;
       let gpuSource = renderer.texture.getGpuSource(texture);
-      let gpuTarget = renderer.texture.getGpuSource(targetTexture.source);
+      let gpuSource2 = renderer.texture.getGpuSource(source);
+      let b =
+        gpuSource.sampleCount > 1 ||
+        r.x !== 0 ||
+        r.y !== 0 ||
+        n.x !== 0 ||
+        n.y !== 0 ||
+        a.width !== gpuSource.width ||
+        a.height !== gpuSource.height ||
+        a.width !== gpuSource2.width ||
+        a.height !== gpuSource2.height;
+      if (b) {
+        if (texture.transient) {
+          warn(
+            "[RenderTargetSystem] copyDepthTexture: the source target is transient, so its multisampled depth is discarded at the end of each pass and there is nothing to copy",
+          );
+          return;
+        }
+        if (!texture.format.includes("depth") || !source.format.includes("depth")) {
+          warn(
+            `[RenderTargetSystem] copyDepthTexture: copying from an antialiased target or a region copies depth only, so both textures need a depth aspect (got '${texture.format}' to '${source.format}')`,
+          );
+          return;
+        }
+      }
       let ownsEncoder = renderer.encoder.commandEncoder === null;
       let commandEncoder = ownsEncoder ? renderer.gpu.device.createCommandEncoder() : renderer.encoder.commandEncoder;
-      commandEncoder.copyTextureToTexture(
-        { texture: gpuSource, origin },
-        { texture: gpuTarget, origin: destinationOrigin },
-        { width: size.width, height: size.height },
-      );
+      if (b) {
+        this._depthCopy ?? (this._depthCopy = new GpuDepthCopy(renderer));
+        this._depthCopy.copy(commandEncoder, texture, source, r, a, n);
+      } else {
+        commandEncoder.copyTextureToTexture({ texture: gpuSource }, { texture: gpuSource2 }, a);
+      }
       if (ownsEncoder) {
         renderer.gpu.device.queue.submit([commandEncoder.finish()]);
       }
     }
     startRenderPass(renderTarget, clear = true, clearColor, viewport, mipLevel = 0, layer = 0) {
       let gpuRenderTarget = this._renderTargetSystem.getGpuRenderTarget(renderTarget);
-      if (layer !== 0 && gpuRenderTarget.msaaTextures?.length)
+      if (layer !== 0 && gpuRenderTarget.msaa)
         throw new Error("[RenderTargetSystem] Rendering to array layers is not supported with MSAA render targets.");
-      if (mipLevel > 0 && gpuRenderTarget.msaaTextures?.length)
+      if (mipLevel > 0 && gpuRenderTarget.msaa)
         throw new Error("[RenderTargetSystem] Rendering to mip levels is not supported with MSAA render targets.");
       let clearMode = clear;
-      if (typeof clearMode == "boolean") {
-        clearMode = clearMode ? Clear.ALL : Clear.NONE;
+      if (typeof clear == "boolean") {
+        clearMode = clear ? Clear.ALL : Clear.NONE;
       }
       if ((renderTarget.stencil || renderTarget.depth) && !renderTarget.depthStencilAttachment) {
         renderTarget.ensureDepthStencilTexture();
@@ -97,7 +127,7 @@ var initGpuRenderTargetAdaptor = __esm(() => {
       }
       let { descriptor, restore: restoreIndices } = this._buildDescriptor(
         renderTarget,
-        clear,
+        clearMode,
         clearColor,
         mipLevel,
         layer,
@@ -146,6 +176,7 @@ var initGpuRenderTargetAdaptor = __esm(() => {
       let renderTargetSystem = this._renderTargetSystem;
       let gpuRenderTarget = renderTargetSystem.getGpuRenderTarget(renderTarget);
       let colorAttachments = renderTarget.colorAttachments.map((colorAttachment, index) => {
+        var p;
         let texture = colorAttachment.texture;
         let gpuContext = texture instanceof CanvasSource ? texture._gpuContext : null;
         let view;
@@ -165,16 +196,16 @@ var initGpuRenderTargetAdaptor = __esm(() => {
             layer,
             colorAttachment.viewDescriptor,
           );
-        let msaaTexture = gpuRenderTarget.msaaTextures[index];
-        if (msaaTexture) {
+        let msaaTexture = null;
+        if (texture.antialias) {
+          msaaTexture = gpuContext
+            ? ((p = gpuRenderTarget.canvasMsaaTextures)[index] ??
+              (p[index] = new GpuMsaaTexture(this._renderer, texture)))
+            : this._renderer.texture.getMsaaTexture(texture);
           resolveTarget = view;
-          view = this._renderer.texture.getTextureView(msaaTexture);
+          view = msaaTexture.view;
         }
-        let loadOp = colorAttachment.loadOp;
-        if (clear !== void 0) {
-          loadOp = clear & Clear.COLOR ? "clear" : "load";
-        }
-        clearColor ?? (clearColor = renderTargetSystem.defaultClearColor);
+        let loadOp = (clear & Clear.COLOR) !== 0 && colorAttachment.loadOp !== "load" ? "clear" : "load";
         let isTransient = !!msaaTexture?.transient;
         let mustClear = isTransient && loadOp !== "clear";
         let mustRestore = mustClear && !canvasChanged;
@@ -197,8 +228,7 @@ var initGpuRenderTargetAdaptor = __esm(() => {
           attachment.clearValue = [0, 0, 0, 0];
         } else {
           if (loadOp === "clear") {
-            clearColor ?? (clearColor = colorAttachment.clearValue ?? renderTargetSystem.defaultClearColor);
-            attachment.clearValue = clearColor;
+            attachment.clearValue = colorAttachment.clearValue ?? clearColor ?? renderTargetSystem.defaultClearColor;
           }
         }
         for (let key in colorAttachment)
@@ -225,7 +255,7 @@ var initGpuRenderTargetAdaptor = __esm(() => {
           view: this._renderer.texture.getTextureRenderTargetView(
             depthStencilAttachment.texture,
             mipLevel,
-            layer,
+            depthStencilAttachment.texture.depthOrArrayLayers > 1 ? layer : 0,
             depthStencilAttachment.viewDescriptor,
           ),
         };
@@ -326,18 +356,8 @@ var initGpuRenderTargetAdaptor = __esm(() => {
           }
           gpuRenderTarget.contexts[index] = gpuContext;
         }
-        gpuRenderTarget.msaa = texture.source.antialias;
-        if (texture.antialias) {
-          let textureSourceRef = new TextureSourceRef({
-            width: 0,
-            height: 0,
-            sampleCount: 4,
-            autoGenerateMipmaps: false,
-            transient: this._renderer.device.extensions.tileBased || gpuRenderTarget.transient,
-            arrayLayerCount: texture.arrayLayerCount,
-            format: texture.format,
-          });
-          gpuRenderTarget.msaaTextures[index] = textureSourceRef;
+        if (!gpuRenderTarget.msaa) {
+          gpuRenderTarget.msaa = texture.source.antialias;
         }
       });
       if (gpuRenderTarget.msaa) {
@@ -356,13 +376,13 @@ var initGpuRenderTargetAdaptor = __esm(() => {
       gpuRenderTarget.contexts.forEach((context) => {
         context.unconfigure();
       });
-      gpuRenderTarget.msaaTextures.forEach((msaaTexture) => {
+      gpuRenderTarget.canvasMsaaTextures.forEach((msaaTexture) => {
         msaaTexture.destroy();
       });
       gpuRenderTarget.msaaBackTextures.forEach((msaaBackTexture) => {
         msaaBackTexture?.destroy();
       });
-      gpuRenderTarget.msaaTextures.length = 0;
+      gpuRenderTarget.canvasMsaaTextures.length = 0;
       gpuRenderTarget.msaaBackTextures.length = 0;
       gpuRenderTarget.contexts.length = 0;
     }
@@ -376,7 +396,10 @@ var initGpuRenderTargetAdaptor = __esm(() => {
       if (gpuRenderTarget.msaa) {
         renderTarget.colorAttachments.forEach((colorAttachment, index) => {
           let texture = colorAttachment.texture;
-          gpuRenderTarget.msaaTextures[index]?.resize(texture.width, texture.height, texture._resolution);
+          if (texture instanceof CanvasSource && texture.antialias) {
+            gpuRenderTarget.canvasMsaaTextures[index]?.destroy();
+            gpuRenderTarget.canvasMsaaTextures[index] = null;
+          }
           gpuRenderTarget.msaaBackTextures[index]?.resize(texture.width, texture.height, texture._resolution);
         });
       }

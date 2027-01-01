@@ -1,7 +1,8 @@
 var PicnicSky = class {
-  constructor(roomDisplay, width, height) {
+  constructor(roomDisplay, width, height, assets) {
     this.width = width;
     this.height = height;
+    this._assets = assets;
     this.unit = Math.min(width / 330, height / 294);
     this._left = width / 2 - 240 * this.unit;
     this._top = (height - 294 * this.unit) / 2;
@@ -23,7 +24,7 @@ var PicnicSky = class {
     this.paintSky();
     this._backdropTexture = createCanvasTexture(this._sky);
     setDisplayObjectTexture(this.backdrop, this._backdropTexture);
-    setTextureScaleMode(this._backdropTexture, "linear");
+    setTextureScaleMode(this._backdropTexture, this.backdrop.scaleX === 2 ? "nearest" : "linear");
     let parent = roomDisplay.parent;
     parent.addChildAt(this.backdrop, parent.getChildIndex(roomDisplay));
     parent.addChildAt(this.display, parent.getChildIndex(roomDisplay) + 1);
@@ -42,6 +43,7 @@ var PicnicSky = class {
   _backdropTexture;
   _left;
   _top;
+  _r4fea621f8f8d94 = null;
   toSkyPoint(screenX, screenY, footScreenY = screenY) {
     return {
       x: (screenX - this._left) / this.unit,
@@ -105,13 +107,24 @@ var PicnicSky = class {
     context.fillRect(0, 0, this._canvas.width, this._canvas.height);
     context.globalAlpha = 1;
     this.fit(context);
-    show.draw(context, timeMs, guests, lamps, buildings, this.width / this.unit);
+    if (!this._r4fea621f8f8d94 && timeMs >= (show.crowd ? 3e4 : 9e3)) {
+      let content = this._assets?.getAssetByName("picnic_blasters")?.content;
+      if (content instanceof BitmapData) {
+        this._r4fea621f8f8d94 = new _i6e79d5129db56f(content, this._sky.getContext("2d"), context);
+      }
+    }
+    show.draw(context, timeMs, guests, lamps, buildings, this.width / this.unit, this._r4fea621f8f8d94);
+    if (this._r4fea621f8f8d94) {
+      this._backdropTexture.source.update();
+    }
     this._texture.source.update();
     this.backdrop.alpha = fadeIn * fadeOut;
     this.display.alpha = fadeIn * (1 - smoothstep(timeMs, durationMs - 420, durationMs));
     this.backdrop.visible = this.display.visible = true;
   }
   dispose() {
+    this._r4fea621f8f8d94?.dispose();
+    this._r4fea621f8f8d94 = null;
     this.display.parent?.removeChild(this.display);
     this.backdrop.parent?.removeChild(this.backdrop);
     setDisplayObjectTexture(this.display, null);

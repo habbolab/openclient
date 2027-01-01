@@ -11,8 +11,28 @@ var initGpuUploadCompressedTextureResource = __esm(() => {
     "bc7-rgba-unorm": { blockBytes: 16, blockWidth: 4, blockHeight: 4 },
     "etc1-rgb-unorm": { blockBytes: 8, blockWidth: 4, blockHeight: 4 },
     "etc2-rgba8unorm": { blockBytes: 16, blockWidth: 4, blockHeight: 4 },
-    "astc-4x4-unorm": { blockBytes: 16, blockWidth: 4, blockHeight: 4 },
   };
+  for (let i of [
+    "4x4",
+    "5x4",
+    "5x5",
+    "6x5",
+    "6x6",
+    "8x5",
+    "8x6",
+    "8x8",
+    "10x5",
+    "10x6",
+    "10x8",
+    "10x10",
+    "12x10",
+    "12x12",
+  ]) {
+    let [e, t] = i.split("x").map(Number);
+    let r = { blockBytes: 16, blockWidth: e, blockHeight: t };
+    compressedBlockData[`astc-${i}-unorm`] = r;
+    compressedBlockData[`astc-${i}-unorm-srgb`] = r;
+  }
   defaultBlockData = { blockBytes: 4, blockWidth: 1, blockHeight: 1 };
   gpuUploadCompressedTextureResource = {
     type: "compressed",

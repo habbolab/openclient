@@ -6,6 +6,7 @@
   {"name":"furniture_label_settings_xml","file":"furniture_label_settings.xml","mimeType":"text/xml"},
   {"name":"room_desktop_layout_xml","file":"room_desktop_layout.xml","mimeType":"text/xml"},
   {"name":"room_view_container_xml","file":"room_view_container.xml","mimeType":"text/xml"},
+  {"name":"picnic_blasters","file":"picnic_blasters.png","mimeType":"image/png"},
   {"name":"picnic_johno","file":"picnic_johno.png","mimeType":"image/png"},
   {"name":"picnic_teppo","file":"picnic_teppo.png","mimeType":"image/png"},
   {"name":"picnic_sirjonasxx","file":"picnic_sirjonasxx.png","mimeType":"image/png"},

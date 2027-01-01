@@ -29,14 +29,19 @@ var initCanvasObserver = __esm(() => {
       };
       this._domElement = options.domElement;
       this._renderer = options.renderer;
-      !(globalThis.OffscreenCanvas && this._renderer.canvas instanceof OffscreenCanvas) &&
-        ((this._canvas = this._renderer.canvas), this._attachObserver());
+      let canvas = this._renderer.canvas;
+      if (!(globalThis.OffscreenCanvas && canvas instanceof OffscreenCanvas)) {
+        if (typeof canvas.getBoundingClientRect == "function") {
+          this._canvas = canvas;
+          this._attachObserver();
+        }
+      }
     }
     get canvas() {
       return this._canvas;
     }
     ensureAttached() {
-      if (!this._domElement.parentNode && this._canvas.parentNode) {
+      if (!this._domElement.parentNode && this._canvas?.parentNode) {
         this._canvas.parentNode.appendChild(this._domElement);
         this.updateTranslation();
       }
@@ -65,6 +70,7 @@ var initCanvasObserver = __esm(() => {
       } else {
         if (!this._tickerAttached) {
           TickerExport.shared.add(this.updateTranslation, this, UpdatePriority.HIGH);
+          this._tickerAttached = true;
         }
       }
     }
@@ -74,7 +80,7 @@ var initCanvasObserver = __esm(() => {
         this._observer = null;
       } else {
         if (this._tickerAttached) {
-          TickerExport.shared.remove(this.updateTranslation);
+          TickerExport.shared.remove(this.updateTranslation, this);
         }
       }
       this._domElement = null;

@@ -1,3 +1,8 @@
+function invert(i) {
+  let e = {};
+  for (let t in i) e[i[t]] = t;
+  return e;
+}
 function generateShaderSyncCode(shader, shaderSystem) {
   let groupCode = [];
   let header = [
@@ -14,36 +19,28 @@ function generateShaderSyncCode(shader, shaderSystem) {
   let programData = shaderSystem._getProgramData(shader.glProgram);
   for (let groupIndex in shader.groups) {
     let group = shader.groups[groupIndex];
+    let l = group.layout ? invert(group.layout) : shader._uniformBindMap[groupIndex];
     groupCode.push(`
             resources = g[${groupIndex}].resources;
         `);
     for (let resourceIndex in group.resources) {
       let resource = group.resources[resourceIndex];
-      if (resource instanceof UniformGroupExport) {
-        if (resource.ubo) {
-          let blockName = shader._uniformBindMap[groupIndex][Number(resourceIndex)];
+      if (resource instanceof UniformGroupExport && !resource.ubo)
+        groupCode.push(`
+                    ugS.updateUniformGroup(resources[${resourceIndex}], p, sD);
+                `);
+      else if (resource instanceof UniformGroupExport || resource instanceof BufferResource) {
+        let blockName = l[Number(resourceIndex)];
+        if (shader.glProgram._uniformBlockData[blockName]) {
           groupCode.push(`
                         sS.bindUniformBlock(
                             resources[${resourceIndex}],
-                            '${blockName}',
-                            ${shader.glProgram._uniformBlockData[blockName].index}
+                            '${blockName}'
                         );
                     `);
-        } else
-          groupCode.push(`
-                        ugS.updateUniformGroup(resources[${resourceIndex}], p, sD);
-                    `);
-      } else if (resource instanceof BufferResource) {
-        let blockName = shader._uniformBindMap[groupIndex][Number(resourceIndex)];
-        groupCode.push(`
-                    sS.bindUniformBlock(
-                        resources[${resourceIndex}],
-                        '${blockName}',
-                        ${shader.glProgram._uniformBlockData[blockName].index}
-                    );
-                `);
+        }
       } else if (resource instanceof TextureSourceRef || resource instanceof TextureView) {
-        let uniformName = shader._uniformBindMap[groupIndex][resourceIndex];
+        let uniformName = l[Number(resourceIndex)];
         let uniformData = programData.uniformData[uniformName];
         if (uniformData) {
           if (!textureBound) {
@@ -72,5 +69,6 @@ var initGenerateShaderSyncCode = __esm(() => {
   initUniformGroup();
   initTextureSource();
   initTextureView();
+  __name(invert, "invert");
   __name(generateShaderSyncCode, "generateShaderSyncCode");
 });

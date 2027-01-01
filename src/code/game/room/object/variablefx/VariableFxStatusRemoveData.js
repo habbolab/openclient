@@ -1,6 +1,6 @@
 var VariableFxStatusRemoveData = class {
   constructor(rawStatusKey) {
-    this._rawStatusKey = rawStatusKey;
+    this.fullKey = rawStatusKey;
     let index = rawStatusKey.indexOf("|");
     let lastSeparatorIndex = rawStatusKey.lastIndexOf("|");
     let secondLastSeparatorIndex = rawStatusKey.lastIndexOf("|", lastSeparatorIndex - 1);

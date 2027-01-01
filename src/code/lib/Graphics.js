@@ -50,11 +50,12 @@ var initGraphics = __esm(() => {
       return this._context.containsPoint(point);
     }
     destroy(options) {
-      if (this._ownedContext && !options) {
-        this._ownedContext.destroy(options);
+      let t = typeof options == "object" ? options?.context : void 0;
+      if (options === true || t === true) {
+        this._context.destroy(options);
       } else {
-        if (options === true || options?.context === true) {
-          this._context.destroy(options);
+        if (t !== false) {
+          this._ownedContext?.destroy(options);
         }
       }
       this._context?.off("update", this.onViewUpdate, this);

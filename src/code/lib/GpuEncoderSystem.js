@@ -13,7 +13,7 @@ var initGpuEncoderSystem = __esm(() => {
       this._boundBindGroup = Object.create(null);
       this._boundVertexBuffer = Object.create(null);
       this._renderer = renderer;
-      for (let i = 0; i < 16; i++) this._boundBindGroup[i] = { bindGroup: null, program: null, key: null };
+      for (let i = 0; i < 16; i++) this._boundBindGroup[i] = { bindGroup: null, program: null, entry: null };
     }
     renderStart() {
       this.commandFinished = new Promise((resolveCommandFinished) => {
@@ -96,25 +96,28 @@ var initGpuEncoderSystem = __esm(() => {
       }
     }
     _setIndexBuffer(boundIndexBuffer) {
-      if (this._boundIndexBuffer === boundIndexBuffer) return;
-      this._boundIndexBuffer = boundIndexBuffer;
-      let indexFormat = boundIndexBuffer.data.BYTES_PER_ELEMENT === 2 ? "uint16" : "uint32";
-      this.renderPassEncoder.setIndexBuffer(this._renderer.buffer.updateBuffer(boundIndexBuffer), indexFormat);
+      if (this._boundIndexBuffer !== boundIndexBuffer) {
+        this._boundIndexBuffer = boundIndexBuffer;
+        this.renderPassEncoder.setIndexBuffer(
+          this._renderer.buffer.updateBuffer(boundIndexBuffer),
+          boundIndexBuffer.indexFormat,
+        );
+      }
     }
     resetBindGroup(index) {
       let bound = this._boundBindGroup[index];
       bound.bindGroup = null;
       bound.program = null;
-      bound.key = null;
+      bound.entry = null;
     }
     setBindGroup(index, group, program) {
       let bound = this._boundBindGroup[index];
-      if (bound.bindGroup === group && bound.program === program && bound.key === group._key) return;
+      if (bound.bindGroup === group && bound.program === program && bound.entry === group._gpuEntry) return;
       bound.bindGroup = group;
       bound.program = program;
-      bound.key = group._key;
       group._touch(this._renderer.gc.now);
       let bindGroup = this._renderer.bindGroup.getBindGroup(group, program, index);
+      bound.entry = group._gpuEntry;
       this.renderPassEncoder.setBindGroup(index, bindGroup);
     }
     setGeometry(geometry, program) {
@@ -140,23 +143,36 @@ var initGpuEncoderSystem = __esm(() => {
     }
     _syncBindGroup(bindGroup) {
       let resources = bindGroup.resources;
-      let resourceKeys = bindGroup._resourceKeys;
+      let resourceKeys = bindGroup._syncKeys;
       for (let i = 0; i < resourceKeys.length; i++) {
         let resource = resources[resourceKeys[i]];
-        if (resource && resource.isUniformGroup) {
+        if (resource) {
           this._renderer.ubo.updateUniformGroup(resource);
         }
       }
     }
     draw(options) {
-      let { geometry, shader, state, topology, size, start, baseVertex, instanceCount, skipSync, firstInstance } =
-        options;
+      let {
+        geometry,
+        shader,
+        state,
+        topology,
+        size,
+        start,
+        baseVertex,
+        instanceCount,
+        skipSync,
+        skipBindGroups: b,
+        firstInstance,
+      } = options;
       this.setPipelineFromGeometryProgramAndState(geometry, shader.gpuProgram, state, topology, shader._overrides);
       this.setGeometry(geometry, shader.gpuProgram);
-      this._setShaderBindGroups(shader, skipSync);
+      if (!b) {
+        this._setShaderBindGroups(shader, skipSync);
+      }
       if (geometry.indexBuffer) {
         this.renderPassEncoder.drawIndexed(
-          size || geometry.indexCount || geometry.indexBuffer.data.length,
+          size || geometry.indexCount || geometry.indexBuffer._indexLength,
           instanceCount ?? geometry.instanceCount,
           start || 0,
           baseVertex || 0,
@@ -172,10 +188,12 @@ var initGpuEncoderSystem = __esm(() => {
       }
     }
     drawIndirect(options) {
-      let { geometry, shader, state, topology, skipSync, indirectBuffer, indirectOffset } = options;
+      let { geometry, shader, state, topology, skipSync, skipBindGroups: d, indirectBuffer, indirectOffset } = options;
       this.setPipelineFromGeometryProgramAndState(geometry, shader.gpuProgram, state, topology, shader._overrides);
       this.setGeometry(geometry, shader.gpuProgram);
-      this._setShaderBindGroups(shader, skipSync);
+      if (!d) {
+        this._setShaderBindGroups(shader, skipSync);
+      }
       if (geometry.indexBuffer) {
         this.renderPassEncoder.drawIndexedIndirect(indirectBuffer, indirectOffset);
       } else {
@@ -200,7 +218,7 @@ var initGpuEncoderSystem = __esm(() => {
         let bound = this._boundBindGroup[i];
         bound.bindGroup = null;
         bound.program = null;
-        bound.key = null;
+        bound.entry = null;
         this._boundVertexBuffer[i] = null;
       }
       this._boundIndexBuffer = null;

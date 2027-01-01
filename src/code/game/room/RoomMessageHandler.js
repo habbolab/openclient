@@ -13,6 +13,7 @@ var RoomMessageHandler = class RoomMessageHandler {
   _roomCreator = null;
   _roomPlaneParser = null;
   _latestEntryTileEvent = null;
+  _ra300d24c17c40d = new Map();
   _sessionUserId = -1;
   _currentRoomId = 0;
   _guideId = -1;
@@ -32,17 +33,22 @@ var RoomMessageHandler = class RoomMessageHandler {
     this._roomPlaneParser?.dispose();
     this._roomPlaneParser = null;
     this._latestEntryTileEvent = null;
+    this._ra300d24c17c40d.clear();
   }
   setCurrentRoom(currentRoomId) {
-    if (this._currentRoomId !== 0) {
-      this._roomCreator?.disposeRoom(this._currentRoomId);
+    if (!(this._currentRoomId === currentRoomId && this._roomCreator?.getRoom(currentRoomId) == null)) {
+      if (this._currentRoomId !== 0) {
+        this._roomCreator?.disposeRoom(this._currentRoomId);
+      }
+      this._currentRoomId = currentRoomId;
+      this._latestEntryTileEvent = null;
+      this._ra300d24c17c40d.clear();
     }
-    this._currentRoomId = currentRoomId;
-    this._latestEntryTileEvent = null;
   }
   resetCurrentRoom() {
     this._currentRoomId = 0;
     this._latestEntryTileEvent = null;
+    this._ra300d24c17c40d.clear();
   }
   getRoomId(messageEvent) {
     return this._currentRoomId;
@@ -264,9 +270,8 @@ var RoomMessageHandler = class RoomMessageHandler {
   onRoomReady(messageEvent) {
     if (!(messageEvent instanceof RoomReadyMessageEvent)) return;
     let parser = messageEvent.getParser();
-    if (this._currentRoomId !== parser.roomId || this._roomCreator?.getRoom(parser.roomId) != null) {
-      this.setCurrentRoom(parser.roomId);
-    }
+    this._ra300d24c17c40d.clear();
+    this.setCurrentRoom(parser.roomId);
     this._roomCreator?.setWorldType(parser.roomId, parser.roomType);
   }
   onFurnitureAliases(messageEvent) {
@@ -631,162 +636,198 @@ var RoomMessageHandler = class RoomMessageHandler {
   onUsers(messageEvent) {
     if (!(messageEvent instanceof UsersMessageEvent) || this._roomCreator == null) return;
     let parser = messageEvent.getParser();
+    let r = this._roomCreator.getRoom(this._currentRoomId) == null;
     for (let i = 0; i < parser.getUserCount(); i++) {
       let user = parser.getUser(i);
-      if (user == null) continue;
-      let vector3d = new Vector3d(user.x, user.y, user.z);
-      let vector3d2 = new Vector3d(user.dir);
-      let userType = user.userType;
-      this._roomCreator.addObjectUser(
-        this._currentRoomId,
-        user.roomIndex,
-        vector3d,
-        vector3d2,
-        user.dir,
-        userType,
-        user.figure,
-      );
-      if (user.webID === this._sessionUserId) {
-        this._roomCreator.setOwnUserId(this._currentRoomId, user.roomIndex);
-        this._roomCreator.updateObjectUserOwnUserAvatar(this._currentRoomId, user.roomIndex);
-      }
-      this._roomCreator.updateObjectUserFigure(
-        this._currentRoomId,
-        user.roomIndex,
-        user.figure,
-        user.sex,
-        user.subType,
-        user.isRiding,
-      );
-      if (
-        RoomObjectUserTypes.getName(userType) === RoomObjectUserTypes.PET &&
-        this._roomCreator.getPetTypeId(user.figure) === PetTypeEnum.MONSTERPLANT
-      ) {
-        this._roomCreator.updateObjectUserPosture(this._currentRoomId, user.roomIndex, user.petPosture);
-      }
-      if (this._roomCreator.configuration?.getBoolean("avatar.ignored.bubble.enabled")) {
-        this._roomCreator.updateObjectUserAction(
-          this._currentRoomId,
-          user.roomIndex,
-          RoomObjectVariableEnum.AVATAR_IS_MUTED,
-          Number(this._roomCreator.sessionDataManager?.isIgnored(user.webID) ?? false),
-        );
+      if (user != null) {
+        if (r) {
+          this._ra300d24c17c40d.set(user.roomIndex, { user });
+          if (user.webID === this._sessionUserId) {
+            this._roomCreator.setOwnUserId(this._currentRoomId, user.roomIndex);
+          }
+        } else {
+          this.addUser(user);
+        }
       }
     }
+    if (!r) {
+      this.updateGuideMarker();
+    }
+  }
+  _r6d3c1c3bec095e(e, t) {
+    if (e !== this._currentRoomId || this._ra300d24c17c40d.size === 0 || this._roomCreator?.getRoom(e) !== t) return;
+    let number = t.getNumber(RoomVariableEnum.ROOM_Z_SCALE);
+    for (let { user: a, update: n } of this._ra300d24c17c40d.values()) {
+      this.addUser(a, true);
+      if (n != null) {
+        this._rfd0e9c3f5abd04(n, number);
+      }
+    }
+    this._ra300d24c17c40d.clear();
     this.updateGuideMarker();
+  }
+  addUser(user, t = false) {
+    if (this._roomCreator == null) return;
+    let vector3d = new Vector3d(user.x, user.y, user.z);
+    let vector3d2 = new Vector3d(user.dir);
+    let userType = user.userType;
+    this._roomCreator.addObjectUser(
+      this._currentRoomId,
+      user.roomIndex,
+      vector3d,
+      vector3d2,
+      user.dir,
+      userType,
+      user.figure,
+    );
+    if (user.webID === this._sessionUserId) {
+      if (!t) {
+        this._roomCreator.setOwnUserId(this._currentRoomId, user.roomIndex);
+      }
+      this._roomCreator.updateObjectUserOwnUserAvatar(this._currentRoomId, user.roomIndex);
+    }
+    this._roomCreator.updateObjectUserFigure(
+      this._currentRoomId,
+      user.roomIndex,
+      user.figure,
+      user.sex,
+      user.subType,
+      user.isRiding,
+    );
+    if (
+      RoomObjectUserTypes.getName(userType) === RoomObjectUserTypes.PET &&
+      this._roomCreator.getPetTypeId(user.figure) === PetTypeEnum.MONSTERPLANT
+    ) {
+      this._roomCreator.updateObjectUserPosture(this._currentRoomId, user.roomIndex, user.petPosture);
+    }
+    if (this._roomCreator.configuration?.getBoolean("avatar.ignored.bubble.enabled")) {
+      this._roomCreator.updateObjectUserAction(
+        this._currentRoomId,
+        user.roomIndex,
+        RoomObjectVariableEnum.AVATAR_IS_MUTED,
+        Number(this._roomCreator.sessionDataManager?.isIgnored(user.webID) ?? false),
+      );
+    }
   }
   onUserUpdate(messageEvent) {
     if (!(messageEvent instanceof UserUpdateMessageEvent) || this._roomCreator == null) return;
     let parser = messageEvent.getParser();
     let room = this._roomCreator.getRoom(this._currentRoomId);
-    if (room == null) return;
-    let number = room.getNumber(RoomVariableEnum.ROOM_Z_SCALE);
+    let number = room?.getNumber(RoomVariableEnum.ROOM_Z_SCALE) ?? 1;
     for (let i = 0; i < parser.userUpdateCount; i++) {
       let userUpdateData = parser.getUserUpdateData(i);
-      if (userUpdateData == null) continue;
-      let height = userUpdateData.localZ;
-      if (number !== 0) {
-        height /= number;
-      }
-      let vector3d = new Vector3d(userUpdateData.x, userUpdateData.y, userUpdateData.z + height);
-      let vector3d2 = new Vector3d(userUpdateData.dir);
-      let targetLocation = userUpdateData.isMoving
-        ? new Vector3d(userUpdateData.targetX, userUpdateData.targetY, userUpdateData.targetZ)
-        : null;
-      this._roomCreator.updateObjectUser(
-        this._currentRoomId,
-        userUpdateData.id,
-        vector3d,
-        targetLocation,
-        userUpdateData.canStandUp,
-        height,
-        vector3d2,
-        userUpdateData.dirHead,
-        Number.NaN,
-        userUpdateData.skipPositionUpdate,
-        userUpdateData.isMoving ? userUpdateData.jumpingPower : 0,
-      );
-      let useDefaultPosture = true;
-      let hasPosture = false;
-      let posture = RoomObjectVariableEnum.AVATAR_POSTURE_DEFAULT;
-      let postureParameter = "";
-      let isSwimming = false;
-      let isWaveOrMove = false;
-      this._roomCreator.updateObjectUserFlatControl(this._currentRoomId, userUpdateData.id, null);
-      let length = userUpdateData.actions.length;
-      for (let action of userUpdateData.actions)
-        switch (action.actionType) {
-          case "flatctrl":
-            this._roomCreator.updateObjectUserFlatControl(
-              this._currentRoomId,
-              userUpdateData.id,
-              action.actionParameter,
-            );
-            break;
-          case "sign":
-            if (length === 1) {
-              useDefaultPosture = false;
-            }
-            this._roomCreator.updateObjectUserAction(
-              this._currentRoomId,
-              userUpdateData.id,
-              RoomObjectVariableEnum.AVATAR_SIGN,
-              Number.parseInt(action.actionParameter, 10),
-            );
-            break;
-          case "gst":
-            if (length === 1) {
-              useDefaultPosture = false;
-            }
-            this._roomCreator.updateObjectPetGesture(this._currentRoomId, userUpdateData.id, action.actionParameter);
-            break;
-          case "wav":
-          case "mv":
-            isWaveOrMove = true;
-            hasPosture = true;
-            posture = action.actionType;
-            postureParameter = action.actionParameter;
-            break;
-          case "swim":
-            isSwimming = true;
-            hasPosture = true;
-            posture = action.actionType;
-            postureParameter = action.actionParameter;
-            break;
-          case "wf":
-            break;
-          case "trd":
-            break;
-          default:
-            hasPosture = true;
-            posture = action.actionType;
-            postureParameter = action.actionParameter;
-            break;
-        }
-      if (!isWaveOrMove && isSwimming) {
-        hasPosture = true;
-        posture = "float";
-      }
-      if (hasPosture) {
-        this._roomCreator.updateObjectUserPosture(this._currentRoomId, userUpdateData.id, posture, postureParameter);
-      } else {
-        if (useDefaultPosture) {
-          this._roomCreator.updateObjectUserPosture(
-            this._currentRoomId,
-            userUpdateData.id,
-            RoomObjectVariableEnum.AVATAR_POSTURE_DEFAULT,
-            "",
-          );
-        }
-      }
+      if (userUpdateData != null)
+        if (room == null) {
+          let d = this._ra300d24c17c40d.get(userUpdateData.id);
+          if (d != null) {
+            d.update = userUpdateData;
+          }
+        } else this._rfd0e9c3f5abd04(userUpdateData, number);
     }
-    this.updateGuideMarker();
-  }
-  onUserRemove(messageEvent) {
-    if (!(!(messageEvent instanceof UserRemoveMessageEvent) || this._roomCreator == null)) {
-      this._roomCreator.disposeObjectUser(this._currentRoomId, messageEvent.getParser().id);
+    if (room != null) {
       this.updateGuideMarker();
     }
+  }
+  _rfd0e9c3f5abd04(userUpdateData, number) {
+    if (this._roomCreator == null) return;
+    let height = userUpdateData.localZ;
+    if (number !== 0) {
+      height /= number;
+    }
+    let vector3d = new Vector3d(userUpdateData.x, userUpdateData.y, userUpdateData.z + height);
+    let vector3d2 = new Vector3d(userUpdateData.dir);
+    let targetLocation = userUpdateData.isMoving
+      ? new Vector3d(userUpdateData.targetX, userUpdateData.targetY, userUpdateData.targetZ)
+      : null;
+    this._roomCreator.updateObjectUser(
+      this._currentRoomId,
+      userUpdateData.id,
+      vector3d,
+      targetLocation,
+      userUpdateData.canStandUp,
+      height,
+      vector3d2,
+      userUpdateData.dirHead,
+      Number.NaN,
+      userUpdateData.skipPositionUpdate,
+      userUpdateData.isMoving ? userUpdateData.jumpingPower : 0,
+    );
+    let useDefaultPosture = true;
+    let hasPosture = false;
+    let posture = RoomObjectVariableEnum.AVATAR_POSTURE_DEFAULT;
+    let postureParameter = "";
+    let isSwimming = false;
+    let isWaveOrMove = false;
+    this._roomCreator.updateObjectUserFlatControl(this._currentRoomId, userUpdateData.id, null);
+    let length = userUpdateData.actions.length;
+    for (let action of userUpdateData.actions)
+      switch (action.actionType) {
+        case "flatctrl":
+          this._roomCreator.updateObjectUserFlatControl(this._currentRoomId, userUpdateData.id, action.actionParameter);
+          break;
+        case "sign":
+          if (length === 1) {
+            useDefaultPosture = false;
+          }
+          this._roomCreator.updateObjectUserAction(
+            this._currentRoomId,
+            userUpdateData.id,
+            RoomObjectVariableEnum.AVATAR_SIGN,
+            Number.parseInt(action.actionParameter, 10),
+          );
+          break;
+        case "gst":
+          if (length === 1) {
+            useDefaultPosture = false;
+          }
+          this._roomCreator.updateObjectPetGesture(this._currentRoomId, userUpdateData.id, action.actionParameter);
+          break;
+        case "wav":
+        case "mv":
+          isWaveOrMove = true;
+          hasPosture = true;
+          posture = action.actionType;
+          postureParameter = action.actionParameter;
+          break;
+        case "swim":
+          isSwimming = true;
+          hasPosture = true;
+          posture = action.actionType;
+          postureParameter = action.actionParameter;
+          break;
+        case "wf":
+          break;
+        case "trd":
+          break;
+        default:
+          hasPosture = true;
+          posture = action.actionType;
+          postureParameter = action.actionParameter;
+          break;
+      }
+    if (!isWaveOrMove && isSwimming) {
+      hasPosture = true;
+      posture = "float";
+    }
+    if (hasPosture) {
+      this._roomCreator.updateObjectUserPosture(this._currentRoomId, userUpdateData.id, posture, postureParameter);
+    } else {
+      if (useDefaultPosture) {
+        this._roomCreator.updateObjectUserPosture(
+          this._currentRoomId,
+          userUpdateData.id,
+          RoomObjectVariableEnum.AVATAR_POSTURE_DEFAULT,
+          "",
+        );
+      }
+    }
+  }
+  onUserRemove(messageEvent) {
+    if (!(messageEvent instanceof UserRemoveMessageEvent) || this._roomCreator == null) return;
+    let t = messageEvent.getParser().id;
+    this._ra300d24c17c40d.delete(t);
+    this._roomCreator.disposeObjectUser(this._currentRoomId, t);
+    this.updateGuideMarker();
   }
   onUserChange(messageEvent) {
     if (messageEvent instanceof UserChangeMessageEvent) {

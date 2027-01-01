@@ -8,7 +8,7 @@ var initBufferResource = __esm(() => {
     static {
       __name(this, "BufferResource");
     }
-    constructor({ buffer, offset, size }) {
+    constructor({ buffer, offset, size, watch: watch = true }) {
       super();
       this.uid = uid("buffer");
       this._resourceType = "bufferResource";
@@ -18,7 +18,10 @@ var initBufferResource = __esm(() => {
       this.buffer = buffer;
       this.offset = offset | 0;
       this.size = size;
-      this.buffer.on("change", this.onBufferChange, this);
+      this.watch = watch;
+      if (watch) {
+        this.buffer.on("change", this.onBufferChange, this);
+      }
     }
     get _gcLastUsed() {
       return this.buffer?._gcLastUsed ?? -1;
@@ -38,6 +41,9 @@ var initBufferResource = __esm(() => {
         this.buffer.destroy();
       }
       this.emit("change", this);
+      if (this.watch) {
+        this.buffer.off("change", this.onBufferChange, this);
+      }
       this.buffer = null;
       this.removeAllListeners();
     }

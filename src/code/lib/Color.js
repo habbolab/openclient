@@ -4,8 +4,8 @@ var initColor = __esm(() => {
   "use strict";
 
   initColord();
-  initNamesPlugin();
-  extendColord([namesPlugin]);
+  namesPlugin();
+  __Uqe([__Gqe]);
   Color = class Color {
     static {
       __name(this, "_Color");
@@ -216,7 +216,7 @@ var initColor = __esm(() => {
             value = `#${match[2]}`;
           }
         }
-        let parsedColor = colord(value);
+        let parsedColor = __P0(value);
         if (parsedColor.isValid()) {
           ({ r: red, g: green, b: blue, a: alpha } = parsedColor.rgba);
           red /= 255;
@@ -235,7 +235,7 @@ var initColor = __esm(() => {
     _refreshInt() {
       this._clamp(this._components);
       let [red, green, blue] = this._components;
-      this._int = ((red * 255) << 16) + ((green * 255) << 8) + ((blue * 255) | 0);
+      this._int = (Math.round(red * 255) << 16) + (Math.round(green * 255) << 8) + Math.round(blue * 255);
     }
     _clamp(value, min = 0, max = 1) {
       return typeof value == "number"
@@ -246,22 +246,22 @@ var initColor = __esm(() => {
           value);
     }
     static isColorLike(value) {
-      return (
-        typeof value == "number" ||
-        typeof value == "string" ||
-        value instanceof Number ||
-        value instanceof Color ||
-        Array.isArray(value) ||
-        value instanceof Uint8Array ||
-        value instanceof Uint8ClampedArray ||
-        value instanceof Float32Array ||
-        (value.r !== void 0 && value.g !== void 0 && value.b !== void 0) ||
-        (value.r !== void 0 && value.g !== void 0 && value.b !== void 0 && value.a !== void 0) ||
-        (value.h !== void 0 && value.s !== void 0 && value.l !== void 0) ||
-        (value.h !== void 0 && value.s !== void 0 && value.l !== void 0 && value.a !== void 0) ||
-        (value.h !== void 0 && value.s !== void 0 && value.v !== void 0) ||
-        (value.h !== void 0 && value.s !== void 0 && value.v !== void 0 && value.a !== void 0)
-      );
+      return value == null
+        ? false
+        : typeof value == "number" ||
+            typeof value == "string" ||
+            value instanceof Number ||
+            value instanceof Color ||
+            Array.isArray(value) ||
+            value instanceof Uint8Array ||
+            value instanceof Uint8ClampedArray ||
+            value instanceof Float32Array ||
+            (value.r !== void 0 && value.g !== void 0 && value.b !== void 0) ||
+            (value.r !== void 0 && value.g !== void 0 && value.b !== void 0 && value.a !== void 0) ||
+            (value.h !== void 0 && value.s !== void 0 && value.l !== void 0) ||
+            (value.h !== void 0 && value.s !== void 0 && value.l !== void 0 && value.a !== void 0) ||
+            (value.h !== void 0 && value.s !== void 0 && value.v !== void 0) ||
+            (value.h !== void 0 && value.s !== void 0 && value.v !== void 0 && value.a !== void 0);
     }
   };
   Color.shared = new Color();

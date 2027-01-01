@@ -27,7 +27,7 @@ var initSharedSystems = __esm(() => {
     BackgroundSystemExport,
     GlobalUniformSystem,
     HelloSystem,
-    ViewSystemExport,
+    __rat,
     RenderGroupSystem,
     gcSystemClass,
     TextureGCSystemExport,

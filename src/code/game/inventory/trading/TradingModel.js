@@ -498,8 +498,11 @@ var TradingModel = class TradingModel {
         this._otherUserAccepts = messageEvent.userAccepts;
       }
       this._tradingView?.updateUserInterface();
-    } else if (messageEvent instanceof TradingConfirmationEvent) this.state = TradingModel.TRADING_STATE_COUNTDOWN;
-    else if (messageEvent instanceof TradingCompletedEvent) {
+    } else if (messageEvent instanceof TradingConfirmationEvent) {
+      if (this.running) {
+        this.state = TradingModel.TRADING_STATE_COUNTDOWN;
+      }
+    } else if (messageEvent instanceof TradingCompletedEvent) {
       if (this.isConfirmingWeb3Trade()) {
         this._notifications?.addItem(
           this._localization?.getLocalization("tradingdialog.done_messsage") ?? "tradingdialog.done_messsage",

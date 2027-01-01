@@ -6,6 +6,7 @@ var initGlProgram = __esm(() => {
   "use strict";
 
   initCreateIdFromString();
+  __Ttt();
   initGetMaxFragmentPrecision();
   initAddProgramDefines();
   initEnsurePrecision();
@@ -50,6 +51,12 @@ var initGlProgram = __esm(() => {
       this.vertex = vertex;
       this.transformFeedbackVaryings = options.transformFeedbackVaryings;
       this._key = createIdFromString(`${this.vertex}:${this.fragment}`, "gl-program");
+    }
+    get fragmentOutputMask() {
+      if (this._fragmentOutputMask === void 0) {
+        this._fragmentOutputMask = extractFragmentOutputMaskFromGlProgram(this.fragment);
+      }
+      return this._fragmentOutputMask;
     }
     destroy() {
       this.fragment = null;
