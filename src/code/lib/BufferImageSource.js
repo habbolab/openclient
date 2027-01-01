@@ -36,8 +36,6 @@ var initBufferImageSource = __esm(() => {
       this._updateEnd = 1 / 0;
     }
     update(updateStart = 0, updateEnd = 1 / 0) {
-      if ((updateStart > 0 || updateEnd < 1 / 0) && this.depthOrArrayLayers > 1)
-        throw new Error("[BufferImageSource] a 3D texture or 2D array uploads whole: call update() with no range.");
       this._updateStart = updateStart;
       this._updateEnd = updateEnd;
       super.update();

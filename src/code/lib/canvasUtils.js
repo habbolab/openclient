@@ -10,8 +10,22 @@ var initCanvasUtils = __esm(() => {
     canvas: null,
     convertTintToImage: false,
     cacheStepsPerColorChannel: 8,
-    canUseMultiply: canUseNewCanvasBlendModes(),
-    tintMethod: null,
+    _canUseMultiply: void 0,
+    get canUseMultiply() {
+      return this._canUseMultiply ?? (this._canUseMultiply = canUseNewCanvasBlendModes());
+    },
+    set canUseMultiply(canUseMultiply) {
+      this._canUseMultiply = canUseMultiply;
+    },
+    _tintMethod: null,
+    get tintMethod() {
+      return (
+        this._tintMethod ?? (this._tintMethod = this.canUseMultiply ? this.tintWithMultiply : this.tintWithPerPixel)
+      );
+    },
+    set tintMethod(tintMethod) {
+      this._tintMethod = tintMethod;
+    },
     _canvasSourceCache: new WeakMap(),
     _unpremultipliedCache: new WeakMap(),
     getCanvasSource: __name((texture) => {
@@ -253,5 +267,4 @@ var initCanvasUtils = __esm(() => {
       context.transform(inverseUX, inverseUY, inverseVX, inverseVY, offsetX, offsetY);
     }, "_applyInverseRotation"),
   };
-  canvasUtils.tintMethod = canvasUtils.canUseMultiply ? canvasUtils.tintWithMultiply : canvasUtils.tintWithPerPixel;
 });

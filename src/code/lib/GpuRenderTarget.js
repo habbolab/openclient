@@ -10,7 +10,7 @@ var initGpuRenderTarget = __esm(() => {
     constructor() {
       this.contexts = [];
       this.canvasTextures = [];
-      this.msaaTextures = [];
+      this.canvasMsaaTextures = [];
       this.transient = false;
       this.msaaSamples = 1;
       this.msaaBackTextures = [];

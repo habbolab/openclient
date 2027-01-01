@@ -5,6 +5,7 @@ var initGpuDeviceSystem = __esm(() => {
 
   initDOMAdapter();
   initExtensions();
+  IsWebKitModule();
   initWarn();
   tileBasedGpuVendors = new Set(["apple", "arm", "qualcomm", "img-tec"]);
   GpuDeviceSystem = class {
@@ -26,8 +27,9 @@ var initGpuDeviceSystem = __esm(() => {
     _setGpu(gpu) {
       this.gpu = gpu;
       this.extensions = {
-        transientAttachment: typeof GPUTextureUsage.TRANSIENT_ATTACHMENT == "number",
-        tileBased: tileBasedGpuVendors.has(gpu.adapter?.info?.vendor),
+        transientAttachment:
+          typeof GPUTextureUsage.TRANSIENT_ATTACHMENT == "number" && !isWebKit({ from: "27.1", before: "28" }),
+        tileBased: this._options.tileBasedGpu ?? tileBasedGpuVendors.has(gpu.adapter?.info?.vendor),
       };
       if (!this._options.gpu) {
         gpu.device.lost
@@ -64,12 +66,16 @@ var initGpuDeviceSystem = __esm(() => {
         "indirect-first-instance",
         "bgra8unorm-storage",
         "texture-formats-tier1",
+        "rg11b10ufloat-renderable",
       ].filter((feature) => adapter.features.has(feature));
       let device = await adapter.requestDevice({
         requiredFeatures,
         requiredLimits: {
           maxSampledTexturesPerShaderStage: adapter.limits.maxSampledTexturesPerShaderStage,
           maxSamplersPerShaderStage: adapter.limits.maxSamplersPerShaderStage,
+          minUniformBufferOffsetAlignment: adapter.limits.minUniformBufferOffsetAlignment,
+          maxBufferSize: adapter.limits.maxBufferSize,
+          maxStorageBufferBindingSize: adapter.limits.maxStorageBufferBindingSize,
         },
       });
       return { adapter, device };
@@ -84,5 +90,5 @@ var initGpuDeviceSystem = __esm(() => {
     }
   };
   GpuDeviceSystem.extension = { type: [ExtensionType.WebGPUSystem], name: "device" };
-  GpuDeviceSystem.defaultOptions = { powerPreference: void 0, forceFallbackAdapter: false };
+  GpuDeviceSystem.defaultOptions = { powerPreference: void 0, forceFallbackAdapter: false, tileBasedGpu: void 0 };
 });

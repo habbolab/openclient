@@ -45,6 +45,7 @@ var initGraphicsContext = __esm(() => {
     clone() {
       let graphicsContext = new GraphicsContext();
       graphicsContext.batchMode = this.batchMode;
+      graphicsContext.customShader = this.customShader;
       graphicsContext.instructions = this.instructions.slice();
       graphicsContext._activePath = this._activePath.clone();
       graphicsContext._transform = this._transform.clone();

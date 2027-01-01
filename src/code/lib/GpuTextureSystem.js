@@ -16,7 +16,9 @@ var initGpuTextureSystem = __esm(() => {
   initGCManagedHash();
   initUniformGroup();
   initCanvasPool();
+  initGpuRenderTargetAdaptor();
   initBindGroup();
+  InitGpuMsaaTexture();
   initGpuUploadBufferImageResource();
   initGpuUploadCompressedTextureResource();
   initGpuUploadCubeTextureResource();
@@ -31,13 +33,16 @@ var initGpuTextureSystem = __esm(() => {
     constructor(gpuTexture) {
       this.textureView = null;
       this.textureViews = Object.create(null);
+      this.msaa = null;
       this.gpuTexture = gpuTexture;
     }
     destroy() {
       this.gpuTexture.destroy();
+      this.msaa?.destroy();
       this.textureView = null;
       this.textureViews = null;
       this.gpuTexture = null;
+      this.msaa = null;
     }
   };
   srgbViewFormatRegex = /^(rgba8|bgra8|bc[1237]-rgba-|etc2-rgb8|etc2-rgb8a1|etc2-rgba8|astc-\d+x\d+-)unorm$/;
@@ -92,8 +97,14 @@ var initGpuTextureSystem = __esm(() => {
       let viewFormats;
       if (source.sampleCount > 1) {
         usage = GPUTextureUsage.RENDER_ATTACHMENT;
-        if (source.transient && this._renderer.device.extensions.transientAttachment) {
-          usage |= GPUTextureUsage.TRANSIENT_ATTACHMENT;
+        if (source.transient) {
+          if (this._renderer.device.extensions.transientAttachment) {
+            usage |= GPUTextureUsage.TRANSIENT_ATTACHMENT;
+          }
+        } else {
+          if (source.format.includes("depth")) {
+            usage |= GPUTextureUsage.TEXTURE_BINDING;
+          }
         }
       } else {
         usage = GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST;
@@ -181,6 +192,12 @@ var initGpuTextureSystem = __esm(() => {
       source._gcLastUsed = this._renderer.gc.now;
       return source._gpuData[this._renderer.uid]?.gpuTexture || this.initSource(source);
     }
+    getMsaaTexture(source) {
+      this.getGpuSource(source);
+      let gpuData = source._gpuData[this._renderer.uid];
+      gpuData.msaa ?? (gpuData.msaa = new GpuMsaaTexture(this._renderer, source));
+      return gpuData.msaa;
+    }
     getTextureBindGroup(texture) {
       return this._bindGroupHash[texture.uid] || this._createTextureBindGroup(texture);
     }
@@ -244,14 +261,14 @@ var initGpuTextureSystem = __esm(() => {
       canvas.width = texture.source.pixelWidth;
       canvas.height = texture.source.pixelHeight;
       let context = canvas.getContext("webgpu");
-      let format = texture.source.format;
+      let formatName = texture.source.format.replace("-srgb", "");
+      let format = validCanvasContextFormats[formatName]
+        ? formatName
+        : DOMAdapter.get().getNavigator().gpu.getPreferredCanvasFormat();
       context.configure({
         device: renderer.gpu.device,
         usage: GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC,
-        format:
-          format === "bgra8unorm" || format === "rgba8unorm"
-            ? format
-            : DOMAdapter.get().getNavigator().gpu.getPreferredCanvasFormat(),
+        format,
         alphaMode: "premultiplied",
       });
       commandEncoder.copyTextureToTexture(

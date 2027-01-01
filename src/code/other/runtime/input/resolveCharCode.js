@@ -16,6 +16,6 @@ function resolveCharCode(keyEvent, isMac = false) {
     default:
       break;
   }
-  return keyEvent.key.length === 1 ? keyEvent.key.charCodeAt(0) : 0;
+  return keyEvent.key?.length === 1 ? keyEvent.key.charCodeAt(0) : 0;
 }
 __name(resolveCharCode, "resolveCharCode");

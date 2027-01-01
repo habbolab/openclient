@@ -201,6 +201,7 @@ var initResolver = __esm(() => {
         });
         alias.forEach((aliasName) => {
           this._assetMap[aliasName] = resolvedAssets;
+          delete this._resolverHash[aliasName];
         });
       });
     }
@@ -271,7 +272,7 @@ var initResolver = __esm(() => {
       return this._preferredOrder[0];
     }
     _appendDefaultSearchParams(url) {
-      if (!this._defaultSearchParams) return url;
+      if (!this._defaultSearchParams || /^(data|blob):/i.test(url)) return url;
       let separator = /\?/.test(url) ? "&" : "?";
       return `${url}${separator}${this._defaultSearchParams}`;
     }

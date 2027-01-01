@@ -1,7 +1,7 @@
 function parseLocations(source, attributes) {
   let match;
-  for (; (match = locationRegex.exec(source)) !== null;) {
-    let format = wgslToVertexTypes[match[3]] ?? "float32";
+  for (; (match = wgslToVertexTypes.exec(source)) !== null;) {
+    let format = locationRegex[match[3]] ?? "float32";
     attributes[match[2]] = {
       location: parseInt(match[1], 10),
       format,
@@ -11,14 +11,11 @@ function parseLocations(source, attributes) {
       start: 0,
     };
   }
-  locationRegex.lastIndex = 0;
-}
-function stripComments(source) {
-  return source.replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
+  wgslToVertexTypes.lastIndex = 0;
 }
 function extractAttributesFromGpuProgram({ source, entryPoint }) {
   let attributes = {};
-  let strippedSource = stripComments(source);
+  let strippedSource = stripShaderComments(source);
   let index = strippedSource.indexOf(`fn ${entryPoint}(`);
   if (index === -1) return attributes;
   let arrowIndex = strippedSource.indexOf("->", index);
@@ -38,13 +35,14 @@ function extractAttributesFromGpuProgram({ source, entryPoint }) {
   }
   return attributes;
 }
-var wgslToVertexTypes;
 var locationRegex;
+var wgslToVertexTypes;
 var initExtractAttributesFromGpuProgram = __esm(() => {
   "use strict";
 
   initGetAttributeInfoFromFormat();
-  wgslToVertexTypes = {
+  initStripShaderComments();
+  locationRegex = {
     f32: "float32",
     "vec2<f32>": "float32x2",
     "vec3<f32>": "float32x3",
@@ -71,8 +69,7 @@ var initExtractAttributesFromGpuProgram = __esm(() => {
     "vec3<bool>": "uint32x3",
     "vec4<bool>": "uint32x4",
   };
-  locationRegex = /@location\((\d+)\)\s+([a-zA-Z0-9_]+)\s*:\s*([a-zA-Z0-9_<>]+)(?:,|\s|\)|$)/g;
+  wgslToVertexTypes = /@location\((\d+)\)\s+([a-zA-Z0-9_]+)\s*:\s*([a-zA-Z0-9_<>]+)(?:,|\s|\)|$)/g;
   __name(parseLocations, "parseLocations");
-  __name(stripComments, "stripComments");
   __name(extractAttributesFromGpuProgram, "extractAttributesFromGpuProgram");
 });

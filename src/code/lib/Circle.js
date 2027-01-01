@@ -31,8 +31,9 @@ var initCircle = __esm(() => {
       let dy = this.y - y;
       let radius = this.radius;
       let innerWidth = (1 - alignment) * width;
+      let innerRadius = radius - (width - innerWidth);
       let distance = Math.sqrt(dx * dx + dy * dy);
-      return distance <= radius + innerWidth && distance > radius - (width - innerWidth);
+      return distance <= radius + innerWidth && (innerRadius <= 0 || distance > innerRadius);
     }
     getBounds(out) {
       if (!out) {

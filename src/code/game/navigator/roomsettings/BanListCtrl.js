@@ -9,6 +9,15 @@ var BanListCtrl = class extends UserListCtrl {
   get selectedRow() {
     return this._selectedRow;
   }
+  refreshEntry(itemList, index, user, isHighlighted) {
+    if (index === this._selectedRow) {
+      let listItem = itemList.getListItemAt(index);
+      if (user == null || listItem?.findChildByName("user_info_region")?.id !== user.userId) {
+        this._selectedRow = -1;
+      }
+    }
+    return super.refreshEntry(itemList, index, user, isHighlighted);
+  }
   getRowView() {
     return this._navigator?.getXmlWindow("ros_banned_user");
   }

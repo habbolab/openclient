@@ -16,7 +16,7 @@ var initVideoSource = __esm(() => {
       this.isReady = false;
       this.uploadMethodId = "video";
       options = { ...VideoSource.defaultOptions, ...options };
-      this._autoUpdate = true;
+      this._autoUpdate = options.autoUpdate !== false;
       this._isConnectedToTicker = false;
       this._updateFPS = options.updateFPS || 0;
       this._msToNextUpdate = 0;
@@ -256,6 +256,7 @@ var initVideoSource = __esm(() => {
     ...TextureSourceRef.defaultOptions,
     autoLoad: true,
     autoPlay: true,
+    autoUpdate: true,
     updateFPS: 0,
     crossorigin: true,
     loop: false,

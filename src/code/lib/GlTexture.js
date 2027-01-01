@@ -10,6 +10,9 @@ var initGlTexture = __esm(() => {
     constructor(texture) {
       this.target = GL_TARGETS.TEXTURE_2D;
       this._layerInitMask = 0;
+      this.msaaRenderBuffer = null;
+      this.msaaWidth = -1;
+      this.msaaHeight = -1;
       this.texture = texture;
       this.width = -1;
       this.height = -1;

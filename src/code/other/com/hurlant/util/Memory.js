@@ -7,6 +7,6 @@ var Memory = class {
     collectGarbage?.();
   }
   static get used() {
-    return globalThis.performance.memory?.usedJSHeapSize_ ?? 0;
+    return globalThis.performance.memory?.usedJSHeapSize ?? 0;
   }
 };

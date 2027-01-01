@@ -1,4 +1,7 @@
 var FurnitureParticleSystemParticle = class {
+  constructor(random = Math.random) {
+    this.random = random;
+  }
   static {
     __name(this, "FurnitureParticleSystemParticle");
   }
@@ -45,7 +48,7 @@ var FurnitureParticleSystemParticle = class {
     this._frameAssets = frameAssets;
     this._fade = fade;
     this._alphaMultiplier = 1;
-    this._fadeTime = 0.5 + Math.random() * 0.5;
+    this._fadeTime = 0.5 + this.random() * 0.5;
   }
   update() {
     this._age++;

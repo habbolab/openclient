@@ -6,7 +6,7 @@ var PicnicGlowAtlas = class {
   _canvas = document.createElement("canvas");
   constructor() {
     this._canvas.width = 1920;
-    this._canvas.height = 72;
+    this._canvas.height = 48;
   }
   dispose() {
     this._canvas.width = this._canvas.height = 0;
@@ -36,17 +36,9 @@ var PicnicGlowAtlas = class {
       radialGradient2.addColorStop(1, color + "00");
       context.fillStyle = radialGradient2;
       context.fillRect(atlasX, 24, 24, 24);
-      let radialGradient3 = context.createRadialGradient(atlasX + 12, 60, 0, atlasX + 12, 60, 12);
-      radialGradient3.addColorStop(0, colorCream);
-      radialGradient3.addColorStop(0.13, color);
-      radialGradient3.addColorStop(0.23, color + "c0");
-      radialGradient3.addColorStop(0.38, color + "32");
-      radialGradient3.addColorStop(1, color + "00");
-      context.fillStyle = radialGradient3;
-      context.fillRect(atlasX, 48, 24, 24);
     }
     context.globalAlpha = clamp(alpha);
-    let atlasY = kind === "drone" ? 0 : kind === "halo" ? 24 : 48;
+    let atlasY = kind === "drone" ? 0 : 24;
     context.drawImage(this._canvas, atlasX, atlasY, 24, 24, x - radius, y - radius, radius * 2, radius * 2);
   }
 };
@@ -73,9 +65,6 @@ var PicnicPainter = class {
   }
   halo(x, y, radius, color, alpha) {
     this._glows.draw(this._context, x, y, color, radius, alpha * this._alpha, "halo");
-  }
-  ember(x, y, color, size, alpha) {
-    this._glows.draw(this._context, x, y, color, size * 3, alpha * this._alpha, "ember");
   }
   sparkle(x, y, armLength, alpha = 1) {
     this.light(x, y, colorCream, 1.8, alpha);

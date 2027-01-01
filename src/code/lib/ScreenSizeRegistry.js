@@ -1,3 +1,6 @@
+function sortedUnique(values) {
+  return values.filter((value, index) => values.indexOf(value) === index).sort((a, b) => a - b);
+}
 var ScreenSizeRegistry;
 var initScreenSizeRegistry = __esm(() => {
   "use strict";
@@ -10,24 +13,29 @@ var initScreenSizeRegistry = __esm(() => {
       this._screenSizes = new Map();
       this._widths = [];
       this._heights = [];
+      this._logicalWidths = [];
+      this._logicalHeights = [];
     }
     get size() {
       return this._screenSizes.size;
     }
-    set(key, pixelWidth, pixelHeight) {
+    set(key, pixelWidth, pixelHeight, resolution = 1) {
       let existing = this._screenSizes.get(key);
-      return existing && existing.pixelWidth === pixelWidth && existing.pixelHeight === pixelHeight
+      return existing &&
+        existing.pixelWidth === pixelWidth &&
+        existing.pixelHeight === pixelHeight &&
+        existing.resolution === resolution
         ? false
-        : (this._screenSizes.set(key, { pixelWidth, pixelHeight }), this._update(), true);
+        : (this._screenSizes.set(key, { pixelWidth, pixelHeight, resolution }), this._update(), true);
     }
     remove(key) {
       return this._screenSizes.delete(key) ? (this._update(), true) : false;
     }
-    getFittingWidth(width) {
-      return this._getFittingAxis(width, this._widths);
+    getFittingWidth(width, resolution = 1) {
+      return this._getFittingAxis(width, resolution, this._widths, this._logicalWidths);
     }
-    getFittingHeight(height) {
-      return this._getFittingAxis(height, this._heights);
+    getFittingHeight(height, resolution = 1) {
+      return this._getFittingAxis(height, resolution, this._heights, this._logicalHeights);
     }
     hasWidth(width) {
       return this._widths.includes(width);
@@ -35,21 +43,28 @@ var initScreenSizeRegistry = __esm(() => {
     hasHeight(height) {
       return this._heights.includes(height);
     }
-    _getFittingAxis(size, sizes) {
-      for (let i = 0; i < sizes.length; i++) {
-        let candidate = sizes[i];
-        if (candidate >= size) return candidate;
+    _getFittingAxis(size, sizes, pixelSizes, logicalSizes) {
+      let bestPixelSize;
+      for (let i = 0; i < pixelSizes.length; i++)
+        if (pixelSizes[i] >= size) {
+          bestPixelSize = pixelSizes[i];
+          break;
+        }
+      for (let i = 0; i < logicalSizes.length; i++) {
+        let scaledSize = Math.ceil(logicalSizes[i] * sizes - 1e-6);
+        if (scaledSize >= size) return bestPixelSize === void 0 ? scaledSize : Math.min(bestPixelSize, scaledSize);
       }
+      return bestPixelSize;
     }
     _update() {
-      this._widths = [...this._screenSizes.values()]
-        .map((screenSize) => screenSize.pixelWidth)
-        .filter((value, index, array) => array.indexOf(value) === index)
-        .sort((first, second) => first - second);
-      this._heights = [...this._screenSizes.values()]
-        .map((screenSize) => screenSize.pixelHeight)
-        .filter((value, index, array) => array.indexOf(value) === index)
-        .sort((first, second) => first - second);
+      let screenSizes = [...this._screenSizes.values()];
+      this._widths = sortedUnique(screenSizes.map((screenSize) => screenSize.pixelWidth));
+      this._heights = sortedUnique(screenSizes.map((first) => first.pixelHeight));
+      this._logicalWidths = sortedUnique(
+        screenSizes.map((screenSize) => screenSize.pixelWidth / screenSize.resolution),
+      );
+      this._logicalHeights = sortedUnique(screenSizes.map((first) => first.pixelHeight / first.resolution));
     }
   };
+  __name(sortedUnique, "sortedUnique");
 });

@@ -1,5 +1,15 @@
-var imageTypes;
+function assertReadable(texture, destroyOnFail = false) {
+  let format = texture.source.format;
+  if (!(!format.endsWith("float") && !isIntegerFormat(format) && !format.startsWith("depth") && format !== "stencil8"))
+    throw (
+      destroyOnFail && texture.destroy(true),
+      new Error(
+        `[ExtractSystem] can't read ${format} textures: extract reads 8-bit color only. Extract a Mesh whose shader reads the texture and outputs color instead.`,
+      )
+    );
+}
 var ExtractSystem;
+var ExtractSystem_;
 var ExtractSystemExport;
 var initExtractSystem = __esm(() => {
   "use strict";
@@ -8,8 +18,10 @@ var initExtractSystem = __esm(() => {
   initExtensions();
   initContainer();
   initTexture();
-  imageTypes = { png: "image/png", jpg: "image/jpeg", webp: "image/webp" };
-  ExtractSystem = class ExtractSystem {
+  initIsIntegerFormat();
+  __name(assertReadable, "assertReadable");
+  ExtractSystem = { png: "image/png", jpg: "image/jpeg", webp: "image/webp" };
+  ExtractSystem_ = class ExtractSystem_ {
     static {
       __name(this, "_ExtractSystem");
     }
@@ -27,30 +39,30 @@ var initExtractSystem = __esm(() => {
       return image;
     }
     async base64(options) {
-      options = this._normalizeOptions(options, ExtractSystem.defaultImageOptions);
+      options = this._normalizeOptions(options, ExtractSystem_.defaultImageOptions);
       let { format, quality } = options;
       let canvas = this.canvas(options);
       if (canvas.toBlob !== void 0)
-        return new Promise((resolve, reject) => {
+        return new Promise((resolvePromise, rejectPromise) => {
           canvas.toBlob(
             (blob) => {
               if (!blob) {
-                reject(new Error("ICanvas.toBlob failed!"));
+                rejectPromise(new Error("ICanvas.toBlob failed!"));
                 return;
               }
               let fileReader = new FileReader();
-              fileReader.onload = () => resolve(fileReader.result);
-              fileReader.onerror = reject;
+              fileReader.onload = () => resolvePromise(fileReader.result);
+              fileReader.onerror = rejectPromise;
               fileReader.readAsDataURL(blob);
             },
-            imageTypes[format],
+            ExtractSystem[format],
             quality,
           );
         });
-      if (canvas.toDataURL !== void 0) return canvas.toDataURL(imageTypes[format], quality);
+      if (canvas.toDataURL !== void 0) return canvas.toDataURL(ExtractSystem[format], quality);
       if (canvas.convertToBlob !== void 0) {
-        let blob = await canvas.convertToBlob({ type: imageTypes[format], quality });
-        return new Promise((resolve, reject) => {
+        let blob = await canvas.convertToBlob({ type: ExtractSystem[format], quality });
+        return new Promise((unused, unused2) => {
           let fileReader = new FileReader();
           fileReader.onload = () => resolve(fileReader.result);
           fileReader.onerror = reject;
@@ -65,8 +77,12 @@ var initExtractSystem = __esm(() => {
       options = this._normalizeOptions(options);
       let target = options.target;
       let renderer = this._renderer;
-      if (target instanceof Texture) return renderer.texture.generateCanvas(target);
+      if (target instanceof Texture) {
+        assertReadable(target);
+        return renderer.texture.generateCanvas(target);
+      }
       let texture = renderer.textureGenerator.generateTexture(options);
+      assertReadable(texture, true);
       let canvas = renderer.texture.generateCanvas(texture);
       texture.destroy(true);
       return canvas;
@@ -76,6 +92,7 @@ var initExtractSystem = __esm(() => {
       let target = options.target;
       let renderer = this._renderer;
       let texture = target instanceof Texture ? target : renderer.textureGenerator.generateTexture(options);
+      assertReadable(texture, !(target instanceof Texture));
       let pixels = renderer.texture.getPixels(texture);
       if (target instanceof Container) {
         texture.destroy(true);
@@ -113,10 +130,10 @@ var initExtractSystem = __esm(() => {
       this._renderer = null;
     }
   };
-  ExtractSystem.extension = {
+  ExtractSystem_.extension = {
     type: [ExtensionType.WebGLSystem, ExtensionType.WebGPUSystem, ExtensionType.CanvasSystem],
     name: "extract",
   };
-  ExtractSystem.defaultImageOptions = { format: "png", quality: 1 };
-  ExtractSystemExport = ExtractSystem;
+  ExtractSystem_.defaultImageOptions = { format: "png", quality: 1 };
+  ExtractSystemExport = ExtractSystem_;
 });

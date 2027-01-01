@@ -81,6 +81,10 @@ var HabboCommunicationManager = class HabboCommunicationManager extends Componen
     this._connection?.addListener(IOErrorEvent.IO_ERROR, (event) => this.onIOError(event));
     this._connection?.addListener(SecurityErrorEvent.SECURITY_ERROR, (event) => this.onSecurityError(event));
     this._connection?.addListener(FlashEvent.CONNECT, (event) => this.onConnect(event));
+    this._connection?.addListener(FlashEvent.CLOSE, () => {
+      ErrorReportStorage.userId_ = 0;
+      ErrorReportStorage.addLog("connection_closed");
+    });
     this.updateHostParameters();
     if (this._communicationConfiguration != null && !this._communicationConfiguration.locked) {
       this._connection?.isConfigured?.();
@@ -90,18 +94,46 @@ var HabboCommunicationManager = class HabboCommunicationManager extends Componen
     }
   }
   dispose() {
-    if (this.disposed) return;
-    this.context.events?.removeEventListener?.(HabboCommunicationEvent.AUTHENTICATED, this.onAuthenticated);
-    this.context.events?.removeEventListener?.("unload", this.onContextUnload);
-    this._tryNextPortTimer.stop();
-    this._tryNextPortTimer.removeEventListener(TimerEvent.TIMER, this.onTryNextPort);
-    this._connection?.dispose?.();
-    this._connection = null;
-    this._habboWebApiSession?.dispose();
-    this._habboWebApiSession = null;
-    super.dispose();
+    let steps = "5|6|9|3|1|0|2|7|4|8".split("|");
+    let stepIndex = 0;
+    for (;;) {
+      switch (steps[stepIndex++]) {
+        case "0":
+          this._connection?.dispose?.();
+          continue;
+        case "1":
+          this._tryNextPortTimer.removeEventListener(TimerEvent.TIMER, this.onTryNextPort);
+          continue;
+        case "2":
+          this._connection = null;
+          continue;
+        case "3":
+          this._tryNextPortTimer.stop();
+          continue;
+        case "4":
+          this._habboWebApiSession = null;
+          continue;
+        case "5":
+          if (this.disposed) return;
+          continue;
+        case "6":
+          this.context.events?.removeEventListener?.(HabboCommunicationEvent.AUTHENTICATED, this.onAuthenticated);
+          continue;
+        case "7":
+          this._habboWebApiSession?.dispose();
+          continue;
+        case "8":
+          super.dispose();
+          continue;
+        case "9":
+          this.context.events?.removeEventListener?.("unload", this.onContextUnload);
+          continue;
+      }
+      break;
+    }
   }
   disconnect() {
+    ErrorReportStorage.userId_ = 0;
     this._connection?.close();
   }
   updateHostParameters() {
@@ -119,7 +151,7 @@ var HabboCommunicationManager = class HabboCommunicationManager extends Componen
       null,
     );
     if (host == null) {
-      Core.crash(
+      Core.criticalError(
         HabboCommunicationManager.getKeyValue(
           [this._hostKeyPart, connectionKeySuffix, infoKeySegment, hostKeySegment],
           0,
@@ -158,7 +190,7 @@ var HabboCommunicationManager = class HabboCommunicationManager extends Componen
       portsValue = this.getProperty(HabboCommunicationManager.getKeyValue(keyParts, 0), null);
     }
     if (portsValue == null) {
-      Core.crash(
+      Core.criticalError(
         HabboCommunicationManager.getKeyValue(
           [this._hostKeyPart, connectionKeySuffix, infoKeySegment, portKeySegment],
           0,
@@ -172,6 +204,7 @@ var HabboCommunicationManager = class HabboCommunicationManager extends Componen
     this._host = host;
   }
   recreateSocket() {
+    ErrorReportStorage.userId_ = 0;
     this._connectionAttempt = 1;
     this._firstConnectAttempt = true;
     this._connection?.createSocket?.();
@@ -180,7 +213,7 @@ var HabboCommunicationManager = class HabboCommunicationManager extends Componen
     switch (connectionType) {
       case HabboConnectionType.HABBO_MAIN:
         if (this._connection == null) {
-          Core.crash("Tried to connect to proxy but connection was null", Core.ERROR_CATEGORY_CONNECT_TO_PROXY);
+          Core.criticalError("Tried to connect to proxy but connection was null", Core.ERROR_CATEGORY_CONNECT_TO_PROXY);
           return;
         }
         this._connectRequested = true;
@@ -295,6 +328,7 @@ var HabboCommunicationManager = class HabboCommunicationManager extends Componen
     }
   }
   scheduleNextPortAttempt() {
+    ErrorReportStorage.addLog("connection_failed");
     this._tryNextPortTimer.start();
   }
   onContextUnload = __name((event) => {
@@ -309,6 +343,7 @@ var HabboCommunicationManager = class HabboCommunicationManager extends Componen
   }, "onIOError");
   onConnect = __name((event) => {
     this._tryNextPortTimer.stop();
+    ErrorReportStorage.addLog("connection_open");
     ErrorReportStorage.addDebugData("Connection", "Connected with " + this._connectionAttempt + " attempts");
   }, "onConnect");
   onTryNextPort = __name((event) => {

@@ -455,6 +455,7 @@ var HabboTracking = class HabboTracking extends Component {
         this.trackLoginStep(HabboLoginTrackingStep.HOTELVIEW_LOAD_OK);
         break;
       case HabboHotelViewEvent.ERROR:
+        ErrorReportStorage.addLog("asset_load_failed");
         this.trackLoginStep(HabboLoginTrackingStep.HOTELVIEW_LOAD_FAILED);
         break;
     }
@@ -471,6 +472,7 @@ var HabboTracking = class HabboTracking extends Component {
         this.trackLoginStep(HabboLoginTrackingStep.HANDSHAKING);
         break;
       case HabboCommunicationEvent.HANDSHAKE_FAIL:
+        ErrorReportStorage.addLog("handshake_failed");
         this.trackLoginStep(HabboLoginTrackingStep.HANDSHAKE_FAIL);
         break;
       case HabboCommunicationEvent.HANDSHAKED:
@@ -505,7 +507,7 @@ var HabboTracking = class HabboTracking extends Component {
     this.logError(this.context.root.getLastErrorMessage());
   }, "_onError");
   onNavigatorTrackingEvent(event) {
-    switch (event.type) {
+    switch ((ErrorReportStorage.addBreadcrumb("Navigator"), event.type)) {
       case HabboNavigatorTrackingEvent.HABBO_NAVIGATOR_TRACKING_EVENT_CLOSED:
         this.setErrorContextFlag(0, 4);
         break;
@@ -570,7 +572,7 @@ var HabboTracking = class HabboTracking extends Component {
     }
   }
   onInventoryTrackingEvent(event) {
-    switch (event.type) {
+    switch ((ErrorReportStorage.addBreadcrumb("Inventory"), event.type)) {
       case HabboInventoryTrackingEvent.HABBO_INVENTORY_TRACKING_EVENT_CLOSED:
         this.setErrorContextFlag(0, 5);
         break;
@@ -605,15 +607,19 @@ var HabboTracking = class HabboTracking extends Component {
   onCatalogTrackingEvent(event) {
     switch (event.type) {
       case HabboCatalogTrackingEvent.HABBO_CATALOG_TRACKING_EVENT_OPEN:
+        ErrorReportStorage.addBreadcrumb("Catalog", { open: true });
         this.setErrorContextFlag(1, 9);
         break;
       case HabboCatalogTrackingEvent.HABBO_CATALOG_TRACKING_EVENT_CLOSE:
+        ErrorReportStorage.addBreadcrumb("Catalog", { open: false });
         this.setErrorContextFlag(0, 9);
         break;
+      default:
+        ErrorReportStorage.addBreadcrumb("Catalog");
     }
   }
   onFriendlistTrackingEvent(event) {
-    switch (event.type) {
+    switch ((ErrorReportStorage.addBreadcrumb("Friends"), event.type)) {
       case HabboFriendListTrackingEvent.HABBO_FRIENDLIST_TRACKING_EVENT_CLOSED:
         this.setErrorContextFlag(0, 6);
         break;
@@ -632,7 +638,12 @@ var HabboTracking = class HabboTracking extends Component {
     }
   }
   onHelpTrackingEvent(event) {
-    switch (event.type) {
+    switch (
+      (ErrorReportStorage.addBreadcrumb("Help", {
+        open: event.type === HabboHelpTrackingEvent.HABBO_HELP_TRACKING_EVENT_DEFAULT,
+      }),
+      event.type)
+    ) {
       case HabboHelpTrackingEvent.HABBO_HELP_TRACKING_EVENT_CLOSED:
         this.setErrorContextFlag(0, 10);
         break;
@@ -642,12 +653,14 @@ var HabboTracking = class HabboTracking extends Component {
     }
   }
   onAuthOK(messageEvent) {
+    ErrorReportStorage.addBreadcrumb("Authenticated");
     this.legacyTrackGoogle("authentication", "authok");
   }
   onLatencyPingResponse(event) {
     this._latencyTracker?.onPingResponse(event);
   }
   onRoomEntryInfoMessage(event) {
+    ErrorReportStorage.addBreadcrumb("EnterRoom", { firstVisit: !this._roomEnterTracked });
     if (!this._roomEnterTracked) {
       this.trackLoginStep(HabboLoginTrackingStep.ROOM_ENTER);
       this._roomEnterTracked = true;
@@ -718,6 +731,7 @@ var HabboTracking = class HabboTracking extends Component {
     }
   }, "onRoomActionTimerEvent");
   trackToolbarClick(toolbarEvent) {
+    ErrorReportStorage.addBreadcrumb("Toolbar");
     this._toolbarClickTracker?.track(toolbarEvent.iconName);
   }
   onZoomToggle(toolbarEvent) {

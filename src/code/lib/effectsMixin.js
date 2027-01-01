@@ -50,7 +50,7 @@ var initEffectsMixin = __esm(() => {
     },
     setMask(options) {
       this._maskOptions = { ...this._maskOptions, ...options };
-      if (options.mask) {
+      if (options.mask !== void 0) {
         this.mask = options.mask;
       }
       this._markStructureAsChanged();

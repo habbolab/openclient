@@ -101,6 +101,7 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
   _zoomProxyTexture = null;
   _zoomProxyActive = false;
   _hasBlendedSprites = false;
+  downscaleBlended = false;
   _zoomProxyDirty = false;
   _highlightedObjectId = null;
   _previousHighlightedObjectId = null;
@@ -439,6 +440,18 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
       this._hasBlendedSprites = hasBlendedSprites;
       if (this.updateZoomProxy()) {
         this._spriteOcclusion?.clear();
+      }
+    }
+    let shouldDownscaleBlended = hasBlendedSprites && this._scale > 0 && this._scale < 1;
+    if (shouldDownscaleBlended !== this.downscaleBlended) {
+      this.downscaleBlended = shouldDownscaleBlended;
+      for (let i = 0; i < activeCount; i++) {
+        let sprite = this._sortableSprites[i].sprite;
+        if (!sprite || !this.isTexturelessAvatar(sprite)) continue;
+        let sprite2 = this.getSprite(i);
+        if (sprite2) {
+          sprite2.useAvatarProxy = shouldDownscaleBlended;
+        }
       }
     }
     if (canTrackOcclusion && !this._zoomProxyActive) {
@@ -1434,6 +1447,7 @@ halted ${this._haltedInterval}ms`;
         this.scene.removeChildAt(index);
         this._spriteCount--;
         displaySprite.resetUpdateIds();
+        displaySprite.useAvatarProxy = false;
         this._spritePool.push(displaySprite);
         this._zoomProxyDirty = true;
         return this.updateSprite(index, sortableSprite, keepOrder);
@@ -1580,11 +1594,18 @@ halted ${this._haltedInterval}ms`;
     extendedSprite.bitmapData = null;
     this._zoomProxyDirty = true;
   }
+  isTexturelessAvatar(rounded) {
+    return (
+      (rounded.spriteType === RoomObjectSpriteType.AVATAR || rounded.spriteType === RoomObjectSpriteType.AVATAR_OWN) &&
+      rounded.nativeTexture == null
+    );
+  }
   updateSpriteBitmap(extendedSprite, roomObjectSprite) {
     if (roomObjectSprite.nativeTexture != null) {
       if (extendedSprite.bitmapData !== roomObjectSprite.asset) {
         extendedSprite.bitmapData = roomObjectSprite.asset;
       }
+      extendedSprite.useAvatarProxy = false;
       extendedSprite.nativeTexture = roomObjectSprite.nativeTexture;
       extendedSprite.tintColor = roomObjectSprite.color;
       extendedSprite.scaleX = roomObjectSprite.flipH ? -roomObjectSprite.renderScale : roomObjectSprite.renderScale;
@@ -1605,6 +1626,7 @@ halted ${this._haltedInterval}ms`;
     if (extendedSprite.bitmapData !== bitmapData) {
       extendedSprite.bitmapData = bitmapData;
     }
+    extendedSprite.useAvatarProxy = this.downscaleBlended && this.isTexturelessAvatar(roomObjectSprite);
   }
   trackBitmapSprite(roomObject, objectId, roomObjectSprite) {
     if (

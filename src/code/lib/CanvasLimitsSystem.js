@@ -11,6 +11,7 @@ var initCanvasLimitsSystem = __esm(() => {
       this.maxTextures = 16;
       this.maxBatchableTextures = 16;
       this.maxUniformBindings = 0;
+      this.minUniformBufferOffsetAlignment = 0;
     }
     init() {}
   };

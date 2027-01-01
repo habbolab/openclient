@@ -498,7 +498,7 @@ var RoomContentLoader = class RoomContentLoader {
       for (let placeHolderType of this.getPlaceHolderTypes()) {
         let objectContentURLs = this.getObjectContentURLs(placeHolderType);
         if (objectContentURLs.length > 0 && target.url != null && target.url.indexOf(objectContentURLs[0]) === 0) {
-          Core.crash(`Failed to load asset: ${target.url}`, Core.ERROR_CATEGORY_DOWNLOAD_CRITICAL_ASSET);
+          Core.criticalError(`Failed to load asset: ${target.url}`, Core.ERROR_CATEGORY_DOWNLOAD_CRITICAL_ASSET);
           return;
         }
       }

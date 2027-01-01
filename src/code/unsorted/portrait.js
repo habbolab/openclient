@@ -23,37 +23,33 @@ function portrait(headBitmap, baseColor, tinted = false) {
     let color = baseColor;
     if (luminance >= 0.035) {
       if (tinted && blue > red + 28 && blue > green + 10) {
-        color = luminance > 0.5 ? "#61d8ff" : "#7189ff";
+        color = luminance > 0.5 ? 6 : 7;
       } else {
         if (tinted && blue > red + 10 && green > red + 30) {
-          color = "#3fffd4";
+          color = 6;
         } else {
           if (tinted && green > blue + 20 && green > red + 13) {
-            color = "#5bf78c";
+            color = 0;
           } else {
             if (tinted && red > green + 45 && blue > green + 16) {
-              color = "#ff70c2";
+              color = 3;
             } else {
               if (green > red && green > blue + 50) {
-                color = luminance > 0.6 ? "#dcff39" : "#80da17";
+                color = luminance > 0.6 ? 4 : 0;
               } else {
                 if (blue > green + 25 && red > green + 25) {
-                  color = red > blue ? "#fe5a9e" : "#986dff";
+                  color = red > blue ? 1 : 7;
                 } else {
                   if (red > green * 3) {
-                    color = "#ff3153";
+                    color = 1;
                   } else {
                     if (red - blue < 17) {
-                      color = luminance > 0.72 ? "#d9fff8" : luminance > 0.33 ? "#63daff" : "#5886fe";
+                      color = 5;
                     } else {
-                      if (tinted && luminance < 0.24) {
-                        color = "#cc6554";
+                      if (tinted && luminance >= 0.24 && luminance < 0.4) {
+                        color = 8;
                       } else {
-                        if (tinted && luminance < 0.4) {
-                          color = "#ff8053";
-                        } else {
-                          color = luminance > 0.74 ? "#ffdb9c" : luminance > 0.4 ? "#ff923e" : "#e35b28";
-                        }
+                        color = luminance > 0.4 ? 2 : 1;
                       }
                     }
                   }

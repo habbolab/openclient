@@ -40,7 +40,7 @@ var initShader = __esm(() => {
         for (let groupName in groupMap)
           for (let bindingName in groupMap[groupName]) {
             let name = groupMap[groupName][bindingName];
-            bindingsByName[name] = { group: groupName, binding: bindingName, name };
+            bindingsByName[name] = { group: Number(groupName), binding: Number(bindingName), name };
           }
       if (!resources && !groups) {
         resources = {};
@@ -125,10 +125,15 @@ var initShader = __esm(() => {
         let bindingInfo = bindingsByName[name];
         Object.defineProperty(accessor, bindingInfo.name, {
           get() {
-            return groups[bindingInfo.group].getResource(bindingInfo.binding);
+            let bindGroup = groups[bindingInfo.group];
+            return bindGroup.getResource(bindGroup.layout ? bindGroup.layout[bindingInfo.name] : bindingInfo.binding);
           },
           set(resource) {
-            groups[bindingInfo.group].setResource(resource, bindingInfo.binding);
+            let bindGroup = groups[bindingInfo.group];
+            bindGroup.setResource(
+              resource,
+              bindGroup.layout ? bindGroup.layout[bindingInfo.name] : bindingInfo.binding,
+            );
           },
         });
       }

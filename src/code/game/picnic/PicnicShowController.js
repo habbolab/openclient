@@ -76,7 +76,7 @@ var PicnicShowController = class PicnicShowController {
     let showTimeMs = activeStop && picnicTime != null ? picnicTime - activeStop.start : Math.floor(previewElapsedMs);
     if (!this._sky || this._sky.width !== parent || this._sky.height !== parent2) {
       this._sky?.dispose();
-      this._sky = new PicnicSky(this._room, parent, parent2);
+      this._sky = new PicnicSky(this._room, parent, parent2, this._assets);
       this._lastFrame_ = -1;
     }
     if (!this._show) {

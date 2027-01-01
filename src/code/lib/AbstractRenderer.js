@@ -150,11 +150,7 @@ var initAbstractRenderer = __esm(() => {
       });
     }
     _addSystems(systems) {
-      let systemKey;
-      for (systemKey in systems) {
-        let system = systems[systemKey];
-        this._addSystem(system.value, system.name);
-      }
+      for (let system of systems) this._addSystem(system.value, system.name);
     }
     _addSystem(SystemClass, name) {
       let system = new SystemClass(this);

@@ -448,7 +448,9 @@ var RoomEngine = class RoomEngine extends Component {
       this._pendingRoomDatas != null)
     )
       for (let roomData of this._pendingRoomDatas.getValues())
-        this.initializeRoom(roomData.roomId, roomData.data, roomData.cameraInitPosition);
+        if (roomData.data != null) {
+          this.initializeRoom(roomData.roomId, roomData.data, roomData.cameraInitPosition);
+        }
   }
   setActiveRoom(activeRoomId) {
     this._activeRoomId = activeRoomId;
@@ -521,7 +523,7 @@ var RoomEngine = class RoomEngine extends Component {
       vector3d = pendingRoomData.cameraInitPosition;
     }
     if (!this._roomEngineInitialized) {
-      pendingRoomData = new RoomEngineRoomData(roomId, xml ?? xmlFactory("<room/>"));
+      pendingRoomData = new RoomEngineRoomData(roomId, xml);
       pendingRoomData.floorType = floorType;
       pendingRoomData.wallType = wallType;
       pendingRoomData.landscapeType = landscapeType;
@@ -529,15 +531,15 @@ var RoomEngine = class RoomEngine extends Component {
       this._pendingRoomDatas?.add(roomIdentifier, pendingRoomData);
       return;
     }
-    if (!(
-      xml == null ||
-      (pendingRoomData != null &&
-        ((floorType = pendingRoomData.floorType?.length ? pendingRoomData.floorType : floorType),
-        (wallType = pendingRoomData.wallType?.length ? pendingRoomData.wallType : wallType),
-        (landscapeType = pendingRoomData.landscapeType?.length ? pendingRoomData.landscapeType : landscapeType),
-        (vector3d = pendingRoomData.cameraInitPosition ?? vector3d)),
-      this.createRoom(roomIdentifier, xml, floorType, wallType, landscapeType, vector3d) == null)
-    )) {
+    if (xml == null) return;
+    if (pendingRoomData != null) {
+      floorType = pendingRoomData.floorType?.length ? pendingRoomData.floorType : floorType;
+      wallType = pendingRoomData.wallType?.length ? pendingRoomData.wallType : wallType;
+      landscapeType = pendingRoomData.landscapeType?.length ? pendingRoomData.landscapeType : landscapeType;
+      vector3d = pendingRoomData.cameraInitPosition ?? vector3d;
+    }
+    let room = this.createRoom(roomIdentifier, xml, floorType, wallType, landscapeType, vector3d);
+    if (room != null) {
       if (areaHideData != null)
         for (let areaHide of areaHideData)
           this.updateAreaHide(
@@ -551,6 +553,7 @@ var RoomEngine = class RoomEngine extends Component {
             areaHide.invert,
           );
       this.events.dispatchEvent?.(new RoomEngineEvent(RoomEngineEvent.ROOM_INITIALIZED, roomId));
+      this._roomMessageHandler?.flushPendingUsers(roomId, room);
     }
   }
   createRoom(roomId, xml, floorType, wallType, landscapeType, vector3d) {
@@ -683,7 +686,7 @@ var RoomEngine = class RoomEngine extends Component {
     if (objectRoom == null) {
       let pendingRoomData = this._pendingRoomDatas?.getValue(this.getRoomIdentifier(roomId)) ?? null;
       if (pendingRoomData == null) {
-        pendingRoomData = new RoomEngineRoomData(roomId, xmlFactory("<room/>"));
+        pendingRoomData = new RoomEngineRoomData(roomId, null);
         this._pendingRoomDatas?.add(this.getRoomIdentifier(roomId), pendingRoomData);
       }
       if (floorType != null) {

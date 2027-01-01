@@ -8,7 +8,7 @@ var initGpuBlendModesToPixi = __esm(() => {
     color: { srcFactor: "one", dstFactor: "one-minus-src-alpha", operation: "add" },
   };
   GpuBlendModesToPixi.add = {
-    alpha: { srcFactor: "src-alpha", dstFactor: "one-minus-src-alpha", operation: "add" },
+    alpha: { srcFactor: "one", dstFactor: "one", operation: "add" },
     color: { srcFactor: "one", dstFactor: "one", operation: "add" },
   };
   GpuBlendModesToPixi.multiply = {
@@ -41,7 +41,7 @@ var initGpuBlendModesToPixi = __esm(() => {
   };
   GpuBlendModesToPixi.erase = {
     alpha: { srcFactor: "zero", dstFactor: "one-minus-src-alpha", operation: "add" },
-    color: { srcFactor: "zero", dstFactor: "one-minus-src", operation: "add" },
+    color: { srcFactor: "zero", dstFactor: "one-minus-src-alpha", operation: "add" },
   };
   GpuBlendModesToPixi.min = {
     alpha: { srcFactor: "one", dstFactor: "one", operation: "min" },

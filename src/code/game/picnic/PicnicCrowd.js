@@ -41,7 +41,7 @@ var PicnicCrowd = class {
           columns: waveSize,
           interval: Math.min(3.6, waveInterval),
           at: 32.5 + i * waveInterval + stagger,
-          color: (i + j) % 2 ? "#51ffc0" : "#ffcb36",
+          color: colorOrder[(j + i * 3) % colorOrder.length],
         };
         this._fireworkSlots.push(slot);
         let userData = this._users.getUserData(userId);

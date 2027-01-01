@@ -32,6 +32,7 @@ var ExtendedSprite = class ExtendedSprite extends Bitmap {
   _varyingDepth = false;
   _bitmapData = null;
   _nativeTexture = null;
+  mipmappedCanvasTexture = null;
   _previousTextureUser = null;
   _nextTextureUser = null;
   _textureUserList = null;
@@ -169,6 +170,9 @@ var ExtendedSprite = class ExtendedSprite extends Bitmap {
   }
   set bitmapData(bitmapData) {
     if (bitmapData !== super.bitmapData) {
+      if (this.mipmappedCanvasTexture) {
+        this.releaseCanvasTexture();
+      }
       if (this._bitmapData != null) {
         this._bitmapData.dispose();
         this._bitmapData = null;
@@ -194,6 +198,41 @@ var ExtendedSprite = class ExtendedSprite extends Bitmap {
   }
   get bitmapData() {
     return super.bitmapData;
+  }
+  set useAvatarProxy(rounded) {
+    if (rounded === (this.mipmappedCanvasTexture != null)) return;
+    if (!rounded) {
+      this.releaseCanvasTexture();
+      return;
+    }
+    let bitmapData = this.bitmapData;
+    if (!bitmapData || bitmapData.disposed) return;
+    let syncedSurfaceCanvas = bitmapData.getSyncedSurfaceCanvas();
+    if (!syncedSurfaceCanvas) return;
+    let canvasTexture = createCanvasTexture(syncedSurfaceCanvas);
+    canvasTexture.source.autoGenerateMipmaps = true;
+    canvasTexture.source.style.scaleMode = "nearest";
+    canvasTexture.source.style.mipmapFilter = "linear";
+    canvasTexture.source.style.update();
+    this.mipmappedCanvasTexture = canvasTexture;
+    let texture = bitmapData.texture;
+    texture.source.on("update", canvasTexture.source.update, canvasTexture.source);
+    texture.once("destroy", this.releaseCanvasTexture, this);
+    this.syncSpriteTexture();
+  }
+  releaseCanvasTexture(precision = this.bitmapData?.texture) {
+    let charCode = this.mipmappedCanvasTexture;
+    if (charCode) {
+      if (precision != null) {
+        if (precision.source != null) {
+          precision.source.off("update", charCode.source.update, charCode.source);
+        }
+        precision.off("destroy", this.releaseCanvasTexture, this);
+      }
+      this.mipmappedCanvasTexture = null;
+      this.syncSpriteTexture();
+      charCode.destroy(true);
+    }
   }
   dispose() {
     if (this._bitmapData != null) {
@@ -355,7 +394,12 @@ var ExtendedSprite = class ExtendedSprite extends Bitmap {
       this.applySpriteTint();
       return;
     }
-    if (this.bitmapData != null) {
+    if (this.mipmappedCanvasTexture) {
+      pixiContainer.texture = this.mipmappedCanvasTexture;
+      this.applySpriteTint();
+      return;
+    }
+    if (this.bitmapData != null && !this.bitmapData.disposed) {
       pixiContainer.texture = this.bitmapData.texture;
       this.applyTextureScaleMode();
       this.applySpriteTint();

@@ -2,8 +2,8 @@ function getPo2TextureFromSource(source, width, height, resolution, autoGenerate
   let bounds = tempBounds;
   bounds.minX = 0;
   bounds.minY = 0;
-  bounds.maxX = (source.width / resolution) | 0;
-  bounds.maxY = (source.height / resolution) | 0;
+  bounds.maxX = source.width / resolution;
+  bounds.maxY = source.height / resolution;
   let optimalTexture = TexturePool.getOptimalTexture({
     width: bounds.width,
     height: bounds.height,

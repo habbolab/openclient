@@ -199,7 +199,7 @@ var SocketConnection = class SocketConnection extends EventDispatcherWrapper {
         parser.flush();
         parser.parse(message);
       } catch (error) {
-        Core.crash(
+        Core.criticalError(
           `${this.getKeyValue(
             [
               [65220, 65192, 65183, 65179],

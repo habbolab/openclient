@@ -28,7 +28,7 @@ var initGpuMsaaRestore = __esm(() => {
           width: texture.width,
           height: texture.height,
           resolution: texture._resolution,
-          format: gpuRenderTarget.msaaTextures[colorIndex].format,
+          format: texture.format,
           autoGenerateMipmaps: false,
           autoGarbageCollect: true,
         }));

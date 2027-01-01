@@ -1,18 +1,24 @@
 var GpuBindGroupEntry;
+var GpuBindGroupEntry_;
 var BindGroupSystem;
 var initBindGroupSystem = __esm(() => {
   "use strict";
 
   initExtensions();
-  GpuBindGroupEntry = class {
+  GpuBindGroupEntry = 0;
+  GpuBindGroupEntry_ = class {
     static {
       __name(this, "GpuBindGroupEntry");
     }
-    constructor(gpuBindGroup, gcLastUsed) {
+    constructor(gpuBindGroup, gcLastUsed, keyLow, keyHigh, layoutKey, cacheId) {
       this.autoGarbageCollect = true;
       this._gpuData = null;
       this.gpuBindGroup = gpuBindGroup;
       this._gcLastUsed = gcLastUsed;
+      this.keyLow = keyLow;
+      this.keyHigh = keyHigh;
+      this.layoutKey = layoutKey;
+      this.cacheId = cacheId;
     }
     unload() {
       this.gpuBindGroup = null;
@@ -24,31 +30,60 @@ var initBindGroupSystem = __esm(() => {
     }
     constructor(renderer) {
       this._hash = Object.create(null);
+      this._cacheId = 0;
       this._renderer = renderer;
       renderer.gc.addResourceHash(this, "_hash", "resource");
       renderer.gc.addCollection(this, "_hash", "hash");
     }
     contextChange(gpu) {
       this._gpu = gpu;
+      this._cacheId = ++GpuBindGroupEntry;
       this._hash = Object.create(null);
     }
     getBindGroup(bindGroup, program, groupIndex) {
-      let key = `${bindGroup._key}:${(program._layoutKey << 4) | groupIndex}`;
-      let entry = this._hash[key];
-      return entry
-        ? ((entry._gcLastUsed = this._renderer.gc.now), entry.gpuBindGroup)
-        : this._createBindGroup(key, bindGroup, program, groupIndex);
+      let layoutKey = (program._layoutKey << 4) | groupIndex;
+      let entry = bindGroup._gpuEntry;
+      if (
+        entry !== null &&
+        bindGroup._gpuEntryLayoutKey === layoutKey &&
+        entry.gpuBindGroup !== null &&
+        entry.cacheId === this._cacheId
+      ) {
+        entry._gcLastUsed = this._renderer.gc.now;
+        return entry.gpuBindGroup;
+      }
+      let keyLow = bindGroup._keyLow;
+      let keyHigh = bindGroup._keyHigh;
+      let hashKey = (keyLow ^ Math.imul(layoutKey + 1, 2654435761)) & 1073741823;
+      entry = this._hash[hashKey];
+      if (!entry || entry.keyLow !== keyLow || entry.keyHigh !== keyHigh || entry.layoutKey !== layoutKey) {
+        let stringKey = `${keyLow}:${keyHigh}:${layoutKey}`;
+        if (entry) {
+          hashKey = stringKey;
+        }
+        entry = this._hash[stringKey];
+      }
+      if (entry) entry._gcLastUsed = this._renderer.gc.now;
+      else {
+        let gpuBindGroup = this._createBindGroup(bindGroup, program, groupIndex);
+        entry = new GpuBindGroupEntry_(gpuBindGroup, this._renderer.gc.now, keyLow, keyHigh, layoutKey, this._cacheId);
+        this._hash[hashKey] = entry;
+      }
+      bindGroup._gpuEntry = entry;
+      bindGroup._gpuEntryLayoutKey = layoutKey;
+      return entry.gpuBindGroup;
     }
-    _createBindGroup(key, sourceGroup, program, groupIndex) {
+    _createBindGroup(bindGroup, program, groupIndex) {
       let device = this._gpu.device;
       let layout = program.layout[groupIndex];
+      let layout2 = bindGroup.layout;
       let entries = [];
       let renderer = this._renderer;
       for (let name in layout) {
-        let resource = sourceGroup.resources[name] ?? sourceGroup.resources[layout[name]];
+        let resource = bindGroup.resources[layout2 ? layout2[name] : layout[name]];
         if (!resource || resource.destroyed)
           throw new Error(
-            `[BindGroup] the resource bound as '${name}' was destroyed while a shader still uses it. Remove it from the shader before destroying it.`,
+            `[BindGroup] no usable resource for the shader's '${name}' binding: it was never set, was destroyed while a shader still uses it, or is missing from the bind group's layout.`,
           );
         let gpuResource;
         if (resource._resourceType === "uniformGroup") {
@@ -64,7 +99,7 @@ var initBindGroupSystem = __esm(() => {
           gpuResource = {
             buffer: renderer.buffer.getGPUBuffer(bufferResource.buffer),
             offset: bufferResource.offset,
-            size: bufferResource.size ?? bufferResource.buffer.descriptor.size,
+            size: bufferResource.size,
           };
         } else if (resource._resourceType === "textureSampler") {
           let sampler = resource;
@@ -79,9 +114,7 @@ var initBindGroupSystem = __esm(() => {
         entries.push({ binding: layout[name], resource: gpuResource });
       }
       let bindGroupLayout = renderer.shader.getProgramData(program).bindGroups[groupIndex];
-      let bindGroup = device.createBindGroup({ layout: bindGroupLayout, entries });
-      this._hash[key] = new GpuBindGroupEntry(bindGroup, renderer.gc.now);
-      return bindGroup;
+      return device.createBindGroup({ layout: bindGroupLayout, entries });
     }
     destroy() {
       this._hash = null;

@@ -56,7 +56,7 @@ var Core = class {
   static debug(message) {
     this._instance?.debug(message);
   }
-  static crash(message, category, error = null) {
+  static criticalError(message, category, error = null) {
     this._instance?.error(message, true, category, error);
   }
   static purge() {

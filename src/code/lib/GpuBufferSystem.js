@@ -10,8 +10,9 @@ var initGpuBufferSystem = __esm(() => {
     static {
       __name(this, "GpuBufferData");
     }
-    constructor(gpuBuffer) {
+    constructor(gpuBuffer, updateID) {
       this.gpuBuffer = gpuBuffer;
+      this.updateID = updateID;
     }
     destroy() {
       this.gpuBuffer.destroy();
@@ -41,9 +42,10 @@ var initGpuBufferSystem = __esm(() => {
     }
     updateBuffer(buffer) {
       let gpuBuffer = this.getGPUBuffer(buffer);
+      let bufferData = buffer._gpuData[this._renderer.uid];
       let data = buffer.data;
-      if (buffer._updateID && data) {
-        buffer._updateID = 0;
+      if (bufferData.updateID !== buffer._updateID && data) {
+        bufferData.updateID = buffer._updateID;
         this._gpu.device.queue.writeBuffer(
           gpuBuffer,
           buffer._updateOffset,
@@ -54,6 +56,27 @@ var initGpuBufferSystem = __esm(() => {
       }
       return gpuBuffer;
     }
+    write(buffer, data, offset = 0) {
+      this._gpu.device.queue.writeBuffer(
+        this.getGPUBuffer(buffer),
+        offset,
+        data.buffer,
+        data.byteOffset,
+        data.byteLength,
+      );
+    }
+    copy(source, destination, size, sourceOffset = 0, destinationOffset = 0) {
+      let device = this._gpu.device;
+      let commandEncoder = device.createCommandEncoder({ label: "GpuBufferSystem.copy" });
+      commandEncoder.copyBufferToBuffer(
+        this.getGPUBuffer(source),
+        sourceOffset,
+        this.getGPUBuffer(destination),
+        destinationOffset,
+        size,
+      );
+      device.queue.submit([commandEncoder.finish()]);
+    }
     destroyAll() {
       this._managedBuffers.removeAll();
     }
@@ -63,7 +86,6 @@ var initGpuBufferSystem = __esm(() => {
     }
     createGPUBuffer(bufferSource) {
       let buffer = this._gpu.device.createBuffer(bufferSource.descriptor);
-      bufferSource._updateID = 0;
       if (bufferSource.data) {
         fastCopy(
           bufferSource.data.buffer,
@@ -73,7 +95,7 @@ var initGpuBufferSystem = __esm(() => {
         );
         buffer.unmap();
       }
-      bufferSource._gpuData[this._renderer.uid] = new GpuBufferData(buffer);
+      bufferSource._gpuData[this._renderer.uid] = new GpuBufferData(buffer, bufferSource._updateID);
       if (this._managedBuffers.add(bufferSource)) {
         bufferSource.on("update", this.updateBuffer, this);
         bufferSource.on("change", this.onBufferChange, this);
@@ -82,7 +104,6 @@ var initGpuBufferSystem = __esm(() => {
     }
     onBufferChange(event) {
       this._managedBuffers.remove(event);
-      event._updateID = 0;
       this.createGPUBuffer(event);
     }
     destroy() {

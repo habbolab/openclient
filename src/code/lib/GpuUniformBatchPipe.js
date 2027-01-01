@@ -23,13 +23,10 @@ var initGpuUniformBatchPipe = __esm(() => {
       this._renderer = renderer;
       this._batchBuffer = new UboBatch({ minUniformOffsetAlignment: minUniformOffsetAlignment });
       let bufferCount = 256 / minUniformOffsetAlignment;
-      for (let i = 0; i < bufferCount; i++) {
-        let usage = BufferUsage.UNIFORM | BufferUsage.COPY_DST;
-        if (i === 0) {
-          usage |= BufferUsage.COPY_SRC;
-        }
-        this._buffers.push(new PixiBuffer({ data: this._batchBuffer.data, usage }));
-      }
+      for (let i = 0; i < bufferCount; i++)
+        this._buffers.push(
+          new PixiBuffer({ data: this._batchBuffer.data, usage: BufferUsage.UNIFORM | BufferUsage.COPY_DST }),
+        );
     }
     renderEnd() {
       this._uploadBindGroups();
@@ -103,18 +100,17 @@ var initGpuUniformBatchPipe = __esm(() => {
       let firstBuffer = this._buffers[0];
       firstBuffer.update(this._batchBuffer.byteIndex);
       buffer.updateBuffer(firstBuffer);
-      let commandEncoder = this._renderer.gpu.device.createCommandEncoder();
-      for (let i = 1; i < this._buffers.length; i++) {
-        let targetBuffer = this._buffers[i];
-        commandEncoder.copyBufferToBuffer(
-          buffer.getGPUBuffer(firstBuffer),
-          minUniformOffsetAlignment,
-          buffer.getGPUBuffer(targetBuffer),
-          0,
-          Math.max(0, this._batchBuffer.byteIndex - minUniformOffsetAlignment),
-        );
-      }
-      this._renderer.gpu.device.queue.submit([commandEncoder.finish()]);
+      let data = this._batchBuffer.data;
+      let remainingBytes = this._batchBuffer.byteIndex - minUniformOffsetAlignment;
+      if (!(remainingBytes <= 0))
+        for (let i = 1; i < this._buffers.length; i++)
+          this._renderer.gpu.device.queue.writeBuffer(
+            buffer.getGPUBuffer(this._buffers[i]),
+            0,
+            data.buffer,
+            data.byteOffset + minUniformOffsetAlignment,
+            remainingBytes,
+          );
     }
     destroy() {
       this._overflow?.destroy();

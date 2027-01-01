@@ -12,10 +12,9 @@ var initGlBufferSystem = __esm(() => {
       __name(this, "GlBufferSystem");
     }
     constructor(renderer) {
-      this._boundBufferBases = Object.create(null);
-      this._minBaseLocation = 0;
-      this._nextBindBaseIndex = this._minBaseLocation;
-      this._bindCallId = 0;
+      this._boundBuffers = [];
+      this._boundOffsets = [];
+      this._boundSizes = [];
       this._renderer = renderer;
       this._managedBuffers = new GCManagedHash({
         renderer,
@@ -28,12 +27,12 @@ var initGlBufferSystem = __esm(() => {
       this._managedBuffers.destroy();
       this._renderer = null;
       this._gl = null;
-      this._boundBufferBases = {};
+      this._boundBuffers.length = 0;
     }
     contextChange() {
       this._gl = this._renderer.gl;
       this.destroyAll(true);
-      this._maxBindings = this._renderer.limits.maxUniformBindings;
+      this._boundBuffers.length = 0;
     }
     getGlBuffer(buffer) {
       buffer._gcLastUsed = this._renderer.gc.now;
@@ -45,96 +44,96 @@ var initGlBufferSystem = __esm(() => {
       gl.bindBuffer(glBuffer.type, glBuffer.buffer);
     }
     bindBufferBase(glBuffer, index) {
+      if (!(this._boundBuffers[index] === glBuffer && this._boundSizes[index] === -1)) {
+        this._boundBuffers[index] = glBuffer;
+        this._boundOffsets[index] = 0;
+        this._boundSizes[index] = -1;
+        this._gl.bindBufferBase(this._gl.UNIFORM_BUFFER, index, glBuffer.buffer);
+      }
+    }
+    bindBufferRange(glBuffer, index = 0, offset = 0, size) {
+      size ?? (size = glBuffer.byteLength - offset);
+      !(
+        this._boundBuffers[index] === glBuffer &&
+        this._boundOffsets[index] === offset &&
+        this._boundSizes[index] === size
+      ) &&
+        ((this._boundBuffers[index] = glBuffer),
+        (this._boundOffsets[index] = offset),
+        (this._boundSizes[index] = size),
+        this._gl.bindBufferRange(this._gl.UNIFORM_BUFFER, index, glBuffer.buffer, offset, size));
+    }
+    updateBuffer(glBuffer) {
+      let freeIndex = this.getGlBuffer(glBuffer);
+      this._upload(glBuffer, freeIndex, freeIndex.type);
+      return freeIndex;
+    }
+    write(buffer, data, offset = 0) {
       let { _gl: gl } = this;
-      if (this._boundBufferBases[index] !== glBuffer) {
-        this._boundBufferBases[index] = glBuffer;
-        glBuffer._lastBindBaseLocation = index;
-        gl.bindBufferBase(gl.UNIFORM_BUFFER, index, glBuffer.buffer);
+      let glBuffer = this._ensureStorage(buffer);
+      let boundBuffer = this._renderer.context.webGLVersion !== 2;
+      if (boundBuffer && glBuffer.type === BufferType.ELEMENT_ARRAY_BUFFER && this._renderer.geometry._activeVao) {
+        this._renderer.geometry.resetState();
       }
+      let target = boundBuffer ? glBuffer.type : gl.COPY_WRITE_BUFFER;
+      gl.bindBuffer(target, glBuffer.buffer);
+      gl.bufferSubData(target, offset, data);
     }
-    nextBindBase(hasTransformFeedback) {
-      this._bindCallId++;
-      this._minBaseLocation = 0;
-      if (hasTransformFeedback) {
-        this._boundBufferBases[0] = null;
-        this._minBaseLocation = 1;
-        if (this._nextBindBaseIndex < 1) {
-          this._nextBindBaseIndex = 1;
-        }
-      }
-    }
-    freeLocationForBufferBase(glBuffer) {
-      let freeIndex = this.getLastBindBaseLocation(glBuffer);
-      if (freeIndex >= this._minBaseLocation) {
-        glBuffer._lastBindCallId = this._bindCallId;
-        return freeIndex;
-      }
-      let loopCount = 0;
-      let index = this._nextBindBaseIndex;
-      for (; loopCount < 2;) {
-        if (index >= this._maxBindings) {
-          index = this._minBaseLocation;
-          loopCount++;
-        }
-        let boundBuffer = this._boundBufferBases[index];
-        if (boundBuffer && boundBuffer._lastBindCallId === this._bindCallId) {
-          index++;
-          continue;
-        }
-        break;
-      }
-      freeIndex = index;
-      this._nextBindBaseIndex = index + 1;
-      return loopCount >= 2
-        ? -1
-        : ((glBuffer._lastBindCallId = this._bindCallId), (this._boundBufferBases[freeIndex] = null), freeIndex);
-    }
-    getLastBindBaseLocation(glBuffer) {
-      let lastBindBaseLocation = glBuffer._lastBindBaseLocation;
-      return this._boundBufferBases[lastBindBaseLocation] === glBuffer ? lastBindBaseLocation : -1;
-    }
-    bindBufferRange(glBuffer, index, offset, size) {
+    copy(glBuffer, destination, byteLength, offset = 0, size = 0) {
+      if (this._renderer.context.webGLVersion !== 2)
+        throw new Error("[GlBufferSystem] Copying between buffers requires WebGL2.");
       let { _gl: gl } = this;
-      if (!offset) {
-        offset = 0;
-      }
-      if (!index) {
-        index = 0;
-      }
-      this._boundBufferBases[index] = null;
-      gl.bindBufferRange(gl.UNIFORM_BUFFER, index || 0, glBuffer.buffer, offset * 256, size || 256);
+      let buffer = this._ensureStorage(glBuffer).buffer;
+      let lastBindBaseLocation = this._ensureStorage(destination).buffer;
+      gl.bindBuffer(gl.COPY_READ_BUFFER, buffer);
+      gl.bindBuffer(gl.COPY_WRITE_BUFFER, lastBindBaseLocation);
+      gl.copyBufferSubData(gl.COPY_READ_BUFFER, gl.COPY_WRITE_BUFFER, offset, size, byteLength);
     }
-    updateBuffer(buffer) {
-      let { _gl: gl } = this;
+    _ensureStorage(buffer) {
       let glBuffer = this.getGlBuffer(buffer);
-      if (buffer._updateID === glBuffer.updateID) return glBuffer;
+      if (!(glBuffer.byteLength >= 0)) {
+        if (glBuffer.type === BufferType.ELEMENT_ARRAY_BUFFER && this._renderer.geometry._activeVao) {
+          this._renderer.geometry.resetState();
+        }
+        this._upload(buffer, glBuffer, glBuffer.type);
+      }
+      return glBuffer;
+    }
+    _upload(buffer, glBuffer, target) {
+      let { _gl: gl } = this;
+      if (buffer._updateID === glBuffer.updateID) return;
       glBuffer.updateID = buffer._updateID;
-      gl.bindBuffer(glBuffer.type, glBuffer.buffer);
+      gl.bindBuffer(target, glBuffer.buffer);
       let data = buffer.data;
       let drawType = buffer.descriptor.usage & BufferUsage.STATIC ? gl.STATIC_DRAW : gl.DYNAMIC_DRAW;
       if (data) {
         if (glBuffer.byteLength >= data.byteLength) {
-          gl.bufferSubData(
-            glBuffer.type,
-            buffer._updateOffset,
-            data,
-            buffer._updateOffset / data.BYTES_PER_ELEMENT,
-            (buffer._updateSize || data.byteLength) / data.BYTES_PER_ELEMENT,
-          );
+          let elementOffset = buffer._updateOffset / data.BYTES_PER_ELEMENT;
+          let elementCount = (buffer._updateSize || data.byteLength) / data.BYTES_PER_ELEMENT;
+          if (this._renderer.context.webGLVersion === 2) {
+            gl.bufferSubData(target, buffer._updateOffset, data, elementOffset, elementCount);
+          } else {
+            gl.bufferSubData(
+              target,
+              buffer._updateOffset,
+              elementCount === data.length ? data : data.subarray(elementOffset, elementOffset + elementCount),
+            );
+          }
         } else {
           glBuffer.byteLength = data.byteLength;
-          gl.bufferData(glBuffer.type, data, drawType);
+          gl.bufferData(target, data, drawType);
         }
       } else {
         glBuffer.byteLength = buffer.descriptor.size;
-        gl.bufferData(glBuffer.type, glBuffer.byteLength, drawType);
+        gl.bufferData(target, glBuffer.byteLength, drawType);
       }
-      return glBuffer;
     }
     destroyAll(contextLost = false) {
       this._managedBuffers.removeAll(contextLost);
     }
     onBufferUnload(buffer, contextLost = false) {
+      buffer.off("update", this.updateBuffer, this);
+      buffer.off("update", this._updateIndexBuffer, this);
       let glBuffer = buffer._gpuData[this._renderer.uid];
       if (glBuffer) {
         if (!contextLost) {
@@ -154,11 +153,30 @@ var initGlBufferSystem = __esm(() => {
       }
       let glBuffer = new GlBuffer(gl.createBuffer(), bufferType);
       buffer._gpuData[this._renderer.uid] = glBuffer;
-      this._managedBuffers.add(buffer);
+      if (this._managedBuffers.add(buffer)) {
+        if (bufferType === BufferType.ELEMENT_ARRAY_BUFFER) {
+          buffer.on("update", this._updateIndexBuffer, this);
+        } else {
+          buffer.on("update", this.updateBuffer, this);
+        }
+      }
       return glBuffer;
     }
+    _updateIndexBuffer(buffer) {
+      let glBuffer = this.getGlBuffer(buffer);
+      if (!(glBuffer.byteLength < 0)) {
+        if (this._renderer.context.webGLVersion === 2) {
+          this._upload(buffer, glBuffer, this._gl.COPY_WRITE_BUFFER);
+          return;
+        }
+        if (this._renderer.geometry._activeVao) {
+          this._renderer.geometry.resetState();
+        }
+        this._upload(buffer, glBuffer, glBuffer.type);
+      }
+    }
     resetState() {
-      this._boundBufferBases = Object.create(null);
+      this._boundBuffers.length = 0;
     }
   };
   GlBufferSystem.extension = { type: [ExtensionType.WebGLSystem], name: "buffer" };

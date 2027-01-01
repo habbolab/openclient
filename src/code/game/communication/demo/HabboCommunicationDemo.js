@@ -306,7 +306,7 @@ var HabboCommunicationDemo = class extends Component {
       return ocLogin.wait((ticket) => this.initWithSSO(ticket), this._windowManager, this._localization);
     // end patch 079-ticket-later
     if (this._windowManager != null && !this.isRoomViewerMode) {
-      Core.crash("Login without an SSO ticket is not supported", Core.ERROR_CATEGORY_COMMMUNICATION_INIT);
+      Core.criticalError("Login without an SSO ticket is not supported", Core.ERROR_CATEGORY_COMMMUNICATION_INIT);
     }
   }
   get debugAutoHotelLoginEnabled() {

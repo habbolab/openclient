@@ -41,7 +41,7 @@ function applyStyleParams(
     gl[glFunctionName](target, gl.TEXTURE_COMPARE_FUNC, compareModeToGlCompare[style.compare]);
     gl[glFunctionName](target, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
   } else {
-    if (!firstCreation) {
+    if (!firstCreation && gl.TEXTURE_COMPARE_MODE) {
       gl[glFunctionName](target, gl.TEXTURE_COMPARE_MODE, gl.NONE);
     }
   }

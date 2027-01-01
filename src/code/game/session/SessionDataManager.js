@@ -149,6 +149,7 @@ var SessionDataManager = class SessionDataManager extends Component {
   }
   dispose() {
     if (!this.disposed) {
+      ErrorReportStorage.userId_ = 0;
       this._picnicClock?.dispose();
       this._picnicClock = null;
       this.removeFocusListeners();
@@ -777,6 +778,7 @@ var SessionDataManager = class SessionDataManager extends Component {
     let userObjectParser = ClassUtils.getParserAs(messageEvent, UserObjectMessageParser);
     if (userObjectParser != null) {
       this._id = userObjectParser.id;
+      ErrorReportStorage.userId_ = this._id;
       if (
         !this._picnicClock &&
         this._communication &&

@@ -11,17 +11,17 @@ var initBuffer = __esm(() => {
     }
     constructor(options) {
       let { data, size } = options;
-      let { usage, label, shrinkToFit } = options;
+      let { usage, label, shrinkToFit, indexFormat: indexFormatOption } = options;
       super();
       this._gpuData = Object.create(null);
       this._gcLastUsed = -1;
-      this.autoGarbageCollect = true;
       this.uid = uid("buffer");
       this._resourceType = "buffer";
       this._resourceId = uid("resource");
       this._updateID = 1;
       this._updateOffset = 0;
       this._dataInt32 = null;
+      this._autoGarbageCollect = true;
       this.shrinkToFit = true;
       this.destroyed = false;
       if (data instanceof Array) {
@@ -32,6 +32,13 @@ var initBuffer = __esm(() => {
       let mappedAtCreation = !!data;
       this.descriptor = { size, usage, mappedAtCreation, label };
       this.shrinkToFit = shrinkToFit ?? true;
+      this._indexFormat = indexFormatOption ?? "uint32";
+    }
+    get indexFormat() {
+      return this._data ? (this._data.BYTES_PER_ELEMENT === 2 ? "uint16" : "uint32") : this._indexFormat;
+    }
+    get _indexLength() {
+      return this._data ? this._data.length : this.descriptor.size / (this._indexFormat === "uint16" ? 2 : 4);
     }
     get data() {
       return this._data;
@@ -54,6 +61,12 @@ var initBuffer = __esm(() => {
       } else {
         this.descriptor.usage &= ~BufferUsage.STATIC;
       }
+    }
+    get autoGarbageCollect() {
+      return this._autoGarbageCollect && !!this._data;
+    }
+    set autoGarbageCollect(autoGarbageCollect) {
+      this._autoGarbageCollect = autoGarbageCollect;
     }
     setDataWithSize(data, size, emitUpdate) {
       this._updateID++;
@@ -85,7 +98,7 @@ var initBuffer = __esm(() => {
       }
     }
     update(size, offset) {
-      this._updateSize = size ?? this._updateSize;
+      this._updateSize = size;
       this._updateOffset = offset || 0;
       this._updateID++;
       this.emit("update", this);

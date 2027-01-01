@@ -32,7 +32,7 @@ var Application = class Application {
     return this.renderer.screen;
   }
   get domContainerRoot() {
-    return this.renderer.renderPipes.dom?._domElement;
+    return this.renderer.renderPipes.dom?.domElement;
   }
   destroy(rendererDestroyOptions = false, stageDestroyOptions = false) {
     let plugins = Application._plugins.slice(0);

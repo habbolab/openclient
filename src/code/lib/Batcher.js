@@ -141,11 +141,10 @@ var initBatcher = __esm(() => {
         }
         textures.textures[textureId] = source;
         textures.ids[source.uid] = textureId;
-        let relocatedTextureId = newTextureId ?? textures.textures.indexOf(currentSource);
-        if (relocatedTextureId === -1) {
+        if (newTextureId === void 0) {
           delete textures.ids[currentSource.uid];
         } else {
-          textures.ids[currentSource.uid] = relocatedTextureId;
+          textures.ids[currentSource.uid] = newTextureId;
         }
         batch.bindGroup?.destroy();
         batch.bindGroup = null;
@@ -218,7 +217,6 @@ var initBatcher = __esm(() => {
           batchElements.push(element);
           continue;
         }
-        source._batchTick = batchTick;
         if (textures.count >= maxTextures || breakRequired) {
           this._finishBatch(
             batch,
@@ -241,6 +239,7 @@ var initBatcher = __esm(() => {
           batchElements = [];
           ++batchTick;
         }
+        source._batchTick = batchTick;
         element._textureId = source._textureBindLocation = textures.count;
         textures.ids[source.uid] = textures.count;
         textures.textures[textures.count++] = source;

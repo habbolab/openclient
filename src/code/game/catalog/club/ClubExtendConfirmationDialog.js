@@ -78,7 +78,7 @@ var ClubExtendConfirmationDialog = class ClubExtendConfirmationDialog {
     this.setCaption("your_price_label", localization?.getLocalization(`${this._localizationKey}price.label`) ?? "");
     this.setCaption("buy_now_button", localization?.getLocalization(`${this._localizationKey}buy.button`) ?? "");
     this.setCaption("maybe_later_link", localization?.getLocalization(`${this._localizationKey}later.link`) ?? "");
-    let expirationText = "";
+    let expirationCaption = "";
     if (this._offer._subscriptionDaysLeft > 1) {
       localization?.registerParameter(
         `${this._localizationKey}expiration_days_left`,
@@ -90,11 +90,11 @@ var ClubExtendConfirmationDialog = class ClubExtendConfirmationDialog {
         "duration",
         (31 * this._offer.months).toString(),
       );
-      expirationText = localization?.getLocalization(`${this._localizationKey}expiration_days_left`) ?? "";
+      expirationCaption = localization?.getLocalization(`${this._localizationKey}expiration_days_left`) ?? "";
     } else {
-      expirationText = localization?.getLocalization(`${this._localizationKey}expires_today`) ?? "";
+      expirationCaption = localization?.getLocalization(`${this._localizationKey}expires_today`) ?? "";
     }
-    this.setCaption("offer_expiration", expirationText);
+    this.setCaption("offer_expiration", expirationCaption);
     this._maybeLaterRegion = this._view.findChildByName("maybe_later_region");
     this._maybeLaterLink = this._view.findChildByName("maybe_later_link");
     this._maybeLaterRegion?.addEventListener(WindowMouseEvent.OUT, this.onMouseOutLaterRegion);
@@ -112,24 +112,24 @@ var ClubExtendConfirmationDialog = class ClubExtendConfirmationDialog {
       clubTeaser.height = 144;
       clubTeaser.width = 133;
     }
-    let teaserUrl =
+    let teaserImageUrl =
       this._controller.config?.interpolate(ClubExtendConfirmationDialog.EXTEND_TEASER_IMAGE_URL) ??
       ClubExtendConfirmationDialog.EXTEND_TEASER_IMAGE_URL;
     if (this._controller.config != null) {
-      teaserUrl = this._controller.config.updateUrlProtocol(teaserUrl);
+      teaserImageUrl = this._controller.config.updateUrlProtocol(teaserImageUrl);
     }
     this.loadAssetFromUrl(
       "club_teaser",
       "club_teaser",
-      teaserUrl,
+      teaserImageUrl,
       ClubExtendConfirmationDialog.TEASER_IMAGE_MIME_TYPE,
       this.onTeaserLoaded,
     );
     let itemlistVertical = this._view.findChildByName("itemlist_vertical");
     let totalAmountLine = this._view.findChildByName("total_amount_line");
-    let backgroundContainer = this._view.findChildByName("background_container");
-    if (itemlistVertical != null && totalAmountLine != null && backgroundContainer != null) {
-      backgroundContainer.height = itemlistVertical.y + totalAmountLine.height + totalAmountLine.y;
+    let backgroundElement = this._view.findChildByName("background_container");
+    if (itemlistVertical != null && totalAmountLine != null && backgroundElement != null) {
+      backgroundElement.height = itemlistVertical.y + totalAmountLine.height + totalAmountLine.y;
     }
     this._creditAnimationBitmap = this._view.findChildByName(
       ClubExtendConfirmationDialog.YOUR_PRICE_ICON_BITMAP_ELEMENT_NAME,
@@ -140,8 +140,8 @@ var ClubExtendConfirmationDialog = class ClubExtendConfirmationDialog {
     }
     this.startAnimation();
   }
-  setActivityPointIconStyle(elementName) {
-    let iconElement = this._view?.findChildByName(elementName);
+  setActivityPointIconStyle(iconElementName) {
+    let iconElement = this._view?.findChildByName(iconElementName);
     if (iconElement != null && this._offer != null) {
       iconElement.style = ActivityPointTypeEnum.getIconStyleFor(
         this._offer._originalActivityPointType,
@@ -186,15 +186,15 @@ var ClubExtendConfirmationDialog = class ClubExtendConfirmationDialog {
     if (this._creditAnimationBitmap == null || this._animationFrame >= ClubExtendConfirmationDialog.CREDIT_IMAGE_COUNT)
       return;
     this._creditAnimationBitmap.bitmap?.dispose();
-    let creditImage = this._creditImages[this._animationFrame];
-    if (creditImage != null) {
+    let creditFrameImage = this._creditImages[this._animationFrame];
+    if (creditFrameImage != null) {
       this._creditAnimationBitmap.bitmap = new BitmapData(
         this._creditAnimationBitmap.width,
         this._creditAnimationBitmap.height,
         true,
         0,
       );
-      this._creditAnimationBitmap.bitmap.copyPixels(creditImage, creditImage.rect, new FlashPoint(0, 0));
+      this._creditAnimationBitmap.bitmap.copyPixels(creditFrameImage, creditFrameImage.rect, new FlashPoint(0, 0));
     }
   }
   startAnimationFrame() {
@@ -258,20 +258,20 @@ var ClubExtendConfirmationDialog = class ClubExtendConfirmationDialog {
   onTeaserLoaded = __name((event) => {
     if (this._disposed) return;
     let target = event.target;
-    let bitmapData = target != null ? this.getBitmapDataFromAsset(target.assetName) : null;
-    this.setElementBitmapData("club_teaser", bitmapData);
+    let teaserBitmapData = target != null ? this.getBitmapDataFromAsset(target.assetName) : null;
+    this.setElementBitmapData("club_teaser", teaserBitmapData);
   }, "onTeaserLoaded");
-  windowEventHandler = __name((windowEvent, windowElement) => {
-    let mouseEvent = windowEvent;
-    let target = windowElement;
+  windowEventHandler = __name((rawEvent, rawElement) => {
+    let clickEvent = rawEvent;
+    let clickedElement = rawElement;
     if (!(
-      mouseEvent?.type !== WindowMouseEvent.CLICK ||
-      target == null ||
+      clickEvent?.type !== WindowMouseEvent.CLICK ||
+      clickedElement == null ||
       this._controller == null ||
       this._offer == null ||
       this._disposed
     ))
-      switch (target.name) {
+      switch (clickedElement.name) {
         case "buy_now_button":
           this._controller.confirmSelection();
           break;
@@ -289,10 +289,10 @@ var ClubExtendConfirmationDialog = class ClubExtendConfirmationDialog {
       ? null
       : this._controller.windowManager.buildFromXML(content);
   }
-  setCaption(elementName, caption) {
+  setCaption(elementName, captionText) {
     let element = this._view?.findChildByName(elementName);
     if (element != null) {
-      element.caption = caption;
+      element.caption = captionText;
     }
   }
 };

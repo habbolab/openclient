@@ -12,7 +12,8 @@ var initGlGraphicsAdaptor = __esm(() => {
   initGetBatchSamplersUniformGroup();
   initShader();
   initUniformGroup();
-  GlGraphicsAdaptor = class {
+  InitAbstractGlGraphicsAdaptor();
+  GlGraphicsAdaptor = class extends AbstractGlGraphicsAdaptor {
     static {
       __name(this, "GlGraphicsAdaptor");
     }
@@ -35,30 +36,8 @@ var initGlGraphicsAdaptor = __esm(() => {
         },
       });
     }
-    execute(graphicsPipe, graphics) {
-      let context = graphics.context;
-      let customShader = context.customShader || this.shader;
-      let renderer = graphicsPipe.renderer;
-      let graphicsContext = renderer.graphicsContext;
-      let { batcher: contextRenderData, instructions: instructionSet } = graphicsContext.getContextRenderData(context);
-      customShader.groups[0] = renderer.globalUniforms.bindGroup;
-      renderer.state.set(graphicsPipe.state);
-      renderer.shader.bind(customShader);
-      renderer.geometry.bind(contextRenderData.geometry, customShader.glProgram);
-      let instructions = instructionSet.instructions;
-      for (let i = 0; i < instructionSet.instructionSize; i++) {
-        let instruction = instructions[i];
-        if (instruction.size) {
-          for (let j = 0; j < instruction.textures.count; j++)
-            renderer.texture.bind(instruction.textures.textures[j], j);
-          renderer.texture.unbindIntegerTextures(instruction.textures.count);
-          renderer.geometry.draw(instruction.topology, instruction.size, instruction.start);
-        }
-      }
-    }
-    destroy() {
-      this.shader.destroy(true);
-      this.shader = null;
+    _getRenderData(graphics, renderer) {
+      return graphics.graphicsContext.getContextRenderData(renderer);
     }
   };
   GlGraphicsAdaptor.extension = { type: [ExtensionType.WebGLPipesAdaptor], name: "graphics" };

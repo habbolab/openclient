@@ -68,6 +68,7 @@ function generateUpdateFunction(attributes, isDynamic) {
     `);
   codeParts.unshift(`
         var stride = ${stride};
+        var offset = 0, w0 = 0, w1 = 0, h0 = 0, h1 = 0;
     `);
   let code = codeParts.join(`
 `);

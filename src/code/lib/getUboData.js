@@ -1,4 +1,4 @@
-function getUboData(program, gl) {
+function getUboData(program, gl, bindingOffset = 0) {
   if (!gl.ACTIVE_UNIFORM_BLOCKS) return {};
   let uboData = {};
   let programParameter = gl.getProgramParameter(program, gl.ACTIVE_UNIFORM_BLOCKS);
@@ -9,6 +9,7 @@ function getUboData(program, gl) {
     uboData[activeUniformBlockName] = {
       name: activeUniformBlockName,
       index: uniformBlockIndex,
+      binding: uniformBlockIndex + bindingOffset,
       size: activeUniformBlockParameter,
     };
   }
