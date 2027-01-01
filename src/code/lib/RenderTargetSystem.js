@@ -14,6 +14,7 @@ var initRenderTargetSystem = __esm(() => {
   initTextureSource();
   initTexture();
   initGetCanvasTexture();
+  initIsIntegerFormat();
   initIsRenderingToScreen();
   initRenderTarget();
   RenderTargetSystem = class {
@@ -76,8 +77,7 @@ var initRenderTargetSystem = __esm(() => {
       flipY = options.flipY;
       frame = options.frame;
       let renderTarget = this.getRenderTarget(target);
-      let targetChanged = this.renderTarget !== renderTarget || !!renderTarget.flipY != !!flipY;
-      this.renderTarget = renderTarget;
+      let targetChanged = this.renderTarget !== renderTarget || !!this._bindState.flipY != !!flipY;
       let gpuRenderTarget = this.getGpuRenderTarget(renderTarget);
       if (renderTarget.pixelWidth !== gpuRenderTarget.width || renderTarget.pixelHeight !== gpuRenderTarget.height) {
         this.adaptor.resizeGpuRenderTarget(renderTarget);
@@ -89,12 +89,6 @@ var initRenderTargetSystem = __esm(() => {
       let layerCount = texture.dimension === "3d" ? Math.max(texture.depth >> mipLevel, 1) : texture.depthOrArrayLayers;
       if (layer < 0 || layer >= layerCount)
         throw new Error(`[RenderTargetSystem] layer ${layer} is out of bounds (layer count=${layerCount}).`);
-      let bindState = this._bindState;
-      bindState.target = target;
-      bindState.frame = frame ? this._bindFrame.copyFrom(frame) : void 0;
-      bindState.mipLevel = mipLevel;
-      bindState.layer = layer;
-      bindState.flipY = flipY;
       let mipWidth = Math.max(texture.pixelWidth >> mipLevel, 1);
       let mipHeight = Math.max(texture.pixelHeight >> mipLevel, 1);
       if (!frame && target instanceof Texture) {
@@ -145,6 +139,13 @@ var initRenderTargetSystem = __esm(() => {
         !renderTarget.isRoot != !!renderTarget.flipY,
       );
       this.adaptor.startRenderPass(renderTarget, clear, clearColor, viewport, mipLevel, layer);
+      this.renderTarget = renderTarget;
+      let bindState = this._bindState;
+      bindState.target = target;
+      bindState.frame = options.frame ? this._bindFrame.copyFrom(options.frame) : void 0;
+      bindState.mipLevel = mipLevel;
+      bindState.layer = layer;
+      bindState.flipY = flipY;
       if (targetChanged) {
         this.onRenderTargetChange.emit(renderTarget);
       }
@@ -366,8 +367,19 @@ var initRenderTargetSystem = __esm(() => {
     getGpuRenderTarget(renderTarget) {
       return (
         this._gpuRenderTargetHash[renderTarget.uid] ||
-        (this._gpuRenderTargetHash[renderTarget.uid] = this.adaptor.initGpuRenderTarget(renderTarget))
+        (this._gpuRenderTargetHash[renderTarget.uid] = this._initGpuRenderTarget(renderTarget))
       );
+    }
+    _initGpuRenderTarget(e) {
+      let colorAttachments = e.colorAttachments;
+      if (colorAttachments.some((r) => r.texture.antialias)) {
+        let index = colorAttachments.findIndex((a) => isIntegerFormat(a.texture.format));
+        if (index !== -1)
+          throw new Error(
+            `[RenderTargetSystem] color attachment ${index} is ${colorAttachments[index].texture.format}, an integer format, and integer formats can't be antialiased. Create the render target's textures without antialias.`,
+          );
+      }
+      return this.adaptor.initGpuRenderTarget(e);
     }
     resetState() {
       this.renderTarget = null;

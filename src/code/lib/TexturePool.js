@@ -23,6 +23,7 @@ var TexturePool;
 var initTexturePool = __esm(() => {
   "use strict";
 
+  initEventEmitter();
   initPow2();
   initDeprecation();
   initWarn();
@@ -39,11 +40,12 @@ var initTexturePool = __esm(() => {
   nextFormatId = 0;
   __name(formatId, "formatId");
   __name(bucketKey, "bucketKey");
-  TexturePoolClass = class {
+  TexturePoolClass = class extends EventEmitter {
     static {
       __name(this, "TexturePoolClass");
     }
     constructor(textureOptions) {
+      super();
       this._buckets = new Map();
       this._poolKey = Object.create(null);
       this._poolStyle = Object.create(null);
@@ -126,14 +128,31 @@ var initTexturePool = __esm(() => {
           autoGenerateMipmaps: args[4] ?? false,
         };
       }
-      let width = options.width;
-      let height = options.height;
-      let resolution = options.resolution ?? 1;
-      let antialias = options.antialias ?? false;
-      let autoGenerateMipmaps = options.autoGenerateMipmaps ?? false;
-      let format = options.format ?? this.textureOptions.format ?? TextureSourceRef.defaultOptions.format;
-      let scaleMode = options.scaleMode ?? this.textureOptions.scaleMode ?? PixiTextureStyle.defaultOptions.scaleMode;
-      let { width: optimalWidth, height: optimalHeight } = this.getOptimalSize(width, height, resolution);
+      let { width: optimalSize, height: optimalSize2 } = this.getOptimalSize(
+        options.width,
+        options.height,
+        options.resolution ?? 1,
+      );
+      return this._getTexture(optimalSize, optimalSize2, options);
+    }
+    getAlignedTexture(e, t, format) {
+      let source = e.source;
+      let n = t / source._resolution;
+      return this._getTexture(Math.ceil(source.pixelWidth * n - 1e-6), Math.ceil(source.pixelHeight * n - 1e-6), {
+        width: e.frame.width,
+        height: e.frame.height,
+        resolution: t,
+        format,
+      });
+    }
+    _getTexture(optimalWidth, optimalHeight, r) {
+      let width = r.width;
+      let height = r.height;
+      let resolution = r.resolution ?? 1;
+      let antialias = r.antialias ?? false;
+      let autoGenerateMipmaps = r.autoGenerateMipmaps ?? false;
+      let format = r.format ?? this.textureOptions.format ?? TextureSourceRef.defaultOptions.format;
+      let scaleMode = r.scaleMode ?? this.textureOptions.scaleMode ?? PixiTextureStyle.defaultOptions.scaleMode;
       if (optimalWidth > maxTexturePoolKeySize || optimalHeight > maxTexturePoolKeySize) {
         warn(
           `TexturePool: ${optimalWidth}x${optimalHeight} is larger than the ${maxTexturePoolKeySize}px pool key limit, textures of this size may be pooled together`,
@@ -174,9 +193,9 @@ var initTexturePool = __esm(() => {
       let pixelWidth = Math.ceil(width * resolution - 1e-6);
       let pixelHeight = Math.ceil(height * resolution - 1e-6);
       let pow2Width = nextPow2(pixelWidth);
-      let fittingWidth = this._screens.getFittingWidth(pixelWidth);
+      let fittingWidth = this._screens.getFittingWidth(pixelWidth, resolution);
       let pow2Height = nextPow2(pixelHeight);
-      let fittingHeight = this._screens.getFittingHeight(pixelHeight);
+      let fittingHeight = this._screens.getFittingHeight(pixelHeight, resolution);
       return {
         width: fittingWidth !== void 0 ? Math.min(fittingWidth, pow2Width) : pow2Width,
         height: fittingHeight !== void 0 ? Math.min(fittingHeight, pow2Height) : pow2Height,
@@ -204,15 +223,13 @@ var initTexturePool = __esm(() => {
       }
       let bucket = this._buckets.get(key);
       if (!bucket) {
-        delete this._poolKey[uid];
-        delete this._poolStyle[uid];
-        texture.destroy(true);
+        this._dropTextures([texture], true);
         return;
       }
       bucket.push(texture);
     }
-    setScreenSize(screenId, pixelWidth, pixelHeight) {
-      if (this._screens.set(screenId, pixelWidth, pixelHeight)) {
+    setScreenSize(screenId, pixelWidth, pixelHeight, a = 1) {
+      if (this._screens.set(screenId, pixelWidth, pixelHeight, a)) {
         this._pruneScreenTextures();
       }
     }
@@ -236,6 +253,9 @@ var initTexturePool = __esm(() => {
       }
     }
     _dropTextures(textures, destroyTextures) {
+      if (destroyTextures && textures.length > 0) {
+        this.emit("evict");
+      }
       for (let i = 0; i < textures.length; i++) {
         let texture = textures[i];
         delete this._poolKey[texture.uid];

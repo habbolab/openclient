@@ -7,6 +7,7 @@ var initViewSystem = __esm(() => {
   initExtensions();
   initRectangle();
   initDeprecation();
+  initRendererType();
   initRenderTarget();
   initCanvasPool();
   initTexturePool();
@@ -40,6 +41,9 @@ var initViewSystem = __esm(() => {
       this.canvas = options.canvas || DOMAdapter.get().createCanvas();
       this.antialias = !!options.antialias;
       let { depth, ...textureOptions } = options;
+      if (!textureOptions.format && this._renderer.type === RendererType.WEBGPU) {
+        textureOptions.format = DOMAdapter.get().getNavigator().gpu.getPreferredCanvasFormat();
+      }
       this.texture = getCanvasTexture(this.canvas, textureOptions);
       this.renderTarget = new RenderTargetExport({ colorTextures: [this.texture], depth: !!depth, isRoot: true });
       this.texture.source.transparent = options.backgroundAlpha < 1;
@@ -49,6 +53,7 @@ var initViewSystem = __esm(() => {
     }
     resize(desiredScreenWidth, desiredScreenHeight, resolution) {
       this.texture.source.resize(desiredScreenWidth, desiredScreenHeight, resolution);
+      this._updateScreenSize();
       this.screen.width = this.texture.frame.width;
       this.screen.height = this.texture.frame.height;
     }
@@ -64,7 +69,7 @@ var initViewSystem = __esm(() => {
     _updateScreenSize() {
       let { pixelWidth, pixelHeight } = this.texture.source;
       let uid = this._renderer.uid;
-      TexturePool.setScreenSize(uid, pixelWidth, pixelHeight);
+      TexturePool.setScreenSize(uid, pixelWidth, pixelHeight, this.resolution);
       CanvasPool.setScreenSize(uid, pixelWidth, pixelHeight);
     }
   };

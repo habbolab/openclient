@@ -7,18 +7,6 @@ var HabboAir = class HabboAir extends FlashSprite {
   // end patch 040-loader-progress
   static INIT_STEPS = 3;
   static PROCESSLOG_ENABLED = false;
-  static ERROR_VARIABLE_IS_FATAL = "is_fatal";
-  static ERROR_VARIABLE_CLIENT_CRASH_TIME = "crash_time";
-  static ERROR_VARIABLE_CONTEXT = "error_ctx";
-  static ERROR_VARIABLE_FLASH_VERSION = "flash_version";
-  static ERROR_VARIABLE_AVERAGE_UPDATE_INTERVAL = "avg_update";
-  static ERROR_VARIABLE_DEBUG = "debug";
-  static ERROR_VARIABLE_DESCRIPTION = "error_desc";
-  static ERROR_VARIABLE_CATEGORY = "error_cat";
-  static ERROR_VARIABLE_DATA = "error_data";
-  static REFRESH_PERIOD_IN_MILLIS = 15 * 1e3;
-  static SANDBOX_CRASH_URL = "https://sandbox.habbo.com/api/log/crash";
-  static S2_ENVIRONMENT_ID = "s2";
   static LOCKED_COMPONENT_LOG_INTERVAL_MS = 2e3;
   static LOCKED_COMPONENT_LOG_WARNING_DELAY_MS = 1e4;
   static ARGUMENT_ENVIRONMENT = "server";
@@ -26,9 +14,6 @@ var HabboAir = class HabboAir extends FlashSprite {
   static ARGUMENT_USERNAME = "username";
   static ARGUMENT_PASSWORD = "password";
   static ARGUMENT_WEB_API_SUPPORT = "web_api_support";
-  static _crashReportUrl = "https://www.habbo.com/api/log/crash";
-  static _crashed = false;
-  static _lastCrashReportTime = 0;
   _loadingScreen = null;
   _startTime = 0;
   _loginFlow = null;
@@ -163,20 +148,10 @@ var HabboAir = class HabboAir extends FlashSprite {
     )) {
       this._initializing = true;
       try {
-        let crashUrl = readStringArgument(this._arguments, "client.fatal.error.url");
-        if (crashUrl !== "") HabboAir._crashReportUrl = crashUrl;
-        else {
-          let urlPrefix = readStringArgument(this._arguments, "url.prefix");
-          if (urlPrefix !== "") {
-            HabboAir._crashReportUrl = `${urlPrefix}/flash_client_error`;
-          }
-        }
-        if (this.isSandboxConnection()) {
-          HabboAir._crashReportUrl = HabboAir.SANDBOX_CRASH_URL;
-        }
+        this.resolveEnvironmentArgument();
+        this.isSandboxConnection();
         HabboAir.PROCESSLOG_ENABLED = readStringArgument(this._arguments, "processlog.enabled") === "1";
         HabboAir.trackLoginStep(ClientEnum.CLIENT_START);
-        this.resolveEnvironmentArgument();
         this.setupStage();
         this.addGlobalErrorListeners();
         await preloadShellAssets();
@@ -226,7 +201,7 @@ var HabboAir = class HabboAir extends FlashSprite {
   }
   isSandboxConnection() {
     let environmentId = readStringArgument(this._arguments, HabboProperty.ENVIRONMENT_ID);
-    return environmentId !== "" && environmentId.toLowerCase() === HabboAir.S2_ENVIRONMENT_ID;
+    _ieb9eb45a2a009d.start(normalizeEnvironmentId(environmentId));
   }
   createLoginFlowOrLoadingScreen() {
     if (!this.ssoTokenAvailable && this._webApiSupport) {
@@ -246,6 +221,7 @@ var HabboAir = class HabboAir extends FlashSprite {
         HabboProperty.ENVIRONMENT_ID,
         CommunicationUtils.readSOLString(CommunicationUtils.SOL_PROPERTY_ENVIRONMENT),
       );
+      this.isSandboxConnection();
       this._loginFlow.removeEventListener(LoginFlow.LOGIN_FLOW_FINISHED_EVENT, this.onLoginFlowFinished);
       this._loginFlow.dispose();
       this._loginFlow = null;
@@ -361,7 +337,7 @@ var HabboAir = class HabboAir extends FlashSprite {
         `Failed to initialize the core: ${initializationError.message}`,
         Core.ERROR_CATEGORY_INITIALIZE_CORE,
       );
-      Core.crash(
+      Core._rbf0f706b66f175(
         `Failed to initialize the core: ${initializationError.message}`,
         Core.ERROR_CATEGORY_INITIALIZE_CORE,
         initializationError,
@@ -443,6 +419,7 @@ Details: ${details}`;
   }, "onApplicationExiting");
   onAvatarSessionSwitch = __name((event) => {
     if (event instanceof AvatarSessionSwitchEvent && !this._coreShutDown) {
+      ErrorReportStorage._rfd62035cc7c4f4 = 0;
       this.dispatchEvent(new AvatarSessionSwitchEvent(event.ticket));
     }
   }, "onAvatarSessionSwitch");
@@ -589,6 +566,7 @@ Details: ${details}`;
   }, "sendHeartBeat");
   onCoreRunning = __name(() => {
     this._coreRunning = true;
+    ErrorReportStorage._r4c9b3c3cdc5838("CoreReady");
     HabboAir.trackLoginStep(ClientEnum.CORE_RUNNING);
     this._completedInitSteps++;
     this.updateProgressBar();
@@ -654,28 +632,7 @@ Details: ${details}`;
     this.reportCrashStack(description, category, fatal, stack, errorLogger);
   }
   static reportCrashStack(description, category, fatal, stack, errorLogger = null) {
-    let now = Date.now();
-    if (HabboAir._lastCrashReportTime !== 0 && HabboAir._lastCrashReportTime + HabboAir.REFRESH_PERIOD_IN_MILLIS > now)
-      return;
-    HabboAir._lastCrashReportTime = now;
-    let parameters = {};
-    parameters[HabboAir.ERROR_VARIABLE_CLIENT_CRASH_TIME] = String(now);
-    parameters[HabboAir.ERROR_VARIABLE_IS_FATAL] = String(fatal);
-    parameters[HabboAir.ERROR_VARIABLE_CONTEXT] = "";
-    parameters[HabboAir.ERROR_VARIABLE_FLASH_VERSION] = Capabilities.version;
-    parameters[HabboAir.ERROR_VARIABLE_AVERAGE_UPDATE_INTERVAL] = "0";
-    parameters[HabboAir.ERROR_VARIABLE_DESCRIPTION] = description;
-    parameters[HabboAir.ERROR_VARIABLE_CATEGORY] = String(category);
-    if (stack !== "") {
-      parameters[HabboAir.ERROR_VARIABLE_DATA] = stack;
-    }
-    parameters[HabboAir.ERROR_VARIABLE_DEBUG] = `Memory usage: ${Math.round(System.totalMemory / (1024 * 1024))} MB`;
-    for (let name of ErrorReportStorage.getParameterNames()) parameters[name] = ErrorReportStorage.getParameter(name);
-    parameters[HabboAir.ERROR_VARIABLE_DEBUG] = ErrorReportStorage.getDebugData();
-    if (fatal && !HabboAir._crashed) {
-      HabboAir._crashed = true;
-    }
-    postJson(HabboAir._crashReportUrl, parameters);
+    _ieb9eb45a2a009d.report(description, category, fatal, stack);
   }
 };
 var HabboCoreErrorReporter = class {

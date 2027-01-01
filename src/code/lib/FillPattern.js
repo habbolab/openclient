@@ -57,7 +57,7 @@ var initFillPattern = __esm(() => {
       return `fill-pattern-${this.uid}-${this._tick}`;
     }
     destroy() {
-      this.texture.destroy(true);
+      this.texture?.destroy(true);
       this.texture = null;
     }
   };

@@ -15,6 +15,7 @@ var LibraryLoader = class LibraryLoader extends EventDispatcherWrapper {
   static _queuedLoaders = [];
   static _activeLoaders = [];
   _status = 0;
+  _rffcf2c5eb9c9d9 = LibraryLoader.DEFAULT_MAX_RETRIES;
   _request = null;
   _manifest = xmlFactory("");
   _resource = null;
@@ -93,6 +94,7 @@ var LibraryLoader = class LibraryLoader extends EventDispatcherWrapper {
     }
   }
   load(request, maxRetries = LibraryLoader.DEFAULT_MAX_RETRIES) {
+    this._rffcf2c5eb9c9d9 = maxRetries;
     this._request = request;
     this._name = LibraryLoader.parseNameFromUrl(request.url ?? "");
     this._ready = false;
@@ -141,7 +143,12 @@ var LibraryLoader = class LibraryLoader extends EventDispatcherWrapper {
     try {
       let preloadedBundle =
         this.getPreloadedBundle() ??
-        (await LibraryLoader._bundleSource.load({ libraryName: this._name, sourceUrl: this._request.url, signal }));
+        (await LibraryLoader._bundleSource.load({
+          libraryName: this._name,
+          sourceUrl: this._request.url,
+          maxRetryCount: this._rffcf2c5eb9c9d9,
+          signal,
+        }));
       if (signal.aborted || this.disposed) return;
       this._manifest = xmlFactory(preloadedBundle.manifest);
       this._resource = createResourceClass(preloadedBundle);

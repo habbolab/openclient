@@ -72,8 +72,13 @@ var initRenderGroupPipe = __esm(() => {
         this._renderer.renderTarget.pop();
         this._renderer.globalUniforms.pop();
       }
-      renderGroup._batchableRenderGroup._batcher.updateElement(renderGroup._batchableRenderGroup);
-      renderGroup._batchableRenderGroup._batcher.geometry.buffers[0].update();
+      let batchableRenderGroup = renderGroup._batchableRenderGroup;
+      let batcher = batchableRenderGroup._batcher;
+      batcher.updateElement(batchableRenderGroup);
+      batcher.geometry.buffers[0].update(
+        batchableRenderGroup.attributeSize * batcher.vertexSize * 4,
+        batchableRenderGroup._attributeStart * 4,
+      );
     }
     _executeDirect(renderGroup) {
       this._renderer.globalUniforms.push({

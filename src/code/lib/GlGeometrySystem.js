@@ -205,9 +205,9 @@ var initGlGeometrySystem = __esm(() => {
       let glTopology = topologyToGlMap[topology || activeGeometry.topology];
       instanceCount ?? (instanceCount = activeGeometry.instanceCount);
       if (activeGeometry.indexBuffer) {
-        let BYTES_PER_ELEMENT = activeGeometry.indexBuffer.data.BYTES_PER_ELEMENT;
+        let BYTES_PER_ELEMENT = activeGeometry.indexBuffer.indexFormat === "uint16" ? 2 : 4;
         let indexType = BYTES_PER_ELEMENT === 2 ? renderer.UNSIGNED_SHORT : renderer.UNSIGNED_INT;
-        let count = size || activeGeometry.indexCount || activeGeometry.indexBuffer.data.length;
+        let count = size || activeGeometry.indexCount || activeGeometry.indexBuffer._indexLength;
         let byteOffset = (start || 0) * BYTES_PER_ELEMENT;
         if (instanceCount !== 1) {
           renderer.drawElementsInstanced(glTopology, count, indexType, byteOffset, instanceCount);

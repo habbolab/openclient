@@ -22,7 +22,6 @@ var webApiRequests = {
   popularRooms: new WebApiRequest(HabboWebApiMethod.POPULAR_ROOMS, URLRequestMethod.GET, false),
   room: new WebApiRequest(HabboWebApiMethod.ROOM, URLRequestMethod.GET, false),
   hotlooks: new WebApiRequest(HabboWebApiMethod.HOTLOOKS, URLRequestMethod.GET, false),
-  logCrash: new WebApiRequest(HabboWebApiMethod.LOG_CRASH, URLRequestMethod.POST, false),
   logError: new WebApiRequest(HabboWebApiMethod.LOG_ERROR, URLRequestMethod.POST, false),
   logLoginStep: new WebApiRequest(HabboWebApiMethod.LOG_LOGIN_STEP, URLRequestMethod.POST, false),
   clientUrl: new WebApiRequest(HabboWebApiMethod.CLIENT_URL, URLRequestMethod.GET, false),
@@ -235,8 +234,8 @@ var HabboWebApiSession = class {
   hotlooks() {
     this.executeRequest("hotlooks");
   }
-  logCrash(message) {
-    this.executeRequestWithParams("logCrash", { message });
+  _r2bd2679a6f2749(message) {
+    this.logError(message);
   }
   logError(message) {
     this.executeRequestWithParams("logError", { message });

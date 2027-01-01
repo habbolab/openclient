@@ -5,6 +5,7 @@ var initGpuProgram = __esm(() => {
 
   initCreateIdFromString();
   initExtractAttributesFromGpuProgram();
+  __ert();
   initExtractStructAndGroups();
   initGetTextureSampleType();
   initGenerateLayoutHash();
@@ -43,6 +44,12 @@ var initGpuProgram = __esm(() => {
     get attributeData() {
       this._attributeData ?? (this._attributeData = extractAttributesFromGpuProgram(this.vertex));
       return this._attributeData;
+    }
+    get fragmentOutputMask() {
+      if (this._fragmentOutputMask === void 0) {
+        this._fragmentOutputMask = extractFragmentOutputMaskFromGpuProgram(this.fragment);
+      }
+      return this._fragmentOutputMask;
     }
     destroy() {
       this.gpuLayout = null;

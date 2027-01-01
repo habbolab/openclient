@@ -240,7 +240,7 @@ var PicnicShow = class {
     this._glows?.dispose();
     this._glows = null;
   }
-  draw(context, timeMs, guests, lamps, buildings = [], width = 480) {
+  draw(context, timeMs, guests, lamps, buildings = [], width = 480, d = null) {
     if (!this._glows || !Number.isFinite(timeMs) || timeMs < 0 || timeMs > this.durationMs) return;
     let seconds = timeMs / 1e3;
     let painter = new PicnicPainter(context, this._glows, width);
@@ -248,7 +248,11 @@ var PicnicShow = class {
     for (let building of buildings) this.drawBuilding(context, painter, seconds, building);
     context.globalCompositeOperation = "lighter";
     context.imageSmoothingEnabled = true;
-    this._burst.draw(painter, seconds, buildings, guests);
+    if (d) {
+      d.begin(seconds);
+      this._burst.draw(painter, seconds, buildings, guests, d);
+      d.end();
+    }
     this.drawLamps(painter, seconds, lamps, guests[0]);
     if (seconds < 6.1) {
       this.signs(painter, seconds, guests);

@@ -1,5 +1,15 @@
-var imageTypes;
+function assertReadable(i, e = false) {
+  let t = i.source.format;
+  if (!(!t.endsWith("float") && !isIntegerFormat(t) && !t.startsWith("depth") && t !== "stencil8"))
+    throw (
+      e && i.destroy(true),
+      new Error(
+        `[ExtractSystem] can't read ${t} textures: extract reads 8-bit color only. Extract a Mesh whose shader reads the texture and outputs color instead.`,
+      )
+    );
+}
 var ExtractSystem;
+var ExtractSystem_;
 var ExtractSystemExport;
 var initExtractSystem = __esm(() => {
   "use strict";
@@ -8,104 +18,115 @@ var initExtractSystem = __esm(() => {
   initExtensions();
   initContainer();
   initTexture();
-  imageTypes = { png: "image/png", jpg: "image/jpeg", webp: "image/webp" };
-  ExtractSystem = class ExtractSystem {
+  initIsIntegerFormat();
+  __name(assertReadable, "assertReadable");
+  ExtractSystem = { png: "image/png", jpg: "image/jpeg", webp: "image/webp" };
+  ExtractSystem_ = class ExtractSystem_ {
     static {
       __name(this, "_ExtractSystem");
     }
-    constructor(renderer) {
-      this._renderer = renderer;
+    constructor(e) {
+      this._renderer = e;
     }
-    _normalizeOptions(target, options = {}) {
-      return target instanceof Container || target instanceof Texture
-        ? { target, ...options }
-        : { ...options, ...target };
+    _normalizeOptions(e, t = {}) {
+      return e instanceof Container || e instanceof Texture ? { target: e, ...t } : { ...t, ...e };
     }
-    async image(options) {
-      let image = DOMAdapter.get().createImage();
-      image.src = await this.base64(options);
-      return image;
+    async image(e) {
+      let t = DOMAdapter.get().createImage();
+      t.src = await this.base64(e);
+      return t;
     }
-    async base64(options) {
-      options = this._normalizeOptions(options, ExtractSystem.defaultImageOptions);
-      let { format, quality } = options;
-      let canvas = this.canvas(options);
-      if (canvas.toBlob !== void 0)
-        return new Promise((resolve, reject) => {
-          canvas.toBlob(
-            (blob) => {
-              if (!blob) {
-                reject(new Error("ICanvas.toBlob failed!"));
+    async base64(e) {
+      e = this._normalizeOptions(e, ExtractSystem_.defaultImageOptions);
+      let { format: t, quality: r } = e;
+      let a = this.canvas(e);
+      if (a.toBlob !== void 0)
+        return new Promise((s, o) => {
+          a.toBlob(
+            (d) => {
+              if (!d) {
+                o(new Error("ICanvas.toBlob failed!"));
                 return;
               }
-              let fileReader = new FileReader();
-              fileReader.onload = () => resolve(fileReader.result);
-              fileReader.onerror = reject;
-              fileReader.readAsDataURL(blob);
+              let c = new FileReader();
+              c.onload = () => s(c.result);
+              c.onerror = o;
+              c.readAsDataURL(d);
             },
-            imageTypes[format],
-            quality,
+            ExtractSystem[t],
+            r,
           );
         });
-      if (canvas.toDataURL !== void 0) return canvas.toDataURL(imageTypes[format], quality);
-      if (canvas.convertToBlob !== void 0) {
-        let blob = await canvas.convertToBlob({ type: imageTypes[format], quality });
+      if (a.toDataURL !== void 0) return a.toDataURL(ExtractSystem[t], r);
+      if (a.convertToBlob !== void 0) {
+<<<<<<< ours
+        let s = await a.convertToBlob({ type: imageTypes[t], quality: r });
         return new Promise((resolve, reject) => {
-          let fileReader = new FileReader();
-          fileReader.onload = () => resolve(fileReader.result);
-          fileReader.onerror = reject;
-          fileReader.readAsDataURL(blob);
+||||||| old release
+        let s = await a.convertToBlob({ type: imageTypes[t], quality: r });
+        return new Promise((o, d) => {
+=======
+        let s = await a.convertToBlob({ type: ExtractSystem[t], quality: r });
+        return new Promise((o, d) => {
+>>>>>>> new release
+          let c = new FileReader();
+          c.onload = () => resolve(c.result);
+          c.onerror = reject;
+          c.readAsDataURL(s);
         });
       }
       throw new Error(
         "Extract.base64() requires ICanvas.toDataURL, ICanvas.toBlob, or ICanvas.convertToBlob to be implemented",
       );
     }
-    canvas(options) {
-      options = this._normalizeOptions(options);
-      let target = options.target;
-      let renderer = this._renderer;
-      if (target instanceof Texture) return renderer.texture.generateCanvas(target);
-      let texture = renderer.textureGenerator.generateTexture(options);
-      let canvas = renderer.texture.generateCanvas(texture);
-      texture.destroy(true);
-      return canvas;
-    }
-    pixels(options) {
-      options = this._normalizeOptions(options);
-      let target = options.target;
-      let renderer = this._renderer;
-      let texture = target instanceof Texture ? target : renderer.textureGenerator.generateTexture(options);
-      let pixels = renderer.texture.getPixels(texture);
-      if (target instanceof Container) {
-        texture.destroy(true);
+    canvas(e) {
+      e = this._normalizeOptions(e);
+      let t = e.target;
+      let r = this._renderer;
+      if (t instanceof Texture) {
+        assertReadable(t);
+        return r.texture.generateCanvas(t);
       }
-      return pixels;
+      let a = r.textureGenerator.generateTexture(e);
+      assertReadable(a, true);
+      let s = r.texture.generateCanvas(a);
+      a.destroy(true);
+      return s;
     }
-    texture(options) {
-      options = this._normalizeOptions(options);
-      return options.target instanceof Texture
-        ? options.target
-        : this._renderer.textureGenerator.generateTexture(options);
+    pixels(e) {
+      e = this._normalizeOptions(e);
+      let t = e.target;
+      let r = this._renderer;
+      let a = t instanceof Texture ? t : r.textureGenerator.generateTexture(e);
+      assertReadable(a, !(t instanceof Texture));
+      let s = r.texture.getPixels(a);
+      if (t instanceof Container) {
+        a.destroy(true);
+      }
+      return s;
     }
-    download(options) {
-      options = this._normalizeOptions(options);
-      let canvas = this.canvas(options);
-      let element = document.createElement("a");
-      element.download = options.filename ?? "image.png";
-      element.href = canvas.toDataURL("image/png");
-      document.body.appendChild(element);
-      element.click();
-      document.body.removeChild(element);
+    texture(e) {
+      e = this._normalizeOptions(e);
+      return e.target instanceof Texture ? e.target : this._renderer.textureGenerator.generateTexture(e);
     }
-    log(options) {
-      let width = options.width ?? 200;
-      options = this._normalizeOptions(options);
-      let dataUrl = this.canvas(options).toDataURL();
-      let style = [
+    download(e) {
+      e = this._normalizeOptions(e);
+      let t = this.canvas(e);
+      let r = document.createElement("a");
+      r.download = e.filename ?? "image.png";
+      r.href = t.toDataURL("image/png");
+      document.body.appendChild(r);
+      r.click();
+      document.body.removeChild(r);
+    }
+    log(e) {
+      let t = e.width ?? 200;
+      e = this._normalizeOptions(e);
+      let a = this.canvas(e).toDataURL();
+      let s = [
         "font-size: 1px;",
-        `padding: ${width}px 300px;`,
-        `background: url(${dataUrl}) no-repeat;`,
+        `padding: ${t}px 300px;`,
+        `background: url(${a}) no-repeat;`,
         "background-size: contain;",
       ].join(" ");
     }
@@ -113,10 +134,10 @@ var initExtractSystem = __esm(() => {
       this._renderer = null;
     }
   };
-  ExtractSystem.extension = {
+  ExtractSystem_.extension = {
     type: [ExtensionType.WebGLSystem, ExtensionType.WebGPUSystem, ExtensionType.CanvasSystem],
     name: "extract",
   };
-  ExtractSystem.defaultImageOptions = { format: "png", quality: 1 };
-  ExtractSystemExport = ExtractSystem;
+  ExtractSystem_.defaultImageOptions = { format: "png", quality: 1 };
+  ExtractSystemExport = ExtractSystem_;
 });

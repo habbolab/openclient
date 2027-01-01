@@ -1,28 +1,52 @@
 var VipBuyItem = class {
-  constructor(offer, catalog, trackingCategory) {
-    this._offer = offer;
-    this._catalog = catalog;
-    this._trackingCategory = trackingCategory;
+  constructor(e, t, r) {
+    this._offer = e;
+    this._catalog = t;
+    this._trackingCategory = r;
     this._window = this._catalog.utils.createWindow("vip_buy_item");
     if (this._window == null) return;
-    let localization = this._catalog.localization;
+    let a = this._catalog.localization;
+<<<<<<< ours
     let headerText = "-";
+||||||| old release
+    let s = "-";
+=======
+    let n = "-";
+>>>>>>> new release
     if (this._offer.months > 0) {
-      localization?.registerParameter("catalog.vip.item.header.months", "num_months", String(this._offer.months));
-      headerText = localization?.getLocalizationRaw("catalog.vip.item.header.months")?.value ?? headerText;
+      a?.registerParameter("catalog.vip.item.header.months", "num_months", String(this._offer.months));
+<<<<<<< ours
+      headerText = a?.getLocalizationRaw("catalog.vip.item.header.months")?.value ?? headerText;
+||||||| old release
+      s = a?.getLocalizationRaw("catalog.vip.item.header.months")?.value ?? s;
+=======
+      n = a?.getLocalizationRaw("catalog.vip.item.header.months")?.value ?? n;
+>>>>>>> new release
     } else {
-      localization?.registerParameter("catalog.vip.item.header.days", "num_days", String(this._offer.extraDays));
-      headerText = localization?.getLocalizationRaw("catalog.vip.item.header.days")?.value ?? headerText;
+      a?.registerParameter("catalog.vip.item.header.days", "num_days", String(this._offer.extraDays));
+<<<<<<< ours
+      headerText = a?.getLocalizationRaw("catalog.vip.item.header.days")?.value ?? headerText;
+||||||| old release
+      s = a?.getLocalizationRaw("catalog.vip.item.header.days")?.value ?? s;
+=======
+      n = a?.getLocalizationRaw("catalog.vip.item.header.days")?.value ?? n;
+>>>>>>> new release
     }
+<<<<<<< ours
     this._window.findChildByName("item_header").caption = headerText;
+||||||| old release
+    this._window.findChildByName("item_header").caption = s;
+=======
+    this._window.findChildByName("item_header").caption = n;
+>>>>>>> new release
     this._catalog.utils.showPriceInContainer(this._window.findChildByName("item_price"), this._offer);
     this._window.findChildByName("item_buy")?.addEventListener(WindowMouseEvent.CLICK, this.onBuy);
-    let itemGift = this._window.findChildByName("item_gift");
+    let o = this._window.findChildByName("item_gift");
     if (this._offer.giftable) {
-      itemGift?.addEventListener(WindowMouseEvent.CLICK, this.onGift);
+      o?.addEventListener(WindowMouseEvent.CLICK, this.onGift);
     } else {
-      if (itemGift != null) {
-        itemGift.visible = false;
+      if (o != null) {
+        o.visible = false;
       }
     }
   }

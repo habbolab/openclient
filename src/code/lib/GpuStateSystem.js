@@ -4,6 +4,7 @@ var initGpuStateSystem = __esm(() => {
 
   initExtensions();
   initState();
+  initIsIntegerFormat();
   initGpuBlendModesToPixi();
   GpuStateSystem = class {
     static {
@@ -16,10 +17,13 @@ var initGpuStateSystem = __esm(() => {
     contextChange(gpu) {
       this.gpu = gpu;
     }
-    getColorTargets(state, count, format) {
+    getColorTargets(state, count) {
       let blendState = state.blend ? GpuBlendModesToPixi[state.blendMode] || GpuBlendModesToPixi.normal : void 0;
       let colorTargets = [];
-      for (let i = 0; i < count; i++) colorTargets[i] = { format, writeMask: 0, blend: blendState };
+      for (let i = 0; i < count.length; i++) {
+        let o = count[i];
+        colorTargets[i] = { format: o, writeMask: 0, blend: isIntegerFormat(o) ? void 0 : blendState };
+      }
       return colorTargets;
     }
     destroy() {

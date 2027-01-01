@@ -9,7 +9,7 @@ var DefaultCoreErrorReporter = class {
   logError(message, critical, category = -1, error = null) {
     let stack = error?.stack ?? "";
     if (critical) {
-      this._reporterLogger?.logCrash(message);
+      this._reporterLogger?._r2bd2679a6f2749(message);
     } else {
       this._reporterLogger?.logError(message);
     }

@@ -18,7 +18,7 @@ var initChildrenHelperMixin = __esm(() => {
             child.parent = null;
           }
         }
-        removeItems(this.children, beginIndex, end);
+        removeItems(this.children, beginIndex, range);
         let renderGroup = this.renderGroup || this.parentRenderGroup;
         if (renderGroup) {
           renderGroup.removeChildren(removed);

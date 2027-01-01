@@ -79,6 +79,12 @@ function normalizeStringPosix(pathString, allowAboveRoot) {
   }
   return result;
 }
+function addProtocol(i, e) {
+  if (!/^\/\/[^/]/.test(i)) return i;
+  let t = __Ket.exec(e ?? "") ?? __Ket.exec(DOMAdapter.get().getBaseUrl());
+  return t ? t[0] + i : i;
+}
+var __Ket;
 var path;
 var initPath = __esm(() => {
   "use strict";
@@ -89,6 +95,8 @@ var initPath = __esm(() => {
   __name(escapeRegExp, "escapeRegExp");
   __name(replaceAll, "replaceAll");
   __name(normalizeStringPosix, "normalizeStringPosix");
+  __Ket = /^[^/:]+:(?=\/\/)/;
+  __name(addProtocol, "addProtocol");
   path = {
     toPosix(pathString) {
       return replaceAll(pathString, "\\", "/");
@@ -118,14 +126,13 @@ var initPath = __esm(() => {
     toAbsolute(pathString, baseUrl, rootUrl) {
       assertPath(pathString);
       if (this.isDataUrl(pathString) || this.isBlobUrl(pathString)) return pathString;
-      let resolvedBase = removeUrlParams(this.toPosix(baseUrl ?? DOMAdapter.get().getBaseUrl()));
-      let resolvedRoot = removeUrlParams(this.toPosix(rootUrl ?? this.rootname(resolvedBase)));
-      pathString = this.toPosix(pathString);
-      return pathString.startsWith("/")
-        ? path.join(resolvedRoot, pathString.slice(1))
-        : this.isAbsolute(pathString)
-          ? pathString
-          : this.join(resolvedBase, pathString);
+      let r = removeUrlParams(this.toPosix(baseUrl ?? DOMAdapter.get().getBaseUrl()));
+      pathString = addProtocol(this.toPosix(pathString), r);
+      if (pathString.startsWith("/")) {
+        let resolvedRoot = removeUrlParams(this.toPosix(rootUrl ?? this.rootname(addProtocol(r))));
+        return path.join(addProtocol(resolvedRoot, r), pathString.slice(1));
+      }
+      return this.isAbsolute(pathString) ? pathString : this.join(addProtocol(r), pathString);
     },
     normalize(pathString) {
       assertPath(pathString);

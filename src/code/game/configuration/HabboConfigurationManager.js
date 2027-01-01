@@ -314,7 +314,6 @@ var HabboConfigurationManager = class HabboConfigurationManager extends Componen
   setDefaults() {
     ErrorReportStorage.addDebugData("Flashvars/host", `Host: ${this.getProperty(HabboProperty.CONNECTION_INFO_HOST)}`);
     ErrorReportStorage.addDebugData("Flashvars/port", `Port: ${this.getProperty(HabboProperty.CONNECTION_INFO_PORT)}`);
-    this.setProperty("client.fatal.error.url", "${url.prefix}/flash_client_error");
     this.setProperty("game.center.error.url", "${url.prefix}/log/gameerror");
     this.updateHabbiconsAssetRoot();
   }

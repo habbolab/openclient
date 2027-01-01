@@ -6,7 +6,7 @@ function installKeyboardBridge(canvas, stage, isMac) {
       !event.altKey &&
       !event.getModifierState("AltGraph") &&
       (isMac ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey) &&
-      (event.key.toLowerCase() === "v" || event.keyCode === 86),
+      (event.key?.toLowerCase() === "v" || event.keyCode === 86),
     "isPasteShortcut",
   );
   let forwardKey = __name((type, event) => {

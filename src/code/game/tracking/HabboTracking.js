@@ -505,7 +505,7 @@ var HabboTracking = class HabboTracking extends Component {
     this.logError(this.context.root.getLastErrorMessage());
   }, "_onError");
   onNavigatorTrackingEvent(event) {
-    switch (event.type) {
+    switch ((ErrorReportStorage._r4c9b3c3cdc5838("Navigator"), event.type)) {
       case HabboNavigatorTrackingEvent.HABBO_NAVIGATOR_TRACKING_EVENT_CLOSED:
         this.setErrorContextFlag(0, 4);
         break;
@@ -570,7 +570,7 @@ var HabboTracking = class HabboTracking extends Component {
     }
   }
   onInventoryTrackingEvent(event) {
-    switch (event.type) {
+    switch ((ErrorReportStorage._r4c9b3c3cdc5838("Inventory"), event.type)) {
       case HabboInventoryTrackingEvent.HABBO_INVENTORY_TRACKING_EVENT_CLOSED:
         this.setErrorContextFlag(0, 5);
         break;
@@ -603,7 +603,7 @@ var HabboTracking = class HabboTracking extends Component {
     this.legacyTrackGoogle("catalogue", "page", [catalogPageOpenedEvent.pageLocalization]);
   }
   onCatalogTrackingEvent(event) {
-    switch (event.type) {
+    switch ((ErrorReportStorage._r4c9b3c3cdc5838("Catalog"), event.type)) {
       case HabboCatalogTrackingEvent.HABBO_CATALOG_TRACKING_EVENT_OPEN:
         this.setErrorContextFlag(1, 9);
         break;
@@ -613,7 +613,7 @@ var HabboTracking = class HabboTracking extends Component {
     }
   }
   onFriendlistTrackingEvent(event) {
-    switch (event.type) {
+    switch ((ErrorReportStorage._r4c9b3c3cdc5838("Friends"), event.type)) {
       case HabboFriendListTrackingEvent.HABBO_FRIENDLIST_TRACKING_EVENT_CLOSED:
         this.setErrorContextFlag(0, 6);
         break;
@@ -632,7 +632,7 @@ var HabboTracking = class HabboTracking extends Component {
     }
   }
   onHelpTrackingEvent(event) {
-    switch (event.type) {
+    switch ((ErrorReportStorage._r4c9b3c3cdc5838("Help"), event.type)) {
       case HabboHelpTrackingEvent.HABBO_HELP_TRACKING_EVENT_CLOSED:
         this.setErrorContextFlag(0, 10);
         break;
@@ -642,12 +642,14 @@ var HabboTracking = class HabboTracking extends Component {
     }
   }
   onAuthOK(messageEvent) {
+    ErrorReportStorage._r4c9b3c3cdc5838("Authenticated");
     this.legacyTrackGoogle("authentication", "authok");
   }
   onLatencyPingResponse(event) {
     this._latencyTracker?.onPingResponse(event);
   }
   onRoomEntryInfoMessage(event) {
+    ErrorReportStorage._r4c9b3c3cdc5838("EnterRoom");
     if (!this._roomEnterTracked) {
       this.trackLoginStep(HabboLoginTrackingStep.ROOM_ENTER);
       this._roomEnterTracked = true;
@@ -718,6 +720,7 @@ var HabboTracking = class HabboTracking extends Component {
     }
   }, "onRoomActionTimerEvent");
   trackToolbarClick(toolbarEvent) {
+    ErrorReportStorage._r4c9b3c3cdc5838("Toolbar");
     this._toolbarClickTracker?.track(toolbarEvent.iconName);
   }
   onZoomToggle(toolbarEvent) {

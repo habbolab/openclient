@@ -90,16 +90,43 @@ var HabboCommunicationManager = class HabboCommunicationManager extends Componen
     }
   }
   dispose() {
-    if (this.disposed) return;
-    this.context.events?.removeEventListener?.(HabboCommunicationEvent.AUTHENTICATED, this.onAuthenticated);
-    this.context.events?.removeEventListener?.("unload", this.onContextUnload);
-    this._tryNextPortTimer.stop();
-    this._tryNextPortTimer.removeEventListener(TimerEvent.TIMER, this.onTryNextPort);
-    this._connection?.dispose?.();
-    this._connection = null;
-    this._habboWebApiSession?.dispose();
-    this._habboWebApiSession = null;
-    super.dispose();
+    let r = "2|0|5|4|7|3|6|1|9|8".split("|");
+    let a = 0;
+    for (;;) {
+      switch (r[a++]) {
+        case "0":
+          this.context.events?.removeEventListener?.(HabboCommunicationEvent.AUTHENTICATED, this.onAuthenticated);
+          continue;
+        case "1":
+          this._habboWebApiSession?.dispose();
+          continue;
+        case "2":
+          if (this.disposed) return;
+          continue;
+        case "3":
+          this._connection?.dispose?.();
+          continue;
+        case "4":
+          this._tryNextPortTimer.stop();
+          continue;
+        case "5":
+          this.context.events?.removeEventListener?.("unload", this.onContextUnload);
+          continue;
+        case "6":
+          this._connection = null;
+          continue;
+        case "7":
+          this._tryNextPortTimer.removeEventListener(TimerEvent.TIMER, this.onTryNextPort);
+          continue;
+        case "8":
+          super.dispose();
+          continue;
+        case "9":
+          this._habboWebApiSession = null;
+          continue;
+      }
+      break;
+    }
   }
   disconnect() {
     this._connection?.close();
@@ -119,7 +146,7 @@ var HabboCommunicationManager = class HabboCommunicationManager extends Componen
       null,
     );
     if (host == null) {
-      Core.crash(
+      Core._rbf0f706b66f175(
         HabboCommunicationManager.getKeyValue(
           [this._hostKeyPart, connectionKeySuffix, infoKeySegment, hostKeySegment],
           0,
@@ -158,7 +185,7 @@ var HabboCommunicationManager = class HabboCommunicationManager extends Componen
       portsValue = this.getProperty(HabboCommunicationManager.getKeyValue(keyParts, 0), null);
     }
     if (portsValue == null) {
-      Core.crash(
+      Core._rbf0f706b66f175(
         HabboCommunicationManager.getKeyValue(
           [this._hostKeyPart, connectionKeySuffix, infoKeySegment, portKeySegment],
           0,
@@ -180,7 +207,10 @@ var HabboCommunicationManager = class HabboCommunicationManager extends Componen
     switch (connectionType) {
       case HabboConnectionType.HABBO_MAIN:
         if (this._connection == null) {
-          Core.crash("Tried to connect to proxy but connection was null", Core.ERROR_CATEGORY_CONNECT_TO_PROXY);
+          Core._rbf0f706b66f175(
+            "Tried to connect to proxy but connection was null",
+            Core.ERROR_CATEGORY_CONNECT_TO_PROXY,
+          );
           return;
         }
         this._connectRequested = true;

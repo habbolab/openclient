@@ -74,7 +74,7 @@ var IncomingMessages = class {
     let generator = new BigInteger(decryptedGenerator.toString(), 10);
     let two = BigInteger.nbv(2);
     if (prime.compareTo(two) <= 0 || generator.compareTo(prime) >= 0 || prime.equals(generator)) {
-      Core.crash("Invalid DH prime and generator", Core.ERROR_CATEGORY_COMMMUNICATION_INIT);
+      Core._rbf0f706b66f175("Invalid DH prime and generator", Core.ERROR_CATEGORY_COMMMUNICATION_INIT);
       return;
     }
     this._keyExchange = this._communication?.initializeKeyExchange(prime, generator) ?? null;

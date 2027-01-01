@@ -4,9 +4,10 @@ var initGlShaderSystem = __esm(() => {
   "use strict";
 
   initExtensions();
+  initWarn();
   initGenerateShaderSyncCode();
   initGenerateProgram();
-  defaultSyncData = { textureCount: 0, blockIndex: 0 };
+  defaultSyncData = { textureCount: 0 };
   GlShaderSystem = class {
     static {
       __name(this, "GlShaderSystem");
@@ -27,48 +28,46 @@ var initGlShaderSystem = __esm(() => {
       this._setProgram(shader.glProgram);
       if (skipSync) return;
       defaultSyncData.textureCount = 0;
-      defaultSyncData.blockIndex = 0;
       let syncFunction = this._shaderSyncFunctions[shader.glProgram._key];
       if (!syncFunction) {
         syncFunction = this._shaderSyncFunctions[shader.glProgram._key] = this._generateShaderSync(shader, this);
       }
-      this._renderer.buffer.nextBindBase(!!shader.glProgram.transformFeedbackVaryings);
       syncFunction(this._renderer, shader, defaultSyncData);
     }
     updateUniformGroup(uniformGroup) {
       this._renderer.uniformGroup.updateUniformGroup(uniformGroup, this._activeProgram, defaultSyncData);
     }
-    bindUniformBlock(uniformGroup, name, bindingIndex = 0) {
+    bindUniformBlock(uniformGroup, t) {
       let buffer = this._renderer.buffer;
-      let programData = this._getProgramData(this._activeProgram);
+      let { binding: a } = this._activeProgram._uniformBlockData[t];
       let bufferResource = uniformGroup._bufferResource;
       if (!bufferResource) {
         this._renderer.ubo.updateUniformGroup(uniformGroup);
       }
-      let uniformBuffer = uniformGroup.buffer;
-      let glBuffer = buffer.updateBuffer(uniformBuffer);
-      let bufferLocation = buffer.freeLocationForBufferBase(glBuffer);
-      if (bufferResource) {
-        let { offset, size } = uniformGroup;
-        if (offset === 0 && size === uniformBuffer.data.byteLength) {
-          buffer.bindBufferBase(glBuffer, bufferLocation);
-        } else {
-          buffer.bindBufferRange(glBuffer, bufferLocation, offset);
-        }
-      } else if (buffer.getLastBindBaseLocation(glBuffer) !== bufferLocation) {
-        buffer.bindBufferBase(glBuffer, bufferLocation);
+      let o = buffer.updateBuffer(uniformGroup.buffer);
+      if (!bufferResource) {
+        buffer.bindBufferBase(o, a);
+        return;
       }
-      let index = this._activeProgram._uniformBlockData[name].index;
-      if (programData.uniformBlockBindings[bindingIndex] !== bufferLocation) {
-        programData.uniformBlockBindings[bindingIndex] = bufferLocation;
-        this._renderer.gl.uniformBlockBinding(programData.program, index, bufferLocation);
+      let { offset: d, size } = uniformGroup;
+      if (d === 0 && (size === void 0 || size === o.byteLength)) {
+        buffer.bindBufferBase(o, a);
+        return;
       }
+      let minUniformBufferOffsetAlignment = this._renderer.limits.minUniformBufferOffsetAlignment;
+      if (d % minUniformBufferOffsetAlignment !== 0) {
+        warn(
+          `[GlShaderSystem] uniform block "${t}" has a BufferResource offset of ${d}, which is not a multiple of renderer.limits.minUniformBufferOffsetAlignment (${minUniformBufferOffsetAlignment}). WebGL will not bind it.`,
+        );
+      }
+      buffer.bindBufferRange(o, a, d, size);
     }
     _setProgram(activeProgram) {
       if (this._activeProgram === activeProgram) return;
       this._activeProgram = activeProgram;
       let programData = this._getProgramData(activeProgram);
       this._gl.useProgram(programData.program);
+      this._renderer.renderTarget.adaptor.setFragmentOutputs(activeProgram);
     }
     _getProgramData(program) {
       return this._programDataHash[program._key] || this._createProgramData(program);

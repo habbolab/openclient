@@ -58,7 +58,7 @@ var CanvasTextGeneratorClass = class {
     }
     for (let i = 0; i < passes; ++i) {
       let isShadowPass = style.dropShadow && i === 0;
-      let shadowOffset = isShadowPass ? Math.ceil(Math.max(1, height) + padding * 2) : 0;
+      let shadowOffset = isShadowPass ? Math.ceil(Math.max(1, height, height / resolution) + padding * 2) : 0;
       let scaledShadowOffset = shadowOffset * resolution;
       if (isShadowPass) this._setupDropShadow(context, style, resolution, scaledShadowOffset);
       else {
@@ -164,7 +164,7 @@ var CanvasTextGeneratorClass = class {
     }
     for (let i = 0; i < passes; ++i) {
       let isShadowPass = hasDropShadow && i === 0;
-      let shadowOffset = isShadowPass ? Math.ceil(Math.max(1, height) + padding * 2) : 0;
+      let shadowOffset = isShadowPass ? Math.ceil(Math.max(1, height, height / resolution) + padding * 2) : 0;
       let scaledShadowOffset = shadowOffset * resolution;
       if (!isShadowPass) {
         context.shadowColor = "rgba(0,0,0,0)";

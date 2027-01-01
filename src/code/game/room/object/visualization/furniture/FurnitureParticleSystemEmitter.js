@@ -1,6 +1,6 @@
 var FurnitureParticleSystemEmitter = class FurnitureParticleSystemEmitter extends FurnitureParticleSystemParticle {
-  constructor(emitterName = "", roomObjectSpriteId = -1) {
-    super();
+  constructor(emitterName = "", roomObjectSpriteId = -1, a) {
+    super(a);
     this._emitterName = emitterName;
     this._roomObjectSpriteId = roomObjectSpriteId;
   }
@@ -151,28 +151,28 @@ var FurnitureParticleSystemEmitter = class FurnitureParticleSystemEmitter extend
       let vector3d = new Vector3d();
       switch (this._explosionShape) {
         case FurnitureParticleSystemEmitter.SHAPE_CONE:
-          vector3d.x = this.randomBoolean(0.5) ? Math.random() : -Math.random();
-          vector3d.y = -(Math.random() + 1);
-          vector3d.z = this.randomBoolean(0.5) ? Math.random() : -Math.random();
+          vector3d.x = this.randomBoolean(0.5) ? this.random() : -this.random();
+          vector3d.y = -(this.random() + 1);
+          vector3d.z = this.randomBoolean(0.5) ? this.random() : -this.random();
           break;
         case FurnitureParticleSystemEmitter.SHAPE_PLANE:
-          vector3d.x = this.randomBoolean(0.5) ? Math.random() : -Math.random();
+          vector3d.x = this.randomBoolean(0.5) ? this.random() : -this.random();
           vector3d.y = 0;
-          vector3d.z = this.randomBoolean(0.5) ? Math.random() : -Math.random();
+          vector3d.z = this.randomBoolean(0.5) ? this.random() : -this.random();
           break;
         case FurnitureParticleSystemEmitter.SHAPE_SPHERE:
         default:
-          vector3d.x = this.randomBoolean(0.5) ? Math.random() : -Math.random();
-          vector3d.y = this.randomBoolean(0.5) ? Math.random() : -Math.random();
-          vector3d.z = this.randomBoolean(0.5) ? Math.random() : -Math.random();
+          vector3d.x = this.randomBoolean(0.5) ? this.random() : -this.random();
+          vector3d.y = this.randomBoolean(0.5) ? this.random() : -this.random();
+          vector3d.z = this.randomBoolean(0.5) ? this.random() : -this.random();
           break;
       }
       normalize(vector3d);
-      let particle = new FurnitureParticleSystemParticle();
+      let particle = new FurnitureParticleSystemParticle(this.random);
       let lifeTime =
         randomParticleConfiguration != null
-          ? Math.floor(Math.random() * randomParticleConfiguration.lifeTime + 10)
-          : Math.floor(Math.random() * 20 + 10);
+          ? Math.floor(this.random() * randomParticleConfiguration.lifeTime + 10)
+          : Math.floor(this.random() * 20 + 10);
       let isEmitter = randomParticleConfiguration?.isEmitter ?? false;
       let frames = randomParticleConfiguration?.frames ?? [];
       let fade = randomParticleConfiguration?.fade ?? false;
@@ -194,12 +194,12 @@ var FurnitureParticleSystemEmitter = class FurnitureParticleSystemEmitter extend
   }
   getRandomParticleConfiguration() {
     if (this._particleConfigurations.length === 0) return null;
-    let index = Math.floor(Math.random() * this._particleConfigurations.length);
+    let index = Math.floor(this.random() * this._particleConfigurations.length);
     return this._particleConfigurations[index] ?? null;
   }
   satisfyConstraints() {}
   accumulateForces() {}
   randomBoolean(probability) {
-    return Math.random() < probability;
+    return this.random() < probability;
   }
 };

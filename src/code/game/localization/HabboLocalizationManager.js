@@ -220,7 +220,7 @@ var HabboLocalizationManager = class extends CoreLocalizationManager {
   }
   handleLocalizationFailed(event) {
     this._localizationInitRequested = false;
-    Core.crash("Failed loading gamedata hashes", Core.ERROR_CATEGORY_DOWNLOAD_LOCALIZATION);
+    Core._rbf0f706b66f175("Failed loading gamedata hashes", Core.ERROR_CATEGORY_DOWNLOAD_LOCALIZATION);
   }
   handleLocalizationLoaded(event) {
     this._localizationInitRequested = false;

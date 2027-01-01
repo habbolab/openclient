@@ -27,7 +27,6 @@ var HabboWebApiMethod = class {
   static HOTLOOKS = "/api/public/lists/hotlooks";
   static IAP_VALIDATE_ITUNES_RECEIPT = "/shopapi/iap/itunes/validate";
   static IAP_VALIDATE_PLAYSTORE_RECEIPT = "/shopapi/iap/playstore/validate";
-  static LOG_CRASH = "/api/log/crash";
   static LOG_ERROR = "/api/log/error";
   static LOG_LOGIN_STEP = "/api/log/loginstep";
   static LOGIN = "/api/public/authentication/login";

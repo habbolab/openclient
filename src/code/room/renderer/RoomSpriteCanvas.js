@@ -101,6 +101,7 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
   _zoomProxyTexture = null;
   _zoomProxyActive = false;
   _hasBlendedSprites = false;
+  _rcd53c2d6ee22d6 = false;
   _zoomProxyDirty = false;
   _highlightedObjectId = null;
   _previousHighlightedObjectId = null;
@@ -439,6 +440,18 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
       this._hasBlendedSprites = hasBlendedSprites;
       if (this.updateZoomProxy()) {
         this._spriteOcclusion?.clear();
+      }
+    }
+    let J = hasBlendedSprites && this._scale > 0 && this._scale < 1;
+    if (J !== this._rcd53c2d6ee22d6) {
+      this._rcd53c2d6ee22d6 = J;
+      for (let i = 0; i < activeCount; i++) {
+        let sprite = this._sortableSprites[i].sprite;
+        if (!sprite || !this._rd811d9437c15ab(sprite)) continue;
+        let sprite2 = this.getSprite(i);
+        if (sprite2) {
+          sprite2._r74debf2eb02d4d = J;
+        }
       }
     }
     if (canTrackOcclusion && !this._zoomProxyActive) {
@@ -1434,6 +1447,7 @@ halted ${this._haltedInterval}ms`;
         this.scene.removeChildAt(index);
         this._spriteCount--;
         displaySprite.resetUpdateIds();
+        displaySprite._r74debf2eb02d4d = false;
         this._spritePool.push(displaySprite);
         this._zoomProxyDirty = true;
         return this.updateSprite(index, sortableSprite, keepOrder);
@@ -1580,11 +1594,18 @@ halted ${this._haltedInterval}ms`;
     extendedSprite.bitmapData = null;
     this._zoomProxyDirty = true;
   }
+  _rd811d9437c15ab(e) {
+    return (
+      (e.spriteType === RoomObjectSpriteType.AVATAR || e.spriteType === RoomObjectSpriteType.AVATAR_OWN) &&
+      e.nativeTexture == null
+    );
+  }
   updateSpriteBitmap(extendedSprite, roomObjectSprite) {
     if (roomObjectSprite.nativeTexture != null) {
       if (extendedSprite.bitmapData !== roomObjectSprite.asset) {
         extendedSprite.bitmapData = roomObjectSprite.asset;
       }
+      extendedSprite._r74debf2eb02d4d = false;
       extendedSprite.nativeTexture = roomObjectSprite.nativeTexture;
       extendedSprite.tintColor = roomObjectSprite.color;
       extendedSprite.scaleX = roomObjectSprite.flipH ? -roomObjectSprite.renderScale : roomObjectSprite.renderScale;
@@ -1605,6 +1626,7 @@ halted ${this._haltedInterval}ms`;
     if (extendedSprite.bitmapData !== bitmapData) {
       extendedSprite.bitmapData = bitmapData;
     }
+    extendedSprite._r74debf2eb02d4d = this._rcd53c2d6ee22d6 && this._rd811d9437c15ab(roomObjectSprite);
   }
   trackBitmapSprite(roomObject, objectId, roomObjectSprite) {
     if (

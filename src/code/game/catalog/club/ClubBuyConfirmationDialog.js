@@ -1,8 +1,8 @@
 var ClubBuyConfirmationDialog = class {
-  constructor(controller, offer, pageId) {
-    this._controller = controller;
-    this._offer = offer;
-    this._pageId = pageId;
+  constructor(e, t, r) {
+    this._controller = e;
+    this._offer = t;
+    this._pageId = r;
     this.showConfirmation();
   }
   static {
@@ -30,32 +30,52 @@ var ClubBuyConfirmationDialog = class {
       this._view.findChildByName("disclaimer")?.dispose();
       this.setDisclaimerAccepted(true);
     }
-    let localization = this._controller.localization;
-    let purse = this._controller.getPurse();
-    let subscriptionType = (purse?.hasClubLeft ?? false) && purse?.isVIP ? "extension." : "subscription.";
+    let e = this._controller.localization;
+    let t = this._controller.getPurse();
+<<<<<<< ours
+    let subscriptionType = (t?.hasClubLeft ?? false) && t?.isVIP ? "extension." : "subscription.";
     let periodUnit = this._offer.months === 0 ? "days" : "months";
     let localizationKey = `catalog.vip.buy.confirm.${subscriptionType}${periodUnit}`;
     let periodCount = this._offer.months === 0 ? this._offer.extraDays : this._offer.months;
-    localization?.registerParameter(localizationKey, `num_${periodUnit}`, String(periodCount));
-    let subscriptionName = this._view.findChildByName("subscription_name");
-    if (subscriptionName != null) {
-      subscriptionName.caption = localization?.getLocalization(localizationKey) ?? "";
+    e?.registerParameter(localizationKey, `num_${periodUnit}`, String(periodCount));
+||||||| old release
+    let r = (t?.hasClubLeft ?? false) && t?.isVIP ? "extension." : "subscription.";
+    let a = this._offer.months === 0 ? "days" : "months";
+    let s = `catalog.vip.buy.confirm.${r}${a}`;
+    let o = this._offer.months === 0 ? this._offer.extraDays : this._offer.months;
+    e?.registerParameter(s, `num_${a}`, String(o));
+=======
+    let r = (t?.hasClubLeft ?? false) && t?.isVIP ? "extension." : "subscription.";
+    let a = this._offer.months === 0 ? "days" : "months";
+    let n = `catalog.vip.buy.confirm.${r}${a}`;
+    let o = this._offer.months === 0 ? this._offer.extraDays : this._offer.months;
+    e?.registerParameter(n, `num_${a}`, String(o));
+>>>>>>> new release
+    let d = this._view.findChildByName("subscription_name");
+    if (d != null) {
+<<<<<<< ours
+      d.caption = e?.getLocalization(localizationKey) ?? "";
+||||||| old release
+      d.caption = e?.getLocalization(s) ?? "";
+=======
+      d.caption = e?.getLocalization(n) ?? "";
+>>>>>>> new release
     }
-    localization?.registerParameter("catalog.vip.buy.confirm.end_date", "day", String(this._offer.day));
-    localization?.registerParameter("catalog.vip.buy.confirm.end_date", "month", String(this._offer.month));
-    localization?.registerParameter("catalog.vip.buy.confirm.end_date", "year", String(this._offer.year));
-    let purchaseCostBox = this._view.findChildByName("purchase_cost_box");
-    if (purchaseCostBox != null) {
-      this._controller.catalog.utils.showPriceInContainer(purchaseCostBox, this._offer);
+    e?.registerParameter("catalog.vip.buy.confirm.end_date", "day", String(this._offer.day));
+    e?.registerParameter("catalog.vip.buy.confirm.end_date", "month", String(this._offer.month));
+    e?.registerParameter("catalog.vip.buy.confirm.end_date", "year", String(this._offer.year));
+    let c = this._view.findChildByName("purchase_cost_box");
+    if (c != null) {
+      this._controller.catalog.utils.showPriceInContainer(c, this._offer);
     }
   }
   setDisclaimerAccepted(accepted) {
-    let selectButton = this._view?.findChildByName("select_button");
-    if (selectButton != null) {
+    let t = this._view?.findChildByName("select_button");
+    if (t != null) {
       if (accepted) {
-        selectButton.enable();
+        t.enable();
       } else {
-        selectButton.disable();
+        t.disable();
       }
     }
   }

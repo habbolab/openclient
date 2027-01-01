@@ -5,6 +5,8 @@ var GL_STATE_DEPTH_TEST;
 var GL_STATE_WINDING;
 var GL_STATE_DEPTH_MASK;
 var GlStateSystem;
+var __r8t;
+var GlStateSystem_;
 var GlStateSystemExport;
 var initGlStateSystem = __esm(() => {
   "use strict";
@@ -20,7 +22,9 @@ var initGlStateSystem = __esm(() => {
     WINDING: GL_STATE_WINDING,
     DEPTH_MASK: GL_STATE_DEPTH_MASK,
   } = STATE_BITS);
-  GlStateSystem = class GlStateSystem {
+  GlStateSystem = 0;
+  __r8t = 1;
+  GlStateSystem_ = class GlStateSystem_ {
     static {
       __name(this, "_GlStateSystem");
     }
@@ -39,7 +43,7 @@ var initGlStateSystem = __esm(() => {
       this.map[GL_STATE_DEPTH_TEST] = this.setDepthTest;
       this.map[GL_STATE_WINDING] = this.setFrontFace;
       this.map[GL_STATE_DEPTH_MASK] = this.setDepthMask;
-      this.checks = [];
+      this.checks = [null, null];
       this.defaultState = StateExport.for2d();
       renderer.renderTarget.onRenderTargetChange.add(this);
     }
@@ -72,22 +76,24 @@ var initGlStateSystem = __esm(() => {
         }
         this.stateId = state.data;
       }
-      for (let i = 0; i < this.checks.length; i++) this.checks[i](this, state);
+      let checks = this.checks;
+      for (let i = 0; i < checks.length; i++) checks[i]?.(this, state);
     }
     forceState(state) {
       if (!state) {
         state = this.defaultState;
       }
       for (let i = 0; i < this.map.length; i++) this.map[i].call(this, !!(state.data & (1 << i)));
-      for (let i = 0; i < this.checks.length; i++) this.checks[i](this, state);
+      let checks = this.checks;
+      for (let i = 0; i < checks.length; i++) checks[i]?.(this, state);
       this.stateId = state.data;
     }
     setBlend(enabled) {
-      this._updateCheck(GlStateSystem._checkBlendMode, enabled);
+      this.checks[GlStateSystem] = enabled ? GlStateSystem_._checkBlendMode : null;
       this.gl[enabled ? "enable" : "disable"](this.gl.BLEND);
     }
     setOffset(enabled) {
-      this._updateCheck(GlStateSystem._checkPolygonOffset, enabled);
+      this.checks[__r8t] = enabled ? GlStateSystem_._checkPolygonOffset : null;
       this.gl[enabled ? "enable" : "disable"](this.gl.POLYGON_OFFSET_FILL);
     }
     setDepthTest(enabled) {
@@ -154,16 +160,6 @@ var initGlStateSystem = __esm(() => {
       this.blendMode = "";
       this.setBlendMode("normal");
     }
-    _updateCheck(check, enabled) {
-      let index = this.checks.indexOf(check);
-      if (enabled && index === -1) {
-        this.checks.push(check);
-      } else {
-        if (!enabled && index !== -1) {
-          this.checks.splice(index, 1);
-        }
-      }
-    }
     static _checkBlendMode(stateSystem, state) {
       stateSystem.setBlendMode(state.blendMode);
     }
@@ -176,6 +172,6 @@ var initGlStateSystem = __esm(() => {
       this._renderer = null;
     }
   };
-  GlStateSystem.extension = { type: [ExtensionType.WebGLSystem], name: "state" };
-  GlStateSystemExport = GlStateSystem;
+  GlStateSystem_.extension = { type: [ExtensionType.WebGLSystem], name: "state" };
+  GlStateSystemExport = GlStateSystem_;
 });
